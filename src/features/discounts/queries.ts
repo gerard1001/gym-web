@@ -34,8 +34,8 @@ export function useSaleDiscounts(planId: string | null, enabled = true) {
   });
 }
 
-export function useDiscounts(query: DiscountListQuery) {
-  return useQuery({ queryKey: discountKeys.list(query), queryFn: () => discountsApi.list(query) });
+export function useDiscounts(query: DiscountListQuery, enabled = true) {
+  return useQuery({ queryKey: discountKeys.list(query), queryFn: () => discountsApi.list(query), enabled });
 }
 
 export function useDiscount(id: string | null) {

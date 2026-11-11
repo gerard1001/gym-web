@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
+  type InvoiceState,
   MEMBERSHIP_STATUS_LABELS,
   type MembershipStatus,
   type PaymentRecordStatus,
@@ -110,4 +111,17 @@ export function ArchivedBadge({ className }: { className?: string }) {
       Archived
     </Badge>
   );
+}
+
+const INVOICE: Record<InvoiceState, StatusStyle> = {
+  DRAFT: { tone: 'neutral', icon: CircleDashed, label: 'Draft' },
+  ISSUED: { tone: 'info', icon: Clock, label: 'Issued' },
+  PARTIALLY_PAID: { tone: 'warning', icon: CircleDollarSign, label: 'Partly paid' },
+  PAID: { tone: 'success', icon: Check, label: 'Paid' },
+  OVERDUE: { tone: 'destructive', icon: TriangleAlert, label: 'Overdue' },
+  VOID: { tone: 'neutral', icon: Ban, label: 'Void' },
+};
+
+export function InvoiceStateBadge({ state, ...props }: BaseProps & { state: InvoiceState }) {
+  return <StatusPill style={INVOICE[state]} {...props} />;
 }

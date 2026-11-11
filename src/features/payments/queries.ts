@@ -5,7 +5,14 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { dashboardKeys } from '@/features/dashboard/keys';
 import { memberKeys } from '@/features/members/keys';
 
-import { type PaymentInput, type PaymentListQuery, paymentsApi } from './api';
+import {
+  type ApproveRefundInput,
+  type PaymentInput,
+  type PaymentListQuery,
+  type RefundInput,
+  type RefundListQuery,
+  paymentsApi,
+} from './api';
 import { paymentKeys } from './keys';
 
 export { paymentKeys };
@@ -57,4 +64,55 @@ export function useRecordPayment() {
         qc.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]),
   });
+}
+
+export function useRefunds(query: RefundListQuery, enabled = true) {
+  return useQuery({
+    queryKey: paymentKeys.refunds(query),
+    queryFn: () => paymentsApi.refunds(query),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+/** Money given back changes payments, member balances and the dashboard (refund requests). */
+function useInvalidateMoney() {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: paymentKeys.all }),
+      qc.invalidateQueries({ queryKey: memberKeys.all }),
+      qc.invalidateQueries({ queryKey: dashboardKeys.all }),
+    ]);
+}
+
+export function useRequestRefund() {
+  const invalidate = useInvalidateMoney();
+  return useMutation({
+    mutationFn: ({
+      paymentId,
+      body,
+      idempotencyKey,
+    }: {
+      paymentId: string;
+      body: RefundInput;
+      idempotencyKey: string;
+    }) => paymentsApi.refund(paymentId, body, idempotencyKey),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDecideRefund() {
+  const invalidate = useInvalidateMoney();
+  return {
+    approve: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: ApproveRefundInput }) =>
+        paymentsApi.approveRefund(id, body),
+      onSuccess: invalidate,
+    }),
+    reject: useMutation({
+      mutationFn: ({ id, reason }: { id: string; reason: string }) => paymentsApi.rejectRefund(id, reason),
+      onSuccess: invalidate,
+    }),
+  };
 }

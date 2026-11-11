@@ -39,5 +39,8 @@ export const config = {
     '/settings/:path*',
     '/discounts/:path*',
     '/audit/:path*',
+    '/groups/:path*',
+    '/invoices/:path*',
+    '/reports/:path*',
   ],
 };

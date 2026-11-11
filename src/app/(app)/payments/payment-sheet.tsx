@@ -23,6 +23,8 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { PAYMENT_METHOD_LABELS, type PaymentDetail } from '@/shared';
 
+import { RefundDialog } from './refund-dialog';
+
 /** One payment: what it paid for, refunds, and (with permission) reversing it. */
 export function PaymentSheet({ paymentId, onClose }: { paymentId: string | null; onClose: () => void }) {
   const t = useTranslations('payments');
@@ -55,6 +57,7 @@ export function PaymentSheet({ paymentId, onClose }: { paymentId: string | null;
 function Detail({ payment: p }: { payment: PaymentDetail }) {
   const t = useTranslations('payments');
   const canReverse = useCan('payments.reverse');
+  const canRefund = useCan('payments.record');
   return (
     <div className="space-y-5 px-4 pb-6">
       <div className="flex items-center justify-between">
@@ -136,6 +139,7 @@ function Detail({ payment: p }: { payment: PaymentDetail }) {
             </Link>
           </Button>
         ) : null}
+        {canRefund && p.status === 'COMPLETED' && p.refundable > 0 ? <RefundDialog payment={p} /> : null}
         {canReverse && p.status === 'COMPLETED' ? <ReverseDialog payment={p} /> : null}
       </div>
     </div>
