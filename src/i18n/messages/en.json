@@ -192,7 +192,56 @@
     "sendLink": "Send link",
     "linkSent": "Link sent",
     "accessTitle": "Your access",
-    "accessBody": "What you can do in {gym}."
+    "accessBody": "What you can do in {gym}.",
+    "periods": {
+      "month": "This month",
+      "lastMonth": "Last month",
+      "year": "This year"
+    },
+    "periodLabel": "{from} – {to}",
+    "kpi": {
+      "active": "Active members",
+      "activeOf": "of {total}",
+      "expiring": "Expiring soon",
+      "expired": "Expired",
+      "new": "New this period",
+      "outstanding": "Owed to the gym",
+      "outstandingMembers": "{count, plural, one {# member} other {# members}}",
+      "revenue": "Net revenue",
+      "revenueSub": "{received} in · {refunded} refunded"
+    },
+    "expiringTitle": "Expiring soon",
+    "expiringEmpty": "No memberships end in the next few days.",
+    "viewAll": "View all {count}",
+    "expiredTitle": "Recently expired",
+    "owingTitle": "Members who owe",
+    "owingEmpty": "Nobody owes money. Nice!",
+    "todayTitle": "Today's payments",
+    "todayEmpty": "No payments yet today.",
+    "refundRequests": "{count, plural, one {# refund waiting} other {# refunds waiting}} for approval",
+    "invoicesOpen": "{count, plural, one {# open invoice} other {# open invoices}}",
+    "invoicesOverdue": "{count} overdue",
+    "revenueTitle": "Revenue by month",
+    "revenueSubtitle": "Net received (after refunds), last months",
+    "methodsTitle": "How members pay",
+    "byPlanTitle": "Revenue by plan",
+    "distributionTitle": "Active memberships by plan",
+    "recentMembersTitle": "New members",
+    "promotionsTitle": "Running promotions",
+    "usage": "{count} used",
+    "endsSoon": "Ends soon",
+    "renew": "Renew",
+    "call": "Call",
+    "setupPlans": "Create your membership plans",
+    "setupPlansBody": "What members can buy.",
+    "setupMembers": "Add your first member",
+    "setupMembersBody": "Or import your existing list.",
+    "setupLogo": "Add your logo",
+    "setupLogoBody": "Shown on receipts and your public page.",
+    "noData": "No data for this period yet.",
+    "tableView": "Show as table",
+    "daysLeft": "{count, plural, =0 {today} one {in # day} other {in # days}}",
+    "expiredAgo": "{count, plural, one {# day ago} other {# days ago}}"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymDesk",
@@ -270,7 +319,9 @@
     "range": "{from}–{to} of {total}",
     "previous": "Previous page",
     "next": "Next page",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "export": "Export CSV",
+    "overlaps": "Overlaps"
   },
   "memberForm": {
     "newTitle": "Add a member",
@@ -326,7 +377,8 @@
     "tabs": {
       "memberships": "Memberships",
       "payments": "Payments",
-      "details": "Details"
+      "details": "Details",
+      "notes": "Notes"
     },
     "membershipsEmpty": "No memberships yet",
     "membershipsEmptyBody": "Sell this member their first membership.",
@@ -377,7 +429,8 @@
     "photo": "Change photo",
     "photoUpdated": "Photo updated",
     "notFound": "This member doesn't exist or was merged into another.",
-    "owes": "Owes"
+    "owes": "Owes",
+    "stacked": "Runs alongside another membership"
   },
   "plans": {
     "title": "Plans",
@@ -542,7 +595,32 @@
     "submit": "Sell membership",
     "submitAndPay": "Sell and record",
     "sold": "{plan} sold to {name}",
-    "printReceipt": "Print receipt"
+    "printReceipt": "Print receipt",
+    "discounts": "Discounts",
+    "discountsHint": "Choose the ones that apply. Code-free promotions and group discounts are added automatically.",
+    "discountReason": "Why do these discounts apply?",
+    "noDiscounts": "No discounts available for this plan.",
+    "overlapTitle": "This overlaps another membership",
+    "overlapBody": "{plans} already cover some of these days. Choose what to do:",
+    "overlapChoices": {
+      "START_AFTER": {
+        "title": "Start after it",
+        "body": "The new membership starts the day after the current one ends. Nothing is lost."
+      },
+      "REPLACE": {
+        "title": "Replace it (upgrade)",
+        "body": "The current membership ends the day before the new one starts."
+      },
+      "STACK": {
+        "title": "Keep both",
+        "body": "Both run on the same days, e.g. gym plus a class pass."
+      }
+    },
+    "replaceLine": "{plan} will end {date} instead of {old}",
+    "unused": "{days, plural, one {# unused day} other {# unused days}} worth about {value}. Consider a discount or special price.",
+    "stackReason": "Why both?",
+    "stackReasonPlaceholder": "Gym membership plus the dance class pass",
+    "chooseOverlap": "Choose how to handle the overlap first."
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -580,5 +658,89 @@
     "receivedBy": "Received by {name}",
     "reversed": "REVERSED",
     "thanks": "Thank you!"
+  },
+  "membership": {
+    "actions": "Membership actions",
+    "extend": "Add days",
+    "adjust": "Change dates",
+    "freeze": "Freeze",
+    "endFreeze": "End freeze",
+    "cancelFreeze": "Cancel freeze",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "cancel": "Cancel membership",
+    "titles": {
+      "extend": "Add days to {plan}",
+      "adjust": "Change the dates of {plan}",
+      "freeze": "Freeze {plan}",
+      "endFreeze": "End the freeze",
+      "cancelFreeze": "Cancel the planned freeze?",
+      "suspend": "Suspend {plan}?",
+      "resume": "Resume {plan} today?",
+      "cancel": "Cancel {plan}?"
+    },
+    "bodies": {
+      "extend": "Free days, e.g. to make up for a closure. The end date moves later.",
+      "adjust": "Fix a wrong start or end date. Use “Add days” to give extra time.",
+      "freeze": "Pause the membership (travel, injury). The days frozen are added back to the end date.",
+      "endFreeze": "The member is back. The days frozen are added to the end date.",
+      "cancelFreeze": "The freeze hasn't started yet; nothing changes on the membership.",
+      "suspend": "Pause the membership from today until you resume it, e.g. unpaid fees or an injury with no return date. The paused days are added back to the end date.",
+      "resume": "The member is back today. The paused days are added to the end date.",
+      "cancel": "The member loses access. Payments already made stay on record; refunds are handled separately. This can't be undone."
+    },
+    "days": "Days to add",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "freezeStart": "First frozen day",
+    "freezeEnd": "Last frozen day",
+    "freezeEndHint": "Leave empty if you don't know yet; end it when they're back.",
+    "returnDate": "Back on",
+    "reason": "Reason",
+    "reasonPlaceholder": "Short note for the history",
+    "confirm": "Confirm",
+    "done": "Membership updated",
+    "frozenUntil": "Frozen until {date}",
+    "frozenOpen": "Frozen since {date}",
+    "freezeScheduled": "Freeze planned from {date}",
+    "suspendedSince": "Suspended since {date}: {reason}"
+  },
+  "notes": {
+    "placeholder": "Write a note: injury, goal, preference…",
+    "private": "Private",
+    "privateHint": "Only you and managers can see it",
+    "shared": "Shared with staff",
+    "add": "Add note",
+    "added": "Note added",
+    "empty": "No notes yet.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "deleted": "Note deleted",
+    "edited": "edited",
+    "unknownAuthor": "Former staff"
+  },
+  "merge": {
+    "button": "Merge",
+    "title": "Merge {duplicate} into {keep}?",
+    "body": "{duplicate}'s memberships, payments, notes and groups move to {keep}. Details {keep} doesn't have yet (email, address…) are copied over. {duplicate} is then archived. This can't be undone.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Same person registered twice",
+    "confirm": "Merge members",
+    "merged": "Members merged"
+  },
+  "overlaps": {
+    "title": "Overlapping memberships",
+    "subtitle": "Members with two memberships covering the same days. Usually a mistake: cancel one, change its dates, or keep both on purpose.",
+    "summary": "{members, plural, one {# member} other {# members}} · {pairs, plural, one {# overlap} other {# overlaps}}",
+    "currentOnly": "Only overlaps still running",
+    "includeStacked": "Include memberships kept together on purpose",
+    "emptyTitle": "No overlapping memberships",
+    "emptyBody": "Every member's memberships follow each other cleanly.",
+    "overlapDays": "{days, plural, one {# day} other {# days}} together: {from} – {to}",
+    "stacked": "kept together",
+    "ended": "past",
+    "openMember": "Fix on member page",
+    "link": "Overlaps"
   }
 }

@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
   FieldContent,
@@ -31,15 +32,23 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCan } from '@/features/auth/queries';
+import { useSaleDiscounts } from '@/features/discounts/queries';
 import { useMember } from '@/features/members/queries';
 import { usePlans } from '@/features/plans/queries';
 import type { SaleInput } from '@/features/subscriptions/api';
 import { useSalePreview, useSellMembership } from '@/features/subscriptions/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { errorMessage, isApiError } from '@/lib/api/errors';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { MemberDetail, PaymentMethod, Plan, SubscriptionPreview } from '@/shared';
+import {
+  type MemberDetail,
+  OVERLAP_RESOLUTIONS,
+  type OverlapResolution,
+  type PaymentMethod,
+  type Plan,
+  type SubscriptionPreview,
+} from '@/shared';
 
 type StartMode = 'DEFAULT' | 'IMMEDIATE' | 'AFTER_CURRENT' | 'CUSTOM';
 
@@ -48,6 +57,10 @@ type SaleState = {
   startMode: StartMode;
   startDate: string;
   promotionCode: string;
+  discountIds: string[];
+  discountReason: string;
+  onOverlap: OverlapResolution | null;
+  overlapReason: string;
   override: boolean;
   price: number | null;
   priceOverrideReason: string;
@@ -64,6 +77,10 @@ const INITIAL: SaleState = {
   startMode: 'DEFAULT',
   startDate: '',
   promotionCode: '',
+  discountIds: [],
+  discountReason: '',
+  onOverlap: null,
+  overlapReason: '',
   override: false,
   price: null,
   priceOverrideReason: '',
@@ -83,6 +100,10 @@ function toSaleInput(s: SaleState, price: number | undefined, withPayment: boole
     startMode: s.startMode,
     startDate: s.startMode === 'CUSTOM' && s.startDate ? s.startDate : undefined,
     promotionCode: s.promotionCode.trim() || undefined,
+    discountIds: s.discountIds,
+    discountReason: s.discountIds.length ? s.discountReason.trim() || null : null,
+    onOverlap: s.onOverlap ?? undefined,
+    overlapReason: s.onOverlap === 'STACK' ? s.overlapReason.trim() || null : null,
     price: s.override && s.price !== null ? s.price : undefined,
     priceOverrideReason: s.override ? s.priceOverrideReason.trim() || null : null,
     payment:
@@ -111,6 +132,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const t = useTranslations('sell');
   const router = useRouter();
   const canOverride = useCan('subscriptions.override_price');
+  const canAdjust = useCan('subscriptions.adjust');
   const canPay = useCan('payments.record');
   const sell = useSellMembership(member.id);
   const [state, setState] = useState<SaleState>(INITIAL);
@@ -134,8 +156,16 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const previewError = Object.keys(previewFieldErrors).length ? null : preview.error;
 
   const option = plans.flatMap((pl) => pl.options).find((o) => o.id === state.priceOptionId);
+  const discounts = useSaleDiscounts(option?.planId ?? null);
   const currency = option?.currency ?? 'RWF';
   const amount = state.amount ?? p?.price ?? 0;
+  // Ask how to handle an overlap once one is found, and keep the choice visible after picking
+  // (the preview then reports the dates with the choice applied).
+  const overlapActive = (!!p && p.overlapsWith.length > 0) || !!state.onOverlap;
+  // e.g. 409 REPLACE_NOT_POSSIBLE: the preview fails, but the choice must stay on screen to change it
+  const overlapError =
+    isApiError(preview.error) && preview.error.code.startsWith('REPLACE') ? preview.error.message : undefined;
+  const needsOverlapChoice = !!p && p.overlapsWith.length > 0 && !state.onOverlap;
   const paying = canPay && state.takePayment && amount > 0;
 
   const submit = async () => {
@@ -204,7 +234,14 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                                 type="button"
                                 role="radio"
                                 aria-checked={selected}
-                                onClick={() => set('priceOptionId', o.id)}
+                                onClick={() =>
+                                  setState((st) => ({
+                                    ...st,
+                                    priceOptionId: o.id,
+                                    discountIds: [],
+                                    onOverlap: null,
+                                  }))
+                                }
                                 className={cn(
                                   'flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
                                   selected
@@ -236,6 +273,19 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
               ) : null}
             </CardContent>
           </Card>
+
+          {overlapActive ? (
+            <OverlapChoice
+              preview={p}
+              value={state.onOverlap}
+              reason={state.overlapReason}
+              currency={currency}
+              canAdjust={canAdjust}
+              error={fieldError('onOverlap') ?? fieldError('overlapReason') ?? overlapError}
+              onChange={(v) => set('onOverlap', v)}
+              onReason={(v) => set('overlapReason', v)}
+            />
+          ) : null}
 
           {/* 2. dates & price */}
           <Card>
@@ -290,6 +340,55 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                   <FieldDescription>{t('promoHint')}</FieldDescription>
                   <FieldError>{fieldError('promotionCode')}</FieldError>
                 </Field>
+
+                {option && discounts.data?.length ? (
+                  <Field data-invalid={!!fieldError('discountIds')}>
+                    <FieldLabel>{t('discounts')}</FieldLabel>
+                    <FieldDescription>{t('discountsHint')}</FieldDescription>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {discounts.data.map((d) => {
+                        const checked = state.discountIds.includes(d.id);
+                        return (
+                          <label
+                            key={d.id}
+                            className={cn(
+                              'flex cursor-pointer items-start gap-3 rounded-xl border p-3',
+                              checked ? 'border-primary bg-accent' : 'bg-card hover:border-brand-300',
+                            )}
+                          >
+                            <Checkbox
+                              className="mt-0.5"
+                              checked={checked}
+                              onCheckedChange={(v) =>
+                                set(
+                                  'discountIds',
+                                  v === true
+                                    ? [...state.discountIds, d.id]
+                                    : state.discountIds.filter((id) => id !== d.id),
+                                )
+                              }
+                            />
+                            <span className="min-w-0">
+                              <span className="block font-semibold">{d.name}</span>
+                              <span className="block text-caption text-muted-foreground">{d.label}</span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <FieldError>{fieldError('discountIds')}</FieldError>
+                  </Field>
+                ) : null}
+                {state.discountIds.length ? (
+                  <Field>
+                    <FieldLabel htmlFor="discountReason">{t('discountReason')}</FieldLabel>
+                    <Input
+                      id="discountReason"
+                      value={state.discountReason}
+                      onChange={(e) => set('discountReason', e.target.value)}
+                    />
+                  </Field>
+                ) : null}
 
                 {canOverride ? (
                   <>
@@ -410,7 +509,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
           <Button
             size="lg"
             className="w-full"
-            disabled={!p}
+            disabled={!p || needsOverlapChoice}
             loading={sell.isPending}
             onClick={() => void submit()}
           >
@@ -465,12 +564,10 @@ function Summary({
           </p>
         </div>
 
-        {preview.overlapsWith.length ? (
+        {preview.overlapsWith.length && !preview.onOverlap ? (
           <Alert variant="warning">
             <TriangleAlert />
-            <AlertDescription>
-              {t('overlap', { plans: preview.overlapsWith.map((o) => o.planName).join(', ') })}
-            </AlertDescription>
+            <AlertDescription>{t('chooseOverlap')}</AlertDescription>
           </Alert>
         ) : null}
 
@@ -535,5 +632,104 @@ function Row({
         <Money amount={Math.abs(amount)} currency={currency} />
       </dd>
     </div>
+  );
+}
+
+function OverlapChoice({
+  preview,
+  value,
+  reason,
+  currency,
+  canAdjust,
+  error,
+  onChange,
+  onReason,
+}: {
+  preview: SubscriptionPreview | undefined;
+  value: OverlapResolution | null;
+  reason: string;
+  currency: string;
+  canAdjust: boolean;
+  error?: string;
+  onChange: (v: OverlapResolution) => void;
+  onReason: (v: string) => void;
+}) {
+  const t = useTranslations('sell');
+  // REPLACE and STACK change other memberships, so they need subscriptions.adjust
+  const choices = OVERLAP_RESOLUTIONS.filter((c) => c === 'START_AFTER' || canAdjust);
+  const names = preview
+    ? [...new Set([...preview.overlapsWith, ...preview.replaces].map((o) => o.planName))].join(', ')
+    : '';
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <TriangleAlert className="size-4 text-warning" /> {t('overlapTitle')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {names ? (
+          <p className="text-body text-muted-foreground">{t('overlapBody', { plans: names })}</p>
+        ) : null}
+        <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
+          {choices.map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={value === c}
+              onClick={() => onChange(c)}
+              className={cn(
+                'rounded-xl border p-3 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                value === c
+                  ? 'border-primary bg-accent ring-1 ring-primary'
+                  : 'bg-card hover:border-brand-300',
+              )}
+            >
+              <span className="block font-semibold">{t(`overlapChoices.${c}.title`)}</span>
+              <span className="block text-caption text-muted-foreground">
+                {t(`overlapChoices.${c}.body`)}
+              </span>
+            </button>
+          ))}
+        </div>
+        {value === 'REPLACE' && preview?.replaces.length ? (
+          <ul className="space-y-2 rounded-xl bg-muted p-3 text-caption">
+            {preview.replaces.map((r) => (
+              <li key={r.id}>
+                <p className="font-semibold">
+                  {t('replaceLine', {
+                    plan: r.planName,
+                    date: formatDate(r.newEndDate),
+                    old: formatDate(r.endDate),
+                  })}
+                </p>
+                {r.problem ? (
+                  <p className="text-destructive-soft-foreground">{r.problem}</p>
+                ) : r.unusedDays > 0 ? (
+                  <p className="text-muted-foreground">
+                    {t('unused', { days: r.unusedDays, value: formatMoney(r.unusedValue, currency) })}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {value === 'STACK' ? (
+          <Field>
+            <FieldLabel htmlFor="overlapReason">{t('stackReason')}</FieldLabel>
+            <Input
+              id="overlapReason"
+              placeholder={t('stackReasonPlaceholder')}
+              value={reason}
+              onChange={(e) => onReason(e.target.value)}
+            />
+          </Field>
+        ) : null}
+        {error ? (
+          <p className="text-caption font-semibold text-destructive-soft-foreground">{error}</p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

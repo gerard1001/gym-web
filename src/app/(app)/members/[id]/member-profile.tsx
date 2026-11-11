@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Camera,
   CreditCard,
+  Layers,
   Mail,
   MoreHorizontal,
   Pencil,
@@ -45,7 +46,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useCan } from '@/features/auth/queries';
+import { useCan, useMe } from '@/features/auth/queries';
 import {
   useArchiveMember,
   useMember,
@@ -55,8 +56,11 @@ import {
 import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type MemberDetail, PAYMENT_METHOD_LABELS } from '@/shared';
+import { type MemberDetail, PAYMENT_METHOD_LABELS, todayInTimezone } from '@/shared';
 
+import { MemberNotes } from './member-notes';
+import { MembershipActions } from './membership-actions';
+import { MergeDialog } from './merge-dialog';
 import { RecordPaymentDialog } from './record-payment-dialog';
 
 export function MemberProfile() {
@@ -92,6 +96,7 @@ function Profile({ member }: { member: MemberDetail }) {
   const canArchive = useCan('members.archive');
   const canSell = useCan('subscriptions.manage');
   const canPay = useCan('payments.record');
+  const canMerge = useCan('members.merge');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const currency = member.subscriptions[0]?.currency ?? 'RWF';
   const { membership } = member;
@@ -219,6 +224,7 @@ function Profile({ member }: { member: MemberDetail }) {
                   {d.fullName}
                 </Link>
                 {d.archivedAt ? ` (${tf('duplicateArchived')})` : null}
+                {canMerge ? <MergeDialog keep={member} duplicate={d} /> : null}
               </span>
             ))}
           </AlertDescription>
@@ -241,6 +247,12 @@ function Profile({ member }: { member: MemberDetail }) {
         <TabsList>
           <TabsTrigger value="memberships">{t('tabs.memberships')}</TabsTrigger>
           <TabsTrigger value="payments">{t('tabs.payments')}</TabsTrigger>
+          <TabsTrigger value="notes">
+            {t('tabs.notes')}
+            {member.notesCount ? (
+              <span className="text-muted-foreground tabular-nums">{member.notesCount}</span>
+            ) : null}
+          </TabsTrigger>
           <TabsTrigger value="details">{t('tabs.details')}</TabsTrigger>
         </TabsList>
         <TabsContent value="memberships" className="pt-4">
@@ -248,6 +260,9 @@ function Profile({ member }: { member: MemberDetail }) {
         </TabsContent>
         <TabsContent value="payments" className="pt-4">
           <Payments member={member} />
+        </TabsContent>
+        <TabsContent value="notes" className="pt-4">
+          <MemberNotes memberId={member.id} />
         </TabsContent>
         <TabsContent value="details" className="pt-4">
           <Details member={member} />
@@ -319,7 +334,10 @@ function PhotoButton({ member, editable }: { member: MemberDetail; editable: boo
 
 function Memberships({ member }: { member: MemberDetail }) {
   const t = useTranslations('member');
+  const tm = useTranslations('membership');
   const canSell = useCan('subscriptions.manage');
+  const canAdjust = useCan('subscriptions.adjust');
+  const today = todayInTimezone(useMe().data?.tenant?.timezone ?? 'Africa/Kigali');
   if (!member.subscriptions.length) {
     return (
       <Empty className="rounded-2xl border border-dashed bg-card py-12">
@@ -362,8 +380,27 @@ function Memberships({ member }: { member: MemberDetail }) {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   <SubscriptionStateBadge state={s.state} />
                   {s.state !== 'CANCELLED' ? <PaymentStatusBadge status={s.paymentStatus} /> : null}
+                  {s.isStacked ? (
+                    <Badge variant="outline" title={s.stackReason ?? undefined}>
+                      <Layers data-icon="inline-start" /> {t('stacked')}
+                    </Badge>
+                  ) : null}
                 </div>
+                <FreezeNote subscription={s} />
+                {s.suspendedAt ? (
+                  <p className="text-caption text-muted-foreground">
+                    {tm('suspendedSince', {
+                      date: formatDate(s.suspendedAt),
+                      reason: s.suspendedReason ?? '',
+                    })}
+                  </p>
+                ) : null}
               </div>
+              {canAdjust && !member.archivedAt ? (
+                <div className="order-first self-end sm:order-last sm:self-center">
+                  <MembershipActions subscription={s} today={today} />
+                </div>
+              ) : null}
               <dl className="grid grid-cols-3 gap-4 text-caption sm:text-right">
                 <div>
                   <dt className="text-muted-foreground">{t('subscription.price')}</dt>
@@ -390,6 +427,19 @@ function Memberships({ member }: { member: MemberDetail }) {
       ))}
     </ul>
   );
+}
+
+function FreezeNote({ subscription: s }: { subscription: MemberDetail['subscriptions'][number] }) {
+  const tm = useTranslations('membership');
+  const f = s.currentFreeze;
+  if (!f) return null;
+  const text =
+    f.state === 'SCHEDULED' || f.state === 'REQUESTED'
+      ? tm('freezeScheduled', { date: formatDate(f.startDate) })
+      : f.endDate
+        ? tm('frozenUntil', { date: formatDate(f.endDate) })
+        : tm('frozenOpen', { date: formatDate(f.startDate) });
+  return <p className="text-caption font-semibold text-info-soft-foreground">{text}</p>;
 }
 
 function Payments({ member }: { member: MemberDetail }) {

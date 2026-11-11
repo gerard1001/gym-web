@@ -90,3 +90,41 @@ export function useUploadMemberPhoto(id: string) {
     onSuccess: () => invalidate(id),
   });
 }
+
+export function useMergeMember(keepId: string) {
+  const invalidate = useInvalidateMember();
+  return useMutation({
+    mutationFn: ({ duplicateId, reason }: { duplicateId: string; reason: string }) =>
+      membersApi.merge(keepId, duplicateId, reason),
+    onSuccess: (_r, { duplicateId }) => Promise.all([invalidate(keepId), invalidate(duplicateId)]),
+  });
+}
+
+export function useMemberNotes(memberId: string) {
+  return useQuery({ queryKey: memberKeys.notes(memberId), queryFn: () => membersApi.notes(memberId) });
+}
+
+/** Add / edit / delete a note; refreshes the notes and the member's note count. */
+export function useNoteMutations(memberId: string) {
+  const qc = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: memberKeys.notes(memberId) }),
+      qc.invalidateQueries({ queryKey: memberKeys.detail(memberId) }),
+    ]);
+  return {
+    add: useMutation({
+      mutationFn: (body: { note: string; isPrivate: boolean }) => membersApi.addNote(memberId, body),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: ({ noteId, ...body }: { noteId: string; note?: string; isPrivate?: boolean }) =>
+        membersApi.updateNote(memberId, noteId, body),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (noteId: string) => membersApi.deleteNote(memberId, noteId),
+      onSuccess: refresh,
+    }),
+  };
+}
