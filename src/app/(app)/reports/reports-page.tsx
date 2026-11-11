@@ -22,6 +22,9 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { addDays, todayInTimezone } from '@/shared';
 
+import { RetentionSection } from './retention-section';
+import { RevenueBreakdown } from './revenue-breakdown';
+
 const PERIODS = ['month', 'lastMonth', 'year', 'custom'] as const;
 type PeriodKey = (typeof PERIODS)[number];
 
@@ -44,6 +47,7 @@ function rangeFor(key: PeriodKey, today: string, from: string, to: string): { fr
 export function ReportsPage() {
   const t = useTranslations('reports');
   const canView = useCan('reports.view');
+  const canExportPayments = useCan('payments.view', 'reports.view');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const currency = me?.tenant?.currency ?? 'RWF';
@@ -140,6 +144,9 @@ export function ReportsPage() {
 
           {finance ? <FinanceSection finance={finance} /> : null}
 
+          <RevenueBreakdown from={range.from} to={range.to} />
+          <RetentionSection from={range.from} to={range.to} />
+
           <div className="grid items-start gap-4 lg:grid-cols-2">
             {ops ? (
               <Card>
@@ -181,6 +188,13 @@ export function ReportsPage() {
                     <Receipt data-icon="inline-start" /> {t('paymentsInPeriod')}
                   </Link>
                 </Button>
+                {canExportPayments ? (
+                  <Button asChild variant="outline">
+                    <a href={`/api/payments/export.csv?from=${range.from}&to=${range.to}`} download>
+                      <Download data-icon="inline-start" /> {t('paymentsCsv')}
+                    </a>
+                  </Button>
+                ) : null}
                 <Button asChild variant="outline">
                   <a href="/api/members/export.csv" download>
                     <Download data-icon="inline-start" /> {t('membersCsv')}

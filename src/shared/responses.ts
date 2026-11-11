@@ -46,7 +46,7 @@ import type {
   UserStatus,
 } from './enums';
 import type { Permission, StaffRole } from './permissions';
-import type { OverlapResolution } from './schemas';
+import type { OverlapResolution, RevenueGrouping } from './schemas';
 
 /** ISO 8601 timestamp, e.g. "2026-11-11T08:30:00.000Z". */
 export type IsoDateTime = string;
@@ -1392,4 +1392,62 @@ export interface MembershipOverlapReport {
   members: number;
   pairs: number;
   items: { member: MemberRef & { phone: string; archivedAt: IsoDateTime | null }; overlaps: MembershipOverlap[] }[];
+}
+
+// ---------- Reports (reports.view) ----------
+
+/**
+ * GET /reports/revenue?from&to&groupBy=day|month|branch|method|staff&branchId. Default period:
+ * this month so far; day grouping allows up to 366 days. Payments count when paid, refunds when the
+ * money went back. Days / months are all listed (zeros included); other groupings by net, largest first.
+ * - branch: key null = payments with no branch ("No branch").
+ * - method: refunds count against the method the money went back by.
+ * - staff: payments by who recorded them, refunds by who handed the money back.
+ */
+export interface RevenueReport {
+  from: CalendarDate;
+  to: CalendarDate;
+  currency: string;
+  groupBy: RevenueGrouping;
+  branchId: string | null;
+  totals: { received: number; refunded: number; net: number; payments: number; refunds: number };
+  /** key: day "YYYY-MM-DD", month "YYYY-MM", branch / staff id, or method code. */
+  items: { key: string | null; label: string; received: number; refunded: number; net: number; payments: number; refunds: number }[];
+}
+
+export interface RetentionSummary {
+  /** Memberships that ended in the period (day passes left out). */
+  ended: number;
+  /** Next membership starts by the day after. */
+  onTime: number;
+  /** Starts within graceDays after the end. */
+  withinGrace: number;
+  /** Came back, but after the grace days. */
+  later: number;
+  /** Not back yet, still inside the grace days. */
+  pending: number;
+  /** Not back, grace days over. */
+  lapsed: number;
+  /** % renewed (on time + within grace) of those decided (ended − pending); null when none are. */
+  renewalRate: number | null;
+}
+
+/** GET /reports/retention?from&to&graceDays=7&planId */
+export interface RetentionReport {
+  from: CalendarDate;
+  to: CalendarDate;
+  graceDays: number;
+  planId: string | null;
+  currency: string;
+  totals: RetentionSummary;
+  byPlan: (RetentionSummary & { planName: string })[];
+  /** Lapsed first, then pending; most recent end first (up to 200). Use for win-back calls. */
+  notRenewed: {
+    member: MemberRef & { phone: string; archivedAt: IsoDateTime | null };
+    subscriptionId: string;
+    planName: string;
+    endDate: CalendarDate;
+    outcome: 'LAPSED' | 'PENDING';
+    daysSinceEnd: number;
+  }[];
 }

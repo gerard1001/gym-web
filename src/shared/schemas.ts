@@ -661,6 +661,27 @@ export const invoiceListQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
 
+// ---------- Reports ----------
+export const REVENUE_GROUPINGS = ['day', 'month', 'branch', 'method', 'staff'] as const;
+export type RevenueGrouping = (typeof REVENUE_GROUPINGS)[number];
+
+/** GET /reports/revenue. Default period: this month so far. */
+export const revenueReportQuerySchema = z.object({
+  from: calendarDate.optional(),
+  to: calendarDate.optional(),
+  groupBy: z.enum(REVENUE_GROUPINGS).default('day'),
+  branchId: z.string().uuid().optional(),
+});
+
+/** GET /reports/retention: memberships that ended in the period and whether the member came back. */
+export const retentionReportQuerySchema = z.object({
+  from: calendarDate.optional(),
+  to: calendarDate.optional(),
+  /** Days after the end that still count as renewing (default 7). */
+  graceDays: z.coerce.number().int().min(0).max(90).default(7),
+  planId: z.string().uuid().optional(),
+});
+
 export const statementQuerySchema = z.object({
   /** Default: first day of the current month. */
   from: calendarDate.optional(),
