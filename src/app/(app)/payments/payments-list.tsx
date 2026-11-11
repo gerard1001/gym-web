@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Info, Receipt, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info, Receipt, RotateCcw, Search, X } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsBoolean, parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useRef, useState } from 'react';
@@ -9,6 +10,7 @@ import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
 import { PaymentRecordBadge } from '@/components/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
@@ -19,7 +21,7 @@ import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useMe } from '@/features/auth/queries';
-import { usePayments } from '@/features/payments/queries';
+import { usePayments, useRefunds } from '@/features/payments/queries';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
@@ -60,7 +62,11 @@ function rangeFor(preset: (typeof PRESETS)[number], today: string, from: string,
 
 export function PaymentsList() {
   const t = useTranslations('payments');
+  const tr = useTranslations('refunds');
   const { data: me } = useMe();
+  // managers see how many refund requests wait for them
+  const canDecide = me?.permissions.includes('payments.reverse') ?? false;
+  const waiting = useRefunds({ status: 'REQUESTED', pageSize: 1 }, canDecide).data?.total ?? 0;
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const currency = me?.tenant?.currency ?? 'RWF';
   const [params, setParams] = useQueryStates(listParams, { history: 'replace', scroll: false });
@@ -79,7 +85,18 @@ export function PaymentsList() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('subtitle')} />
+      <PageHeader
+        title={t('title')}
+        description={t('subtitle')}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/payments/refunds">
+              <RotateCcw data-icon="inline-start" /> {tr('link')}
+              {waiting ? <Badge variant="warning">{tr('waiting', { count: waiting })}</Badge> : null}
+            </Link>
+          </Button>
+        }
+      />
 
       {data ? (
         <Totals totals={data.totals} currency={currency} loading={isFetching} />
