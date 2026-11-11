@@ -162,14 +162,14 @@ function SetupChecklist({ me, setup }: { me: MeResponse; setup: DashboardRespons
       title: t('setupLogo'),
       body: t('setupLogoBody'),
       done: setup.hasLogo,
-      soon: true,
+      href: '/settings' as const,
     },
     canInvite && {
       icon: UserPlus,
       title: t('setupInvite'),
       body: t('setupInviteBody'),
       done: setup.hasStaff,
-      soon: true,
+      href: '/staff' as const,
     },
     {
       icon: MailCheck,
@@ -190,8 +190,7 @@ function SetupChecklist({ me, setup }: { me: MeResponse; setup: DashboardRespons
     },
   ].filter((s): s is Exclude<typeof s, false> => !!s);
 
-  // Logo and staff invites come with gym settings; they don't keep the checklist open.
-  if (steps.every((s) => s.done || ('soon' in s && s.soon))) return null;
+  if (steps.every((s) => s.done)) return null;
 
   return (
     <Card>

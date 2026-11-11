@@ -34,5 +34,8 @@ export const config = {
     '/members/:path*',
     '/payments/:path*',
     '/plans/:path*',
+    '/staff/:path*',
+    '/branches/:path*',
+    '/settings/:path*',
   ],
 };
