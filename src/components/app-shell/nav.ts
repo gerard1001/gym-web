@@ -14,6 +14,7 @@ import {
   UserCog,
   Users,
   UsersRound,
+  Wallet,
 } from 'lucide-react';
 import type { Route } from 'next';
 
@@ -29,6 +30,7 @@ export type NavKey =
   | 'plans'
   | 'discounts'
   | 'invoices'
+  | 'expenses'
   | 'reports'
   | 'staff'
   | 'branches'
@@ -65,6 +67,7 @@ export const NAV: NavGroup[] = [
       { key: 'plans', icon: Tags, href: '/plans', permission: 'plans.manage' },
       { key: 'discounts', icon: Percent, href: '/discounts', permission: 'discounts.manage' },
       { key: 'invoices', icon: FileText, href: '/invoices', permission: 'payments.view' },
+      { key: 'expenses', icon: Wallet, href: '/expenses', permission: 'expenses.record' },
       { key: 'reports', icon: BarChart3, href: '/reports', permission: 'reports.view' },
       { key: 'staff', icon: UserCog, href: '/staff', permission: 'staff.manage' },
       { key: 'branches', icon: Building2, href: '/branches', permission: 'settings.manage' },

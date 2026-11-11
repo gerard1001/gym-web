@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import {
   type BookingStatus,
   type DoorStatus,
+  type ExpenseStatus,
   type ImportRowStatus,
   type ImportStatus,
   type InvoiceState,
@@ -189,4 +190,15 @@ const IMPORT_ROW: Record<ImportRowStatus, StatusStyle> = {
 
 export function ImportRowStatusBadge({ status, ...props }: BaseProps & { status: ImportRowStatus }) {
   return <StatusPill style={IMPORT_ROW[status]} {...props} />;
+}
+
+const EXPENSE: Record<ExpenseStatus, StatusStyle> = {
+  DRAFT: { tone: 'warning', icon: Hourglass, label: 'Waiting for approval' },
+  APPROVED: { tone: 'info', icon: Clock, label: 'Approved, not paid' },
+  PAID: { tone: 'success', icon: Check, label: 'Paid' },
+  VOID: { tone: 'neutral', icon: Ban, label: 'Void' },
+};
+
+export function ExpenseStatusBadge({ status, ...props }: BaseProps & { status: ExpenseStatus }) {
+  return <StatusPill style={EXPENSE[status]} {...props} />;
 }

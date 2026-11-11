@@ -278,10 +278,17 @@ function Kpis({ data }: { data: DashboardResponse }) {
           icon={TrendingUp}
           label={t('kpi.revenue')}
           value={<Money amount={finance.revenue.net} currency={finance.currency} />}
-          sub={t('kpi.revenueSub', {
-            received: formatMoney(finance.revenue.received, finance.currency),
-            refunded: formatMoney(finance.revenue.refunded, finance.currency),
-          })}
+          sub={
+            finance.expenses.count
+              ? t('kpi.profitSub', {
+                  profit: formatMoney(finance.profit, finance.currency),
+                  expenses: formatMoney(finance.expenses.paid, finance.currency),
+                })
+              : t('kpi.revenueSub', {
+                  received: formatMoney(finance.revenue.received, finance.currency),
+                  refunded: formatMoney(finance.revenue.refunded, finance.currency),
+                })
+          }
         />
       ) : (
         <Kpi icon={UserPlus} label={t('kpi.new')} value={counts.newThisPeriod} />

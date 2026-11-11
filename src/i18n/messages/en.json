@@ -147,6 +147,7 @@
       "plans": "Plans",
       "discounts": "Discounts & promotions",
       "invoices": "Invoices & billing",
+      "expenses": "Expenses",
       "reports": "Reports",
       "staff": "Staff",
       "branches": "Branches",
@@ -209,7 +210,8 @@
       "outstanding": "Owed to the gym",
       "outstandingMembers": "{count, plural, one {# member} other {# members}}",
       "revenue": "Net revenue",
-      "revenueSub": "{received} in · {refunded} refunded"
+      "revenueSub": "{received} in · {refunded} refunded",
+      "profitSub": "Profit {profit} after {expenses} expenses"
     },
     "expiringTitle": "Expiring soon",
     "expiringEmpty": "No memberships end in the next few days.",
@@ -1770,6 +1772,118 @@
       "void": "VOID"
     }
   },
+  "expenses": {
+    "title": "Expenses",
+    "subtitle": "Money going out of the gym.",
+    "subtitleMine": "Expenses you recorded.",
+    "new": "Record expense",
+    "categoriesButton": "Categories",
+    "periods": {
+      "month": "This month",
+      "lastMonth": "Last month",
+      "custom": "Custom"
+    },
+    "from": "From",
+    "to": "To",
+    "totals": {
+      "paid": "Paid ({count})",
+      "approved": "Approved, not paid ({count})",
+      "waiting": "Waiting for approval ({count})",
+      "voided": "Void ({count})"
+    },
+    "search": "Search description or supplier",
+    "status": "Status",
+    "statuses": {
+      "all": "Every status",
+      "DRAFT": "Waiting for approval",
+      "APPROVED": "Approved, not paid",
+      "PAID": "Paid",
+      "VOID": "Void"
+    },
+    "category": "Category",
+    "allCategories": "All categories",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "emptyTitle": "No expenses here",
+    "emptyBody": "Record rent, salaries, repairs, water and electricity, or any other cost, to see your real profit.",
+    "hasReceipt": "Receipt attached",
+    "page": "Page {page} of {pages}",
+    "previous": "Previous",
+    "next": "Next",
+    "form": {
+      "createTitle": "Record an expense",
+      "editTitle": "Edit expense",
+      "approvalNote": "A manager approves it before it counts as spent.",
+      "description": "What was it for?",
+      "descriptionPlaceholder": "e.g. Electricity for October",
+      "amount": "Amount",
+      "date": "Date",
+      "category": "Category",
+      "noCategory": "No category",
+      "vendor": "Paid to",
+      "vendorPlaceholder": "Supplier or person",
+      "branch": "Branch",
+      "myBranch": "My branch",
+      "noBranch": "No branch",
+      "notes": "Notes",
+      "alreadyPaid": "Already paid",
+      "pettyCash": "I paid it already (petty cash)",
+      "method": "Paid with",
+      "reference": "Reference",
+      "paidOn": "Paid on",
+      "submit": "Save expense",
+      "saved": "Expense saved, not paid yet",
+      "savedPaid": "Expense saved as paid",
+      "sentForApproval": "Expense sent for approval",
+      "updated": "Expense updated"
+    },
+    "detail": {
+      "date": "Date",
+      "category": "Category",
+      "vendor": "Paid to",
+      "branch": "Branch",
+      "recordedBy": "Recorded by",
+      "approvedBy": "Approved by",
+      "paid": "Paid",
+      "paidByRecorder": "Paid by the recorder",
+      "voided": "Voided",
+      "receipt": "Receipt",
+      "noReceipt": "No receipt",
+      "addReceipt": "Add receipt photo",
+      "replaceReceipt": "Replace receipt",
+      "receiptSaved": "Receipt saved",
+      "method": "Paid with",
+      "reference": "Reference",
+      "paidOn": "Paid on",
+      "back": "Back",
+      "confirmPay": "Mark as paid",
+      "paidToast": "Marked as paid",
+      "approve": "Approve",
+      "approvePaid": "Approve (already paid)",
+      "approvedToast": "Approved",
+      "approvedPaidToast": "Approved and counted as paid",
+      "pay": "Mark as paid",
+      "edit": "Edit",
+      "void": "Void",
+      "voidReason": "Why? e.g. Recorded twice",
+      "voidedToast": "Expense voided"
+    },
+    "categories": {
+      "title": "Expense categories",
+      "subtitle": "Group your costs to see where the money goes.",
+      "new": "New category",
+      "newPlaceholder": "e.g. Cleaning supplies",
+      "add": "Add",
+      "added": "{name} added",
+      "empty": "No categories yet.",
+      "starter": "Add common categories",
+      "starterAdded": "Common categories added",
+      "rename": "Category name",
+      "renamed": "Category renamed",
+      "active": "On",
+      "off": "Off"
+    }
+  },
   "reports": {
     "title": "Reports",
     "subtitle": "Revenue and membership figures for any period.",
@@ -1787,7 +1901,9 @@
       "net": "Net revenue",
       "renewals": "Renewals",
       "newMembers": "New members",
-      "active": "Active members now"
+      "active": "Active members now",
+      "expenses": "Expenses paid",
+      "profit": "Profit"
     },
     "owed": "Money owed to the gym",
     "outstanding": "{amount} owed by {count, plural, one {# member} other {# members}}",
@@ -1869,6 +1985,27 @@
       "byDay": "Visits by day",
       "byHour": "By time of day",
       "byWeekday": "By day of the week"
+    },
+    "profit": {
+      "title": "Profit",
+      "subtitle": "Money in (payments less refunds) minus expenses paid, by the day the money moved.",
+      "groupBy": {
+        "month": "Month",
+        "category": "Category",
+        "branch": "Branch"
+      },
+      "seeExpenses": "See expenses",
+      "revenue": "Revenue",
+      "expenses": "Expenses",
+      "profit": "Profit",
+      "empty": "Nothing in this period.",
+      "column": {
+        "month": "Month",
+        "category": "Category",
+        "branch": "Branch"
+      },
+      "noBranch": "No branch",
+      "noCategory": "No category"
     }
   }
 }

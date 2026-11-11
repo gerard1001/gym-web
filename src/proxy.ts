@@ -42,6 +42,7 @@ export const config = {
     '/groups/:path*',
     '/attendance/:path*',
     '/classes/:path*',
+    '/expenses/:path*',
     '/invoices/:path*',
     '/reports/:path*',
   ],
