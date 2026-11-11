@@ -27,5 +27,12 @@ export function proxy(request: NextRequest) {
 
 // Every route under app/(app). Keep in sync when adding top-level app routes.
 export const config = {
-  matcher: ['/dashboard/:path*', '/onboarding/:path*', '/account/:path*'],
+  matcher: [
+    '/dashboard/:path*',
+    '/onboarding/:path*',
+    '/account/:path*',
+    '/members/:path*',
+    '/payments/:path*',
+    '/plans/:path*',
+  ],
 };

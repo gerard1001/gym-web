@@ -30,6 +30,7 @@ import { initials } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { MeResponse } from '@/shared';
 
+import { MemberFinder } from './member-finder';
 import { MOBILE_PRIMARY, type NavItem, visibleNav } from './nav';
 
 /**
@@ -43,15 +44,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const groups = visibleNav(me.permissions);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex print:hidden">
         <div className="px-4 pt-5 pb-3">
           <Link href="/dashboard" aria-label="GymDesk home">
             <Logo variant="inverse" />
           </Link>
         </div>
-        <div className="px-3 pb-2">
+        <div className="space-y-2 px-3 pb-2">
           <GymSwitcher me={me} />
+          <MemberFinder />
         </div>
         <SidebarNav groups={groups} className="flex-1 overflow-y-auto px-3 py-2" />
         <div className="border-t border-sidebar-border p-3">
@@ -61,7 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         <MobileTopBar me={me} />
-        <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+        <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
@@ -142,11 +144,12 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
 
 function MobileTopBar({ me }: { me: MeResponse }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden print:hidden">
       <Link href="/dashboard" aria-label="GymDesk home">
         <Logo compact />
       </Link>
       <p className="min-w-0 flex-1 truncate font-bold">{me.tenant?.name}</p>
+      <MemberFinder variant="icon" />
       <UserMenu me={me} compact align="end" />
     </header>
   );
@@ -164,7 +167,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
   return (
     <nav
       aria-label={t('mainNav')}
-      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden print:hidden"
     >
       {primary.map((item) => {
         const Icon = item.icon;

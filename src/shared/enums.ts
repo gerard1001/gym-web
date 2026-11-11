@@ -136,3 +136,31 @@ export type StaffStatus = (typeof STAFF_STATUSES)[number];
 
 export const PLAN_STATUSES = ['ACTIVE', 'ARCHIVED'] as const;
 export type PlanStatus = (typeof PLAN_STATUSES)[number];
+
+/** Where a discount on a sale came from: picked by staff, the group's default, or a promotion. */
+export const DISCOUNT_SOURCES = ['MANUAL', 'GROUP', 'PROMOTION'] as const;
+export type DiscountSource = (typeof DISCOUNT_SOURCES)[number];
+
+/** Why a discount or promotion did not apply to a sale (pricing `notApplied[].reason`). */
+export const DISCOUNT_SKIP_REASONS = [
+  'BETTER_DISCOUNT_APPLIED',
+  'DISCOUNT_INACTIVE',
+  'NOT_STARTED',
+  'EXPIRED',
+  'USED_UP',
+  'WRONG_PLAN',
+  'WRONG_OPTION',
+  'TOO_SHORT',
+  'GROUP_ONLY',
+  'GROUP_TOO_SMALL',
+  'NEW_MEMBERS_ONLY',
+  'RETURNING_ONLY',
+  /** A special price was given, so no discount applies. */
+  'SPECIAL_PRICE',
+  'PROMOTION_NOT_ACTIVE',
+  'PROMOTION_NOT_STARTED',
+  'PROMOTION_EXPIRED',
+  'PROMOTION_USED_UP',
+  'PROMOTION_MEMBER_LIMIT',
+] as const;
+export type DiscountSkipReason = (typeof DISCOUNT_SKIP_REASONS)[number];

@@ -50,8 +50,8 @@ export const NAV: NavGroup[] = [
   {
     key: 'frontDesk',
     items: [
-      { key: 'members', icon: Users, permission: 'members.view' },
-      { key: 'payments', icon: CreditCard, permission: 'payments.view' },
+      { key: 'members', icon: Users, href: '/members', permission: 'members.view' },
+      { key: 'payments', icon: CreditCard, href: '/payments', permission: 'payments.view' },
       { key: 'groups', icon: UsersRound, permission: 'members.view' },
       { key: 'attendance', icon: CalendarCheck, permission: 'members.view' },
     ],
@@ -59,7 +59,7 @@ export const NAV: NavGroup[] = [
   {
     key: 'manage',
     items: [
-      { key: 'plans', icon: Tags, permission: 'plans.manage' },
+      { key: 'plans', icon: Tags, href: '/plans', permission: 'plans.manage' },
       { key: 'discounts', icon: Percent, permission: 'discounts.manage' },
       { key: 'invoices', icon: FileText, permission: 'billing.manage' },
       { key: 'reports', icon: BarChart3, permission: 'reports.view' },
