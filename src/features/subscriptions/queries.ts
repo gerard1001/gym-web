@@ -19,7 +19,18 @@ export const subscriptionKeys = {
   all: ['subscriptions'] as const,
   preview: (memberId: string, body: SaleInput) =>
     [...subscriptionKeys.all, 'preview', memberId, body] as const,
+  overlaps: (q: { currentOnly: boolean; includeStacked: boolean }) =>
+    [...subscriptionKeys.all, 'overlaps', q] as const,
 };
+
+/** The overlap clean-up report. Refreshed by every membership change (shares the subscriptions key). */
+export function useOverlapReport(q: { currentOnly: boolean; includeStacked: boolean }) {
+  return useQuery({
+    queryKey: subscriptionKeys.overlaps(q),
+    queryFn: () => subscriptionsApi.overlaps(q),
+    placeholderData: keepPreviousData,
+  });
+}
 
 /** Live price/dates preview while the sale form changes (pass debounced input). */
 export function useSalePreview(memberId: string, body: SaleInput | null) {

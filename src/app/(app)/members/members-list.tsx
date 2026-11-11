@@ -1,6 +1,16 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Download, Plus, Search, UserRoundSearch, Users, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Layers,
+  Plus,
+  Search,
+  UserRoundSearch,
+  Users,
+  X,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
@@ -46,6 +56,8 @@ export function MembersList() {
   const tc = useTranslations('common');
   const canCreate = useCan('members.create');
   const canExport = useCan('members.view', 'members.export');
+  // the overlap clean-up page is for staff who can fix memberships
+  const canAdjust = useCan('subscriptions.adjust');
   const [params, setParams] = useQueryStates(listParams, { history: 'replace', scroll: false });
   const { data, isPending, isFetching, isError, refetch } = useMembers({
     q: params.q || undefined,
@@ -75,6 +87,13 @@ export function MembersList() {
                 >
                   <Download data-icon="inline-start" /> {t('export')}
                 </a>
+              </Button>
+            ) : null}
+            {canAdjust ? (
+              <Button asChild variant="ghost">
+                <Link href="/members/overlaps">
+                  <Layers data-icon="inline-start" /> {t('overlaps')}
+                </Link>
               </Button>
             ) : null}
             {canCreate ? (

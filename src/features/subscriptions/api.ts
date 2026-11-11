@@ -1,6 +1,7 @@
 import { api } from '@/lib/api/client';
 import type {
   Freeze,
+  MembershipOverlapReport,
   FreezeChange,
   SubscriptionCancelled,
   SubscriptionChanged,
@@ -36,6 +37,11 @@ export const subscriptionsApi = {
   endFreeze: (id: string, freezeId: string, body: EndFreezeInput) =>
     api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/end`, body),
   freezes: (id: string) => api.get<Freeze[]>(`/subscriptions/${id}/freezes`),
+  /** Members whose live memberships overlap (read-only report for clean-up). */
+  overlaps: (query: { currentOnly?: boolean; includeStacked?: boolean }) =>
+    api.get<MembershipOverlapReport>('/subscriptions/overlaps', {
+      query: { currentOnly: query.currentOnly || undefined, includeStacked: query.includeStacked || undefined },
+    }),
   cancelFreeze: (id: string, freezeId: string, reason: string) =>
     api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/cancel`, { reason }),
 };

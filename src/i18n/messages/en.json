@@ -320,7 +320,8 @@
     "previous": "Previous page",
     "next": "Next page",
     "page": "Page {page} of {pages}",
-    "export": "Export CSV"
+    "export": "Export CSV",
+    "overlaps": "Overlaps"
   },
   "memberForm": {
     "newTitle": "Add a member",
@@ -428,7 +429,8 @@
     "photo": "Change photo",
     "photoUpdated": "Photo updated",
     "notFound": "This member doesn't exist or was merged into another.",
-    "owes": "Owes"
+    "owes": "Owes",
+    "stacked": "Runs alongside another membership"
   },
   "plans": {
     "title": "Plans",
@@ -597,7 +599,28 @@
     "discounts": "Discounts",
     "discountsHint": "Choose the ones that apply. Code-free promotions and group discounts are added automatically.",
     "discountReason": "Why do these discounts apply?",
-    "noDiscounts": "No discounts available for this plan."
+    "noDiscounts": "No discounts available for this plan.",
+    "overlapTitle": "This overlaps another membership",
+    "overlapBody": "{plans} already cover some of these days. Choose what to do:",
+    "overlapChoices": {
+      "START_AFTER": {
+        "title": "Start after it",
+        "body": "The new membership starts the day after the current one ends. Nothing is lost."
+      },
+      "REPLACE": {
+        "title": "Replace it (upgrade)",
+        "body": "The current membership ends the day before the new one starts."
+      },
+      "STACK": {
+        "title": "Keep both",
+        "body": "Both run on the same days, e.g. gym plus a class pass."
+      }
+    },
+    "replaceLine": "{plan} will end {date} instead of {old}",
+    "unused": "{days, plural, one {# unused day} other {# unused days}} worth about {value}. Consider a discount or special price.",
+    "stackReason": "Why both?",
+    "stackReasonPlaceholder": "Gym membership plus the dance class pass",
+    "chooseOverlap": "Choose how to handle the overlap first."
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -705,5 +728,19 @@
     "reasonPlaceholder": "Same person registered twice",
     "confirm": "Merge members",
     "merged": "Members merged"
+  },
+  "overlaps": {
+    "title": "Overlapping memberships",
+    "subtitle": "Members with two memberships covering the same days. Usually a mistake: cancel one, change its dates, or keep both on purpose.",
+    "summary": "{members, plural, one {# member} other {# members}} · {pairs, plural, one {# overlap} other {# overlaps}}",
+    "currentOnly": "Only overlaps still running",
+    "includeStacked": "Include memberships kept together on purpose",
+    "emptyTitle": "No overlapping memberships",
+    "emptyBody": "Every member's memberships follow each other cleanly.",
+    "overlapDays": "{days, plural, one {# day} other {# days}} together: {from} – {to}",
+    "stacked": "kept together",
+    "ended": "past",
+    "openMember": "Fix on member page",
+    "link": "Overlaps"
   }
 }

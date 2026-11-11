@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Camera,
   CreditCard,
+  Layers,
   Mail,
   MoreHorizontal,
   Pencil,
@@ -379,6 +380,11 @@ function Memberships({ member }: { member: MemberDetail }) {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   <SubscriptionStateBadge state={s.state} />
                   {s.state !== 'CANCELLED' ? <PaymentStatusBadge status={s.paymentStatus} /> : null}
+                  {s.isStacked ? (
+                    <Badge variant="outline" title={s.stackReason ?? undefined}>
+                      <Layers data-icon="inline-start" /> {t('stacked')}
+                    </Badge>
+                  ) : null}
                 </div>
                 <FreezeNote subscription={s} />
                 {s.suspendedAt ? (
