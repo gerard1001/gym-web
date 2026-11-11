@@ -8,6 +8,15 @@
  */
 import type { CalendarDate } from './dates';
 import type {
+  ImportField,
+  ImportRowStatus,
+  ImportStatus,
+  AttendanceMethod,
+  BookingStatus,
+  ClassSessionStatus,
+  ClassStatus,
+  DoorPolicy,
+  DoorStatus,
   DiscountSkipReason,
   DiscountSource,
   DiscountScope,
@@ -162,6 +171,10 @@ export interface TenantSettings {
   longitude: number | null;
   openingHours: string | null;
   showPricesPublicly: boolean;
+  /** Door rule when the member is not covered (expired, frozen, no visits left). Default WARN. */
+  checkInWhenExpired: DoorPolicy;
+  /** Door rule when the member owes money. Default ALLOW. */
+  checkInWhenOwing: DoorPolicy;
   logoUrl: string | null;
   coverImageUrl: string | null;
   createdAt: IsoDateTime;
@@ -285,6 +298,8 @@ export interface MemberListItem {
   registrationDate: CalendarDate;
   branch: Ref | null;
   archivedAt: IsoDateTime | null;
+  /** Last check-in that let them in. */
+  lastVisitAt: IsoDateTime | null;
   membership: MembershipInfo;
   /** What the member owes on their own memberships (positive = owes). */
   balance: number;
@@ -400,6 +415,8 @@ export interface MemberDetail {
   notes: string | null;
   archivedAt: IsoDateTime | null;
   archivedReason: string | null;
+  /** Last check-in that let them in. */
+  lastVisitAt: IsoDateTime | null;
   mergedInto: MemberRef | null;
   createdAt: IsoDateTime;
   membership: MembershipInfo;
@@ -1450,4 +1467,323 @@ export interface RetentionReport {
     outcome: 'LAPSED' | 'PENDING';
     daysSinceEnd: number;
   }[];
+}
+
+// ---------- Attendance ----------
+
+/**
+ * What the door shows for a member (GET /attendance/status and inside a check-in answer).
+ * - allowed: the gym's rules let them in; warning: show amber (not covered, owing, expiring, or a
+ *   rule that warns); blocked: a rule blocks — `canOverride` says whether this staff member may
+ *   let them in anyway (send `override.reason`).
+ * - status: the reason that decided it (OWING only when owing is the stricter problem).
+ */
+export interface DoorView {
+  member: MemberRef & { phone: string; photoUrl: string | null; archivedAt: IsoDateTime | null };
+  status: DoorStatus;
+  allowed: boolean;
+  warning: boolean;
+  blocked: boolean;
+  canOverride: boolean;
+  /** e.g. "Gold: 12 days left", "Expired 5 days ago (Gold) · Owes RWF 10,000". */
+  message: string;
+  membership: {
+    status: MembershipStatus;
+    validUntil: CalendarDate | null;
+    daysLeft: number | null;
+    currentPlan: string | null;
+    /** The membership the visit counts on (null when not covered). */
+    subscriptionId: string | null;
+    planName: string | null;
+    /** Visit packs only. */
+    visitsLeft: number | null;
+  };
+  /** Positive = owes on their own memberships. */
+  balance: number;
+  lastVisitAt: IsoDateTime | null;
+}
+
+/** GET /attendance (items), and inside check-in / void / check-out answers. */
+export interface AttendanceItem {
+  id: string;
+  member: MemberRef;
+  branchId: string | null;
+  subscriptionId: string | null;
+  checkedInAt: IsoDateTime;
+  checkedOutAt: IsoDateTime | null;
+  method: AttendanceMethod;
+  /** Went in (a counted visit unless voided). */
+  allowed: boolean;
+  status: DoorStatus;
+  message: string;
+  /** Let in although the rules blocked. */
+  overrideReason: string | null;
+  /** A visit-pack visit was used (given back if voided). */
+  visitCounted: boolean;
+  recordedBy: string | null;
+  voidedAt: IsoDateTime | null;
+  voidedBy: string | null;
+  voidReason: string | null;
+}
+
+/**
+ * POST /attendance/check-in (always 200). CHECKED_IN: let in (status/message are what the door
+ * said before the visit was used; membership.visitsLeft is after). ALREADY_IN: an allowed check-in
+ * in the last 10 minutes — `record` is that one, nothing new recorded. REFUSED: blocked; the attempt
+ * is recorded. Errors: 404 QR_INVALID, 409 MEMBER_ARCHIVED, 403 when sending override without
+ * attendance.override.
+ */
+export interface CheckInResponse extends DoorView {
+  outcome: 'CHECKED_IN' | 'ALREADY_IN' | 'REFUSED';
+  record: AttendanceItem;
+}
+
+/** GET /attendance?from&to&memberId&branchId&result (default: today). */
+export interface AttendanceList extends Paginated<AttendanceItem> {
+  from: CalendarDate;
+  to: CalendarDate;
+  /** Over the whole filter: counted visits, different members, refused attempts. */
+  totals: { visits: number; members: number; refused: number };
+}
+
+/** GET /members/:id/qr-code (never the code itself). */
+export interface MemberQrStatus {
+  active: boolean;
+  issuedAt: IsoDateTime | null;
+  lastUsedAt: IsoDateTime | null;
+}
+
+/** POST /members/:id/qr-code: `qr` is the text to encode in the QR image — shown only now. */
+export interface MemberQrIssued {
+  qr: string;
+  member: MemberRef;
+  issuedAt: IsoDateTime;
+}
+
+/** DELETE /members/:id/qr-code */
+export interface MemberQrRevoked {
+  ok: boolean;
+  revoked: boolean;
+}
+
+/** GET /reports/attendance?from&to&branchId (reports.view; default this month, up to 366 days). Gym time. */
+export interface AttendanceReport {
+  from: CalendarDate;
+  to: CalendarDate;
+  branchId: string | null;
+  totals: { visits: number; members: number; refused: number; averagePerDay: number; busiestHour: number | null };
+  /** Every day in the period, zeros included. */
+  byDay: { date: CalendarDate; visits: number; members: number }[];
+  /** 24 entries, hour 0–23. */
+  byHour: { hour: number; visits: number }[];
+  /** Monday first. */
+  byWeekday: { day: string; visits: number }[];
+}
+
+/** GET /reports/inactive-members?days=14 (members.view): covered today, no visit for `days` days or never. */
+export interface InactiveMembersReport {
+  days: number;
+  total: number;
+  /** Never came first, then longest absence. */
+  items: {
+    member: MemberRef & { phone: string };
+    lastVisitAt: IsoDateTime | null;
+    daysSinceVisit: number | null;
+    membership: { status: MembershipStatus; currentPlan: string | null; validUntil: CalendarDate | null; daysLeft: number | null };
+  }[];
+}
+
+// ---------- Classes ----------
+
+/** POST /classes, PATCH /classes/:id, GET /classes/:id. */
+export interface GymClass {
+  id: string;
+  name: string;
+  description: string | null;
+  branchId: string | null;
+  /** null = no limit. */
+  defaultCapacity: number | null;
+  defaultDurationMinutes: number;
+  /** "#RRGGBB" for the timetable. */
+  color: string | null;
+  status: ClassStatus;
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
+}
+
+/** GET /classes (items). */
+export interface GymClassListItem extends GymClass {
+  upcomingSessions: number;
+}
+
+/** A session on the timetable. Times are gym time with offset ("2026-11-20T18:00:00+02:00"). */
+export interface ClassSession {
+  id: string;
+  class: { id: string; name: string; color: string | null };
+  branchId: string | null;
+  startsAt: string;
+  endsAt: string;
+  /** Gym-time day of the start. */
+  date: CalendarDate;
+  durationMinutes: number;
+  /** null = no limit. */
+  capacity: number | null;
+  /** Holding a place: booked + attended + no-show. */
+  booked: number;
+  waitlisted: number;
+  attended: number;
+  /** null = no limit. */
+  spotsLeft: number | null;
+  /** id is a staff id (GET /staff). */
+  trainer: { id: string; name: string | null } | null;
+  status: ClassSessionStatus;
+  cancelReason: string | null;
+  notes: string | null;
+}
+
+/** GET /class-sessions?from&to&classId&branchId&trainerId(=me)&includeCancelled (default next 7 days). */
+export interface ClassTimetable {
+  from: CalendarDate;
+  to: CalendarDate;
+  items: ClassSession[];
+}
+
+/** POST /classes/:id/sessions */
+export interface ClassSessionsCreated {
+  created: number;
+  sessions: ClassSession[];
+}
+
+export interface ClassBooking {
+  id: string;
+  sessionId: string;
+  member: MemberRef & { phone: string };
+  status: BookingStatus;
+  bookedAt: IsoDateTime;
+  cancelledAt: IsoDateTime | null;
+  /** The check-in that marked them attended. */
+  attendanceId: string | null;
+}
+
+/**
+ * GET /class-sessions/:id; also PATCH, /cancel and DELETE …/bookings/:bookingId (the session
+ * after the change). Bookings in booking order; waitlistPosition 1 = next in.
+ */
+export interface ClassSessionDetail extends ClassSession {
+  bookings: (ClassBooking & { waitlistPosition: number | null })[];
+}
+
+/**
+ * POST /class-sessions/:id/bookings. WAITLISTED when full. `covered` = a membership covers the
+ * session day (not enforced here — the door rules apply at check-in). Errors: 409 ALREADY_BOOKED,
+ * SESSION_CANCELLED, SESSION_OVER, MEMBER_ARCHIVED.
+ */
+export interface ClassBookingCreated extends ClassBooking {
+  covered: boolean;
+}
+
+/**
+ * POST …/bookings/:bookingId/attend. `checkIn` is null when they were already let in that day (or
+ * already marked attended); otherwise the door answer. When the door REFUSED, the booking is
+ * unchanged — act on the door message (override at the door, renew…) and try again.
+ */
+export interface ClassAttendResponse {
+  booking: ClassBooking;
+  checkIn: CheckInResponse | null;
+}
+
+/** GET /members/:id/class-bookings (`?past=true` for earlier ones). */
+export interface MemberClassBooking extends ClassBooking {
+  session: { id: string; className: string; startsAt: string; endsAt: string; status: ClassSessionStatus };
+}
+
+// ---------- Spreadsheet import (members.import) ----------
+
+export interface ImportPlanUse {
+  /** As written in the sheet ("(no plan name)" for rows with dates but no plan). */
+  name: string;
+  rows: number;
+  /** EXISTING plan, CREATE a plan with this name, or IMPORTED = the generic "Imported membership". */
+  action: 'EXISTING' | 'CREATE' | 'IMPORTED';
+  planId: string | null;
+  planName: string;
+}
+
+/** GET /imports/:id (also the list items, without `plans`). */
+export interface ImportJobView {
+  id: string;
+  type: string;
+  fileName: string;
+  /** UPLOADED → VALIDATED (after mapping) → IMPORTING → COMPLETED / COMPLETED_WITH_ERRORS; or FAILED / CANCELLED. */
+  status: ImportStatus;
+  /** Column headers in the file. */
+  headers: string[];
+  /** field → header, once chosen. */
+  mapping: Partial<Record<ImportField, string | null>> | null;
+  options: {
+    dateOrder: 'DMY' | 'MDY' | 'YMD';
+    duplicates: 'SKIP' | 'IMPORT';
+    branchId?: string | null;
+    plans: { name: string; action: 'EXISTING' | 'CREATE' | 'IMPORTED'; planId?: string; price?: number; durationValue?: number; durationUnit?: DurationUnit }[];
+  } | null;
+  counts: { total: number; valid: number; invalid: number; duplicate: number; imported: number; skipped: number; failed: number };
+  /** Why the whole import failed (status FAILED). */
+  error: string | null;
+  startedAt: IsoDateTime | null;
+  finishedAt: IsoDateTime | null;
+  createdAt: IsoDateTime;
+}
+
+export interface ImportJobDetail extends ImportJobView {
+  /** Plan names in the sheet and how each will be used (after mapping). */
+  plans: ImportPlanUse[];
+}
+
+/** POST /imports (multipart `file`). Errors: 400 BAD_FILE with fieldErrors.file. */
+export interface ImportUploaded extends ImportJobDetail {
+  /** Our guess of which column is which; edit and send to PUT /imports/:id/mapping. */
+  suggestedMapping: Partial<Record<ImportField, string>>;
+  sample: { rowNumber: number; raw: Record<string, string> }[];
+}
+
+/** What a checked row will create. */
+export interface ImportRowValues {
+  fullName: string;
+  /** E.164, e.g. "+250788123456". */
+  phone: string;
+  email: string | null;
+  gender: Gender | null;
+  dateOfBirth: CalendarDate | null;
+  address: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  registrationDate: CalendarDate;
+  branchId: string | null;
+  notes: string | null;
+  membership: { planKey: string; planName: string; startDate: CalendarDate; endDate: CalendarDate; price: number } | null;
+  payment: { amount: number; method: PaymentMethod; methodOther: string | null; paidOn: CalendarDate; reference: string | null } | null;
+}
+
+export interface ImportRowView {
+  /** Row in the sheet (header = 1). */
+  rowNumber: number;
+  status: ImportRowStatus;
+  /** header → cell text. */
+  raw: Record<string, string>;
+  /** Fixes typed in review (field → text). */
+  overrides: Record<string, string | null> | null;
+  normalized: ImportRowValues | null;
+  /** field → problem ("_" = the whole row, e.g. why it failed). */
+  errors: Record<string, string> | null;
+  /** "Member M00012 Jane Doe" or "Row 5". */
+  duplicateOf: string | null;
+  memberId: string | null;
+  subscriptionId: string | null;
+  paymentId: string | null;
+}
+
+/** PATCH /imports/:id/rows/:rowNumber */
+export interface ImportRowUpdated {
+  row: ImportRowView;
+  job: ImportJobDetail;
 }

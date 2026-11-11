@@ -3,9 +3,14 @@ import {
   Check,
   CircleDashed,
   CircleDollarSign,
+  CalendarCheck,
   Clock,
   Gift,
+  ListOrdered,
+  UserX,
   Hourglass,
+  Loader,
+  SkipForward,
   type LucideIcon,
   Snowflake,
   Sparkles,
@@ -16,6 +21,10 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
+  type BookingStatus,
+  type DoorStatus,
+  type ImportRowStatus,
+  type ImportStatus,
   type InvoiceState,
   MEMBERSHIP_STATUS_LABELS,
   type MembershipStatus,
@@ -124,4 +133,60 @@ const INVOICE: Record<InvoiceState, StatusStyle> = {
 
 export function InvoiceStateBadge({ state, ...props }: BaseProps & { state: InvoiceState }) {
   return <StatusPill style={INVOICE[state]} {...props} />;
+}
+
+/** What the door decided for a member (check-in screen and log). */
+const DOOR: Record<DoorStatus, StatusStyle> = {
+  ACTIVE: { tone: 'success', icon: Check, label: 'Covered' },
+  EXPIRING_SOON: { tone: 'warning', icon: Clock, label: 'Expiring soon' },
+  UPCOMING: { tone: 'info', icon: Hourglass, label: 'Not started yet' },
+  EXPIRED: { tone: 'destructive', icon: X, label: 'Expired' },
+  NO_MEMBERSHIP: { tone: 'neutral', icon: CircleDashed, label: 'No membership' },
+  FROZEN: { tone: 'neutral', icon: Snowflake, label: 'Frozen' },
+  VISITS_USED_UP: { tone: 'destructive', icon: Ban, label: 'No visits left' },
+  OWING: { tone: 'warning', icon: CircleDollarSign, label: 'Owes money' },
+};
+
+export function DoorStatusBadge({ status, ...props }: BaseProps & { status: DoorStatus }) {
+  return <StatusPill style={DOOR[status]} {...props} />;
+}
+
+const BOOKING: Record<BookingStatus, StatusStyle> = {
+  BOOKED: { tone: 'info', icon: Check, label: 'Booked' },
+  WAITLISTED: { tone: 'upcoming', icon: ListOrdered, label: 'Waitlist' },
+  ATTENDED: { tone: 'success', icon: CalendarCheck, label: 'Attended' },
+  NO_SHOW: { tone: 'destructive', icon: UserX, label: 'No-show' },
+  CANCELLED: { tone: 'neutral', icon: Ban, label: 'Cancelled' },
+};
+
+export function BookingStatusBadge({ status, ...props }: BaseProps & { status: BookingStatus }) {
+  return <StatusPill style={BOOKING[status]} {...props} />;
+}
+
+const IMPORT_JOB: Record<ImportStatus, StatusStyle> = {
+  UPLOADED: { tone: 'neutral', icon: CircleDashed, label: 'Choose columns' },
+  VALIDATED: { tone: 'info', icon: Clock, label: 'Ready to import' },
+  IMPORTING: { tone: 'upcoming', icon: Loader, label: 'Importing' },
+  COMPLETED: { tone: 'success', icon: Check, label: 'Imported' },
+  COMPLETED_WITH_ERRORS: { tone: 'warning', icon: TriangleAlert, label: 'Imported with problems' },
+  FAILED: { tone: 'destructive', icon: X, label: 'Failed' },
+  CANCELLED: { tone: 'neutral', icon: Ban, label: 'Cancelled' },
+};
+
+export function ImportStatusBadge({ status, ...props }: BaseProps & { status: ImportStatus }) {
+  return <StatusPill style={IMPORT_JOB[status]} {...props} />;
+}
+
+const IMPORT_ROW: Record<ImportRowStatus, StatusStyle> = {
+  PENDING: { tone: 'neutral', icon: CircleDashed, label: 'Not checked' },
+  VALID: { tone: 'success', icon: Check, label: 'Ready' },
+  INVALID: { tone: 'destructive', icon: TriangleAlert, label: 'Needs fixing' },
+  DUPLICATE: { tone: 'warning', icon: UserX, label: 'Duplicate' },
+  SKIPPED: { tone: 'neutral', icon: SkipForward, label: 'Skipped' },
+  IMPORTED: { tone: 'success', icon: CalendarCheck, label: 'Imported' },
+  FAILED: { tone: 'destructive', icon: X, label: 'Failed' },
+};
+
+export function ImportRowStatusBadge({ status, ...props }: BaseProps & { status: ImportRowStatus }) {
+  return <StatusPill style={IMPORT_ROW[status]} {...props} />;
 }

@@ -33,7 +33,13 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
 import { cn } from '@/lib/utils';
-import { COMMON_TIMEZONES, RENEWAL_MODES, type TenantSettings, updateTenantSchema } from '@/shared';
+import {
+  COMMON_TIMEZONES,
+  DOOR_POLICIES,
+  RENEWAL_MODES,
+  type TenantSettings,
+  updateTenantSchema,
+} from '@/shared';
 
 export function SettingsPage() {
   const t = useTranslations('settings');
@@ -47,6 +53,7 @@ export function SettingsPage() {
       ) : (
         <>
           <GeneralCard settings={settings} />
+          <DoorCard settings={settings} />
           <ImagesCard settings={settings} />
           <PublicCard settings={settings} />
         </>
@@ -212,6 +219,82 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
                 </Field>
               )}
             />
+            <FormError message={errors.root?.server?.message} />
+            <div className="flex justify-end">
+              <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+                {t('save')}
+              </Button>
+            </div>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Check-in at the door ────────────────────────────────────────────────── */
+
+const doorSchema = updateTenantSchema.pick({ checkInWhenExpired: true, checkInWhenOwing: true });
+type DoorIn = z.input<typeof doorSchema>;
+type DoorOut = z.output<typeof doorSchema>;
+
+/** What the check-in desk does when a member isn't covered, or owes money. */
+function DoorCard({ settings: s }: { settings: TenantSettings }) {
+  const t = useTranslations('settings.door');
+  const form = useForm<DoorIn, unknown, DoorOut>({
+    resolver: zodResolver(doorSchema),
+    defaultValues: { checkInWhenExpired: s.checkInWhenExpired, checkInWhenOwing: s.checkInWhenOwing },
+  });
+  const {
+    control,
+    formState: { errors, isSubmitting, isDirty },
+  } = form;
+  const save = useSaveChanged(form);
+
+  const policy = (name: 'checkInWhenExpired' | 'checkInWhenOwing') => (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <Field>
+          <FieldLabel>{t(`${name}.label`)}</FieldLabel>
+          <FieldDescription>{t(`${name}.hint`)}</FieldDescription>
+          <div role="radiogroup" aria-label={t(`${name}.label`)} className="grid gap-2 sm:grid-cols-3">
+            {DOOR_POLICIES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={field.value === p}
+                onClick={() => field.onChange(p)}
+                className={cn(
+                  'rounded-xl border p-3 text-left transition-colors',
+                  field.value === p
+                    ? 'border-primary bg-accent ring-1 ring-primary'
+                    : 'bg-card hover:border-brand-300',
+                )}
+              >
+                <span className="block text-sm font-semibold">{t(`policies.${p}.label`)}</span>
+                <span className="block text-caption text-muted-foreground">{t(`policies.${p}.hint`)}</span>
+              </button>
+            ))}
+          </div>
+        </Field>
+      )}
+    />
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('body')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={save} noValidate>
+          <FieldGroup>
+            {policy('checkInWhenExpired')}
+            {policy('checkInWhenOwing')}
             <FormError message={errors.root?.server?.message} />
             <div className="flex justify-end">
               <Button type="submit" loading={isSubmitting} disabled={!isDirty}>

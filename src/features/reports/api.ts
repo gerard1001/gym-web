@@ -1,12 +1,25 @@
 import { api } from '@/lib/api/client';
-import type { RetentionReport, RevenueReport, retentionReportQuerySchema, revenueReportQuerySchema } from '@/shared';
+import type {
+  AttendanceReport,
+  InactiveMembersReport,
+  RetentionReport,
+  RevenueReport,
+  attendanceReportQuerySchema,
+  retentionReportQuerySchema,
+  revenueReportQuerySchema,
+} from '@/shared';
 import type { z } from 'zod';
 
 export type RevenueQuery = Partial<z.input<typeof revenueReportQuerySchema>>;
 export type RetentionQuery = Partial<z.input<typeof retentionReportQuerySchema>>;
+export type AttendanceReportQuery = Partial<z.input<typeof attendanceReportQuerySchema>>;
 
-/** All need reports.view. */
+/** All need reports.view, except inactive members (members.view). */
 export const reportsApi = {
   revenue: (query: RevenueQuery) => api.get<RevenueReport>('/reports/revenue', { query }),
   retention: (query: RetentionQuery) => api.get<RetentionReport>('/reports/retention', { query }),
+  attendance: (query: AttendanceReportQuery) => api.get<AttendanceReport>('/reports/attendance', { query }),
+  /** Covered today but no visit for `days` days (or never). */
+  inactiveMembers: (days: number) =>
+    api.get<InactiveMembersReport>('/reports/inactive-members', { query: { days } }),
 };

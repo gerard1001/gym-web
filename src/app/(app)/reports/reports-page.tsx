@@ -22,6 +22,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { addDays, todayInTimezone } from '@/shared';
 
+import { AttendanceSection } from './attendance-section';
 import { RetentionSection } from './retention-section';
 import { RevenueBreakdown } from './revenue-breakdown';
 
@@ -40,9 +41,8 @@ function rangeFor(key: PeriodKey, today: string, from: string, to: string): { fr
 }
 
 /**
- * Built only from what the backend offers today (GET /dashboard for any period, plus links to
- * payments, members export and invoices). Retention, attendance and per-branch revenue don't
- * exist yet, so they aren't shown.
+ * One period for everything: GET /dashboard (revenue, charts, receivables), plus the revenue
+ * breakdown, retention and attendance reports, and links to payments, exports and invoices.
  */
 export function ReportsPage() {
   const t = useTranslations('reports');
@@ -146,6 +146,7 @@ export function ReportsPage() {
 
           <RevenueBreakdown from={range.from} to={range.to} />
           <RetentionSection from={range.from} to={range.to} />
+          <AttendanceSection from={range.from} to={range.to} />
 
           <div className="grid items-start gap-4 lg:grid-cols-2">
             {ops ? (

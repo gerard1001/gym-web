@@ -32,6 +32,22 @@ export function formatDateTime(
   }).format(new Date(instant));
 }
 
+/** "08:14": the time of an instant in the gym's timezone. */
+export function formatTime(instant: string | Date | null | undefined, timeZone = 'Africa/Kigali'): string {
+  if (!instant) return '—';
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(instant));
+}
+
+/** "Wed 18 Nov": a calendar date (YYYY-MM-DD) as a short day heading. */
+export function formatDayShort(date: string): string {
+  return format(parseISO(date.slice(0, 10)), 'EEE d MMM');
+}
+
 export function daysLeftLabel(daysLeft: number | null): string {
   if (daysLeft === null) return '';
   if (daysLeft < 0) return `expired ${-daysLeft} day${daysLeft === -1 ? '' : 's'} ago`;

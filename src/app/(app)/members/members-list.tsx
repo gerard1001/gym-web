@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FileUp,
   Layers,
   Plus,
   Search,
@@ -55,6 +56,7 @@ export function MembersList() {
   const t = useTranslations('members');
   const tc = useTranslations('common');
   const canCreate = useCan('members.create');
+  const canImport = useCan('members.import');
   const canExport = useCan('members.view', 'members.export');
   // the overlap clean-up page is for staff who can fix memberships
   const canAdjust = useCan('subscriptions.adjust');
@@ -93,6 +95,13 @@ export function MembersList() {
               <Button asChild variant="ghost">
                 <Link href="/members/overlaps">
                   <Layers data-icon="inline-start" /> {t('overlaps')}
+                </Link>
+              </Button>
+            ) : null}
+            {canImport ? (
+              <Button asChild variant="ghost">
+                <Link href="/members/import">
+                  <FileUp data-icon="inline-start" /> {t('import')}
                 </Link>
               </Button>
             ) : null}

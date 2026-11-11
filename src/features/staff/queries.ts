@@ -9,8 +9,9 @@ import { staffKeys } from './keys';
 
 export { staffKeys };
 
-export function useStaff() {
-  return useQuery({ queryKey: staffKeys.list(), queryFn: staffApi.list });
+/** Needs staff.manage; pass `enabled = false` for staff without it. */
+export function useStaff(enabled = true) {
+  return useQuery({ queryKey: staffKeys.list(), queryFn: staffApi.list, enabled });
 }
 
 /** Staff changes can change the signed-in user's own role/permissions too. */

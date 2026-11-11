@@ -2,6 +2,7 @@ import {
   BarChart3,
   Building2,
   CalendarCheck,
+  CalendarDays,
   ClipboardList,
   CreditCard,
   FileText,
@@ -24,6 +25,7 @@ export type NavKey =
   | 'payments'
   | 'groups'
   | 'attendance'
+  | 'classes'
   | 'plans'
   | 'discounts'
   | 'invoices'
@@ -53,7 +55,8 @@ export const NAV: NavGroup[] = [
       { key: 'members', icon: Users, href: '/members', permission: 'members.view' },
       { key: 'payments', icon: CreditCard, href: '/payments', permission: 'payments.view' },
       { key: 'groups', icon: UsersRound, href: '/groups', permission: 'members.view' },
-      { key: 'attendance', icon: CalendarCheck, permission: 'members.view' },
+      { key: 'attendance', icon: CalendarCheck, href: '/attendance', permission: 'members.view' },
+      { key: 'classes', icon: CalendarDays, href: '/classes', permission: 'members.view' },
     ],
   },
   {
@@ -72,7 +75,7 @@ export const NAV: NavGroup[] = [
 ];
 
 /** Bottom bar on phones: the front desk's most used places; the rest live under "More". */
-export const MOBILE_PRIMARY: NavKey[] = ['dashboard', 'members', 'payments'];
+export const MOBILE_PRIMARY: NavKey[] = ['dashboard', 'members', 'attendance', 'payments'];
 
 export function visibleNav(permissions: readonly Permission[]): NavGroup[] {
   return NAV.map((group) => ({

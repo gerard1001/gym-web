@@ -5,6 +5,7 @@ import {
   Archive,
   ArchiveRestore,
   ArrowLeft,
+  CalendarCheck,
   Camera,
   CreditCard,
   Layers,
@@ -13,6 +14,7 @@ import {
   Pencil,
   Phone,
   Plus,
+  QrCode,
   TriangleAlert,
   UserRoundX,
 } from 'lucide-react';
@@ -22,6 +24,7 @@ import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { AttendanceLog } from '@/components/attendance-log';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
@@ -56,9 +59,11 @@ import {
 import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type MemberDetail, PAYMENT_METHOD_LABELS, todayInTimezone } from '@/shared';
+import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
 
+import { MemberClasses } from './member-classes';
 import { MemberNotes } from './member-notes';
+import { MemberQrDialog } from './member-qr-dialog';
 import { MembershipActions } from './membership-actions';
 import { MergeDialog } from './merge-dialog';
 import { RecordPaymentDialog } from './record-payment-dialog';
@@ -100,6 +105,9 @@ function Profile({ member }: { member: MemberDetail }) {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const currency = member.subscriptions[0]?.currency ?? 'RWF';
   const { membership } = member;
+  const { data: me } = useMe();
+  const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
+  const today = todayInTimezone(timezone);
 
   return (
     <div className="space-y-6">
@@ -168,6 +176,12 @@ function Profile({ member }: { member: MemberDetail }) {
               </Badge>
             ) : null}
           </div>
+          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            <CalendarCheck className="size-3.5" />
+            {member.lastVisitAt
+              ? t('lastVisit', { date: formatDateTime(member.lastVisitAt, timezone) })
+              : t('noVisits')}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canSell && !member.archivedAt ? (
@@ -194,6 +208,14 @@ function Profile({ member }: { member: MemberDetail }) {
               </Link>
             </Button>
           ) : null}
+          <MemberQrDialog
+            member={member}
+            trigger={
+              <Button variant="outline" size="icon" aria-label={t('qr.button')}>
+                <QrCode />
+              </Button>
+            }
+          />
           {canArchive && !member.archivedAt ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -244,9 +266,12 @@ function Profile({ member }: { member: MemberDetail }) {
       </div>
 
       <Tabs defaultValue="memberships">
-        <TabsList>
+        {/* six tabs: scroll sideways on phones rather than squash */}
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="memberships">{t('tabs.memberships')}</TabsTrigger>
           <TabsTrigger value="payments">{t('tabs.payments')}</TabsTrigger>
+          <TabsTrigger value="visits">{t('tabs.visits')}</TabsTrigger>
+          <TabsTrigger value="classes">{t('tabs.classes')}</TabsTrigger>
           <TabsTrigger value="notes">
             {t('tabs.notes')}
             {member.notesCount ? (
@@ -260,6 +285,17 @@ function Profile({ member }: { member: MemberDetail }) {
         </TabsContent>
         <TabsContent value="payments" className="pt-4">
           <Payments member={member} />
+        </TabsContent>
+        <TabsContent value="visits" className="pt-4">
+          <AttendanceLog
+            title={t('visitsTitle')}
+            showDay
+            showMember={false}
+            query={{ memberId: member.id, from: addDays(today, -89), to: today, pageSize: 100 }}
+          />
+        </TabsContent>
+        <TabsContent value="classes" className="pt-4">
+          <MemberClasses memberId={member.id} />
         </TabsContent>
         <TabsContent value="notes" className="pt-4">
           <MemberNotes memberId={member.id} />
