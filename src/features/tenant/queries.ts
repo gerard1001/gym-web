@@ -25,3 +25,18 @@ export function useUpdateTenant() {
     },
   });
 }
+
+/** Logo / cover image upload and removal; the server returns the updated settings. */
+export function useTenantImages() {
+  const qc = useQueryClient();
+  const onSuccess = (settings: Awaited<ReturnType<typeof tenantApi.get>>) => {
+    qc.setQueryData(tenantKeys.settings(), settings);
+    void qc.invalidateQueries({ queryKey: authKeys.me() }); // logoUrl is in /auth/me
+  };
+  return {
+    uploadLogo: useMutation({ mutationFn: tenantApi.uploadLogo, onSuccess }),
+    removeLogo: useMutation({ mutationFn: tenantApi.removeLogo, onSuccess }),
+    uploadCover: useMutation({ mutationFn: tenantApi.uploadCover, onSuccess }),
+    removeCover: useMutation({ mutationFn: tenantApi.removeCover, onSuccess }),
+  };
+}

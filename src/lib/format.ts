@@ -40,6 +40,39 @@ export function daysLeftLabel(daysLeft: number | null): string {
   return `${daysLeft} days left`;
 }
 
+/**
+ * A wall-clock time in a timezone → ISO with that zone's offset at that moment, e.g.
+ * ("2026-12-25T06:00", "Africa/Kigali") → "2026-12-25T06:00:00+02:00". For forms where staff
+ * type local gym time (branch closures).
+ */
+export function zonedIso(localDateTime: string, timeZone: string): string {
+  const [date, time = '00:00'] = localDateTime.split('T');
+  const guess = new Date(`${date}T${time}:00Z`);
+  const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+    .formatToParts(guess)
+    .find((p) => p.type === 'timeZoneName')?.value; // "GMT+02:00" or "GMT"
+  const offset = !name || name === 'GMT' ? '+00:00' : name.replace('GMT', '');
+  return `${date}T${time.slice(0, 5)}:00${offset}`;
+}
+
+/** An ISO instant → "2026-12-25T06:00" in a timezone, for <input type="datetime-local">. */
+export function toLocalInput(iso: string, timeZone: string): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(iso))
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
 /** "Aline Uwase" → "AU" */
 export function initials(name: string) {
   return name
