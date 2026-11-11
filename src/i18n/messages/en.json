@@ -1345,6 +1345,55 @@
     "membersCsv": "Members (CSV)",
     "invoices": "Invoices",
     "overlaps": "Overlapping memberships",
-    "noAccess": "Reports need the “View revenue figures & reports” permission."
+    "noAccess": "Reports need the “View revenue figures & reports” permission.",
+    "paymentsCsv": "Payments (CSV)",
+    "revenue": {
+      "title": "Revenue breakdown",
+      "subtitle": "Payments count on the day they're received; refunds on the day the money goes back.",
+      "groupBy": {
+        "day": "By day",
+        "month": "By month",
+        "branch": "By branch",
+        "method": "By payment method",
+        "staff": "By staff member"
+      },
+      "columns": {
+        "label": "",
+        "payments": "Payments",
+        "received": "Received",
+        "refunded": "Refunded",
+        "net": "Net"
+      },
+      "noBranch": "No branch",
+      "empty": "No payments in this period.",
+      "tooLong": "Day view covers up to a year. Pick a shorter period or group by month."
+    },
+    "retention": {
+      "title": "Renewals & retention",
+      "subtitle": "Memberships that ended in this period, and whether the member came back.",
+      "grace": "Grace period",
+      "graceDays": "{count, plural, =0 {No grace} one {# day} other {# days}}",
+      "rate": "Renewal rate",
+      "rateHint": "Renewed on time or within the grace period, of those decided.",
+      "noRate": "Not enough endings yet",
+      "outcomes": {
+        "ended": "Ended",
+        "onTime": "Renewed on time",
+        "withinGrace": "Within grace",
+        "later": "Came back later",
+        "pending": "Still deciding",
+        "lapsed": "Didn't renew"
+      },
+      "byPlan": "By plan",
+      "plan": "Plan",
+      "notRenewed": "Members to call back",
+      "notRenewedBody": "Lapsed first, then those still inside the grace period.",
+      "daysSince": "{count, plural, =0 {ended today} one {ended # day ago} other {ended # days ago}}",
+      "LAPSED": "Lapsed",
+      "PENDING": "Still deciding",
+      "call": "Call",
+      "renew": "Renew",
+      "empty": "No memberships ended in this period."
+    }
   }
 }
