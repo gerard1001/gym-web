@@ -1,0 +1,539 @@
+'use client';
+
+import { ArrowLeft, Info, TriangleAlert } from 'lucide-react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
+
+import { FormError } from '@/components/form-error';
+import { Money } from '@/components/money';
+import { MoneyInput } from '@/components/money-input';
+import { PageHeader } from '@/components/page-header';
+import { PaymentMethodPicker } from '@/components/payment-method-picker';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useCan } from '@/features/auth/queries';
+import { useMember } from '@/features/members/queries';
+import { usePlans } from '@/features/plans/queries';
+import type { SaleInput } from '@/features/subscriptions/api';
+import { useSalePreview, useSellMembership } from '@/features/subscriptions/queries';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { errorMessage, isApiError } from '@/lib/api/errors';
+import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import type { MemberDetail, PaymentMethod, Plan, SubscriptionPreview } from '@/shared';
+
+type StartMode = 'DEFAULT' | 'IMMEDIATE' | 'AFTER_CURRENT' | 'CUSTOM';
+
+type SaleState = {
+  priceOptionId: string | null;
+  startMode: StartMode;
+  startDate: string;
+  promotionCode: string;
+  override: boolean;
+  price: number | null;
+  priceOverrideReason: string;
+  takePayment: boolean;
+  /** null = follow the price */
+  amount: number | null;
+  method: PaymentMethod;
+  methodOther: string;
+  reference: string;
+};
+
+const INITIAL: SaleState = {
+  priceOptionId: null,
+  startMode: 'DEFAULT',
+  startDate: '',
+  promotionCode: '',
+  override: false,
+  price: null,
+  priceOverrideReason: '',
+  takePayment: true,
+  amount: null,
+  method: 'MTN_MOMO',
+  methodOther: '',
+  reference: '',
+};
+
+/** The sale as the backend wants it; `payment` only when money is taken now. */
+function toSaleInput(s: SaleState, price: number | undefined, withPayment: boolean): SaleInput | null {
+  if (!s.priceOptionId) return null;
+  const amount = s.amount ?? price ?? 0;
+  return {
+    priceOptionId: s.priceOptionId,
+    startMode: s.startMode,
+    startDate: s.startMode === 'CUSTOM' && s.startDate ? s.startDate : undefined,
+    promotionCode: s.promotionCode.trim() || undefined,
+    price: s.override && s.price !== null ? s.price : undefined,
+    priceOverrideReason: s.override ? s.priceOverrideReason.trim() || null : null,
+    payment:
+      withPayment && s.takePayment && amount > 0
+        ? {
+            amount,
+            method: s.method,
+            methodOther: s.method === 'OTHER' ? s.methodOther.trim() || null : null,
+            reference: s.reference.trim() || null,
+          }
+        : undefined,
+  };
+}
+
+export function SellMembership() {
+  const { id } = useParams<{ id: string }>();
+  const member = useMember(id);
+  const plans = usePlans();
+
+  if (member.isPending || plans.isPending) return <Skeleton className="h-[40rem] rounded-2xl" />;
+  if (!member.data) return null;
+  return <SaleForm member={member.data} plans={(plans.data ?? []).filter((p) => p.status === 'ACTIVE')} />;
+}
+
+function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
+  const t = useTranslations('sell');
+  const router = useRouter();
+  const canOverride = useCan('subscriptions.override_price');
+  const canPay = useCan('payments.record');
+  const sell = useSellMembership(member.id);
+  const [state, setState] = useState<SaleState>(INITIAL);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const set = <K extends keyof SaleState>(key: K, value: SaleState[K]) => {
+    setState((s) => ({ ...s, [key]: value }));
+    setErrors((e) => {
+      const { [key]: _gone, ...rest } = e;
+      return rest;
+    });
+  };
+
+  // Preview everything except the payment (it doesn't change the price) and debounce typing.
+  const previewInput = useMemo(() => toSaleInput(state, undefined, false), [state]);
+  const debounced = useDebouncedValue(previewInput, 350);
+  const preview = useSalePreview(member.id, debounced);
+  const p = preview.data;
+  // Preview problems tied to a field (unknown promotion code, bad date) show on that field.
+  const previewFieldErrors = isApiError(preview.error) ? preview.error.fieldErrors : {};
+  const fieldError = (key: string) => errors[key] ?? previewFieldErrors[key];
+  const previewError = Object.keys(previewFieldErrors).length ? null : preview.error;
+
+  const option = plans.flatMap((pl) => pl.options).find((o) => o.id === state.priceOptionId);
+  const currency = option?.currency ?? 'RWF';
+  const amount = state.amount ?? p?.price ?? 0;
+  const paying = canPay && state.takePayment && amount > 0;
+
+  const submit = async () => {
+    const body = toSaleInput(state, p?.price, canPay);
+    if (!body) return setErrors({ planId: t('choosePlanFirst') });
+    try {
+      const created = await sell.mutateAsync(body);
+      toast.success(t('sold', { plan: created.planName, name: member.fullName }), {
+        action: created.payment
+          ? {
+              label: t('printReceipt'),
+              onClick: () => router.push(`/payments/${created.payment!.id}/receipt`),
+            }
+          : undefined,
+      });
+      router.replace(`/members/${member.id}`);
+    } catch (err) {
+      setErrors(
+        isApiError(err)
+          ? { ...err.fieldErrors, _: err.fieldErrors._ ?? errorMessage(err) }
+          : { _: errorMessage(err) },
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Button asChild variant="ghost" size="sm" className="-ml-2">
+        <Link href={`/members/${member.id}`}>
+          <ArrowLeft data-icon="inline-start" /> {member.fullName}
+        </Link>
+      </Button>
+      <PageHeader title={t('title')} description={t('subtitle', { name: member.fullName })} />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-6">
+          {/* 1. plan */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('choosePlan')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {plans.length === 0 ? (
+                <Alert variant="info">
+                  <Info />
+                  <AlertDescription>
+                    {t('noPlans')}{' '}
+                    <Link href="/plans" className="font-bold underline">
+                      {t('managePlans')}
+                    </Link>
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <div role="radiogroup" className="space-y-4">
+                  {plans.map((plan) => (
+                    <div key={plan.id} className="space-y-2">
+                      <p className="font-bold">{plan.name}</p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {plan.options
+                          .filter((o) => o.status === 'ACTIVE')
+                          .map((o) => {
+                            const selected = state.priceOptionId === o.id;
+                            return (
+                              <button
+                                key={o.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                onClick={() => set('priceOptionId', o.id)}
+                                className={cn(
+                                  'flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                                  selected
+                                    ? 'border-primary bg-accent ring-1 ring-primary'
+                                    : 'bg-card hover:border-brand-300',
+                                )}
+                              >
+                                <span className="font-semibold">{o.label}</span>
+                                <span className="text-right">
+                                  {o.salePrice !== null ? (
+                                    <span className="block text-caption text-muted-foreground line-through">
+                                      <Money amount={o.basePrice} currency={o.currency} />
+                                    </span>
+                                  ) : null}
+                                  <Money amount={o.price} currency={o.currency} className="font-bold" />
+                                </span>
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {errors.planId || errors.priceOptionId ? (
+                <p className="mt-3 text-caption font-semibold text-destructive-soft-foreground">
+                  {errors.planId ?? errors.priceOptionId}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+
+          {/* 2. dates & price */}
+          <Card>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel>{t('start')}</FieldLabel>
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    value={state.startMode}
+                    onValueChange={(v) => v && set('startMode', v as StartMode)}
+                    className="flex-wrap"
+                  >
+                    {(['DEFAULT', 'IMMEDIATE', 'AFTER_CURRENT', 'CUSTOM'] as const)
+                      .filter((m) => m !== 'AFTER_CURRENT' || !!member.membership.validUntil)
+                      .map((m) => (
+                        <ToggleGroupItem key={m} value={m} className="px-3">
+                          {t(`startModes.${m}`)}
+                        </ToggleGroupItem>
+                      ))}
+                  </ToggleGroup>
+                  {member.membership.validUntil ? (
+                    <FieldDescription>
+                      {t('currentUntil', { date: formatDate(member.membership.validUntil) })}
+                    </FieldDescription>
+                  ) : null}
+                </Field>
+                {state.startMode === 'CUSTOM' ? (
+                  <Field data-invalid={!!fieldError('startDate')}>
+                    <FieldLabel htmlFor="startDate">{t('startDate')}</FieldLabel>
+                    <Input
+                      id="startDate"
+                      type="date"
+                      className="max-w-xs"
+                      value={state.startDate}
+                      onChange={(e) => set('startDate', e.target.value)}
+                    />
+                    <FieldError>{fieldError('startDate')}</FieldError>
+                  </Field>
+                ) : null}
+
+                <Field data-invalid={!!fieldError('promotionCode')}>
+                  <FieldLabel htmlFor="promotionCode">{t('promo')}</FieldLabel>
+                  <Input
+                    id="promotionCode"
+                    className="max-w-xs uppercase"
+                    placeholder={t('promoPlaceholder')}
+                    value={state.promotionCode}
+                    onChange={(e) => set('promotionCode', e.target.value.toUpperCase())}
+                  />
+                  <FieldDescription>{t('promoHint')}</FieldDescription>
+                  <FieldError>{fieldError('promotionCode')}</FieldError>
+                </Field>
+
+                {canOverride ? (
+                  <>
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldLabel htmlFor="override">{t('specialPrice')}</FieldLabel>
+                      </FieldContent>
+                      <Switch
+                        id="override"
+                        checked={state.override}
+                        onCheckedChange={(v) => set('override', v)}
+                      />
+                    </Field>
+                    {state.override ? (
+                      <div className="grid gap-5 sm:grid-cols-[14rem_1fr]">
+                        <Field data-invalid={!!fieldError('price')}>
+                          <FieldLabel htmlFor="price">{t('price')}</FieldLabel>
+                          <MoneyInput
+                            id="price"
+                            currency={currency}
+                            value={state.price}
+                            onChange={(v) => set('price', v)}
+                          />
+                          <FieldError>{fieldError('price')}</FieldError>
+                        </Field>
+                        <Field data-invalid={!!fieldError('priceOverrideReason')}>
+                          <FieldLabel htmlFor="priceOverrideReason">{t('priceReason')}</FieldLabel>
+                          <Textarea
+                            id="priceOverrideReason"
+                            rows={2}
+                            placeholder={t('priceReasonPlaceholder')}
+                            value={state.priceOverrideReason}
+                            onChange={(e) => set('priceOverrideReason', e.target.value)}
+                          />
+                          <FieldError>{fieldError('priceOverrideReason')}</FieldError>
+                        </Field>
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
+              </FieldGroup>
+            </CardContent>
+          </Card>
+
+          {/* 3. payment */}
+          {canPay ? (
+            <Card>
+              <CardContent>
+                <FieldGroup>
+                  <Field orientation="horizontal">
+                    <FieldContent>
+                      <FieldLabel htmlFor="takePayment">{t('takePayment')}</FieldLabel>
+                    </FieldContent>
+                    <Switch
+                      id="takePayment"
+                      checked={state.takePayment}
+                      onCheckedChange={(v) => set('takePayment', v)}
+                    />
+                  </Field>
+                  {state.takePayment ? (
+                    <>
+                      <Field data-invalid={!!errors['payment.amount']}>
+                        <FieldLabel htmlFor="amount">{t('amount')}</FieldLabel>
+                        <MoneyInput
+                          id="amount"
+                          className="max-w-xs"
+                          currency={currency}
+                          value={amount || null}
+                          onChange={(v) => set('amount', v)}
+                        />
+                        <FieldError>{errors['payment.amount']}</FieldError>
+                      </Field>
+                      <Field>
+                        <FieldLabel>{t('method')}</FieldLabel>
+                        <PaymentMethodPicker value={state.method} onChange={(m) => set('method', m)} />
+                      </Field>
+                      {state.method === 'OTHER' ? (
+                        <Field data-invalid={!!errors['payment.methodOther']}>
+                          <FieldLabel htmlFor="methodOther">{t('methodOther')}</FieldLabel>
+                          <Input
+                            id="methodOther"
+                            value={state.methodOther}
+                            onChange={(e) => set('methodOther', e.target.value)}
+                          />
+                          <FieldError>{errors['payment.methodOther']}</FieldError>
+                        </Field>
+                      ) : null}
+                      {state.method !== 'CASH' ? (
+                        <Field>
+                          <FieldLabel htmlFor="reference">{t('reference')}</FieldLabel>
+                          <Input
+                            id="reference"
+                            className="max-w-sm"
+                            placeholder={t('referencePlaceholder')}
+                            value={state.reference}
+                            onChange={(e) => set('reference', e.target.value)}
+                          />
+                        </Field>
+                      ) : null}
+                    </>
+                  ) : null}
+                </FieldGroup>
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
+
+        {/* summary: sticky on desktop, after the form on phones */}
+        <div className="space-y-4 lg:sticky lg:top-6">
+          <Summary
+            preview={p}
+            loading={preview.isFetching}
+            error={previewError}
+            amount={paying ? amount : 0}
+            currency={currency}
+          />
+          <FormError message={errors._} />
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={!p}
+            loading={sell.isPending}
+            onClick={() => void submit()}
+          >
+            {paying ? t('submitAndPay') : t('submit')}
+            {paying ? <Money amount={amount} currency={currency} /> : null}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Summary({
+  preview,
+  loading,
+  error,
+  amount,
+  currency,
+}: {
+  preview: SubscriptionPreview | undefined;
+  loading: boolean;
+  error: unknown;
+  amount: number;
+  currency: string;
+}) {
+  const t = useTranslations('sell');
+  if (!preview) {
+    return (
+      <Card>
+        <CardContent className="text-body text-muted-foreground">
+          {error ? errorMessage(error) : loading ? <Skeleton className="h-24" /> : t('choosePlanFirst')}
+        </CardContent>
+      </Card>
+    );
+  }
+  const remaining = preview.price - amount;
+  return (
+    <Card className={cn('transition-opacity', loading && 'opacity-70')}>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between gap-2">
+          {t('summary')}
+          <Badge variant="secondary">{t(`kinds.${preview.kind}`)}</Badge>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <p className="font-bold">
+            {preview.planName} · {preview.priceOption.label}
+          </p>
+          <p className="text-caption text-muted-foreground tabular-nums">
+            {formatDate(preview.startDate)} – {formatDate(preview.endDate)}
+          </p>
+        </div>
+
+        {preview.overlapsWith.length ? (
+          <Alert variant="warning">
+            <TriangleAlert />
+            <AlertDescription>
+              {t('overlap', { plans: preview.overlapsWith.map((o) => o.planName).join(', ') })}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
+        <dl className="space-y-2 text-body">
+          <Row label={t('listPrice')} amount={preview.listPrice} currency={currency} />
+          {preview.saleSaving > 0 ? (
+            <Row label={t('saleSaving')} amount={-preview.saleSaving} currency={currency} discount />
+          ) : null}
+          {preview.discounts.applied.map((d, i) => (
+            <Row key={i} label={d.label} amount={-d.amount} currency={currency} discount />
+          ))}
+          {preview.overridden ? (
+            <Row label={t('specialPrice')} amount={preview.price} currency={currency} />
+          ) : null}
+          <Separator />
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-title">{t('total')}</dt>
+            <dd>
+              <Money amount={preview.price} currency={currency} className="text-h3" />
+            </dd>
+          </div>
+          {amount > 0 ? (
+            <>
+              <Row label={t('paidNow')} amount={amount} currency={currency} />
+              {remaining > 0 ? (
+                <Row label={t('remaining')} amount={remaining} currency={currency} warn />
+              ) : null}
+              {remaining < 0 ? <Row label={t('creditKept')} amount={-remaining} currency={currency} /> : null}
+            </>
+          ) : null}
+        </dl>
+
+        {preview.discounts.notApplied.map((d, i) => (
+          <p key={i} className="flex gap-2 text-caption text-muted-foreground">
+            <Info className="mt-0.5 size-3.5 shrink-0" />
+            {d.message}
+          </p>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function Row({
+  label,
+  amount,
+  currency,
+  discount,
+  warn,
+}: {
+  label: string;
+  amount: number;
+  currency: string;
+  discount?: boolean;
+  warn?: boolean;
+}) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn('font-semibold', discount && 'text-link', warn && 'text-warning-soft-foreground')}>
+        {amount < 0 ? '− ' : null}
+        <Money amount={Math.abs(amount)} currency={currency} />
+      </dd>
+    </div>
+  );
+}

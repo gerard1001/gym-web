@@ -15,7 +15,13 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { MEMBERSHIP_STATUS_LABELS, type MembershipStatus, type SubscriptionPaymentStatus } from '@/shared';
+import {
+  MEMBERSHIP_STATUS_LABELS,
+  type MembershipStatus,
+  type PaymentRecordStatus,
+  type SubscriptionPaymentState,
+  type SubscriptionState,
+} from '@/shared';
 
 type Tone = 'success' | 'warning' | 'destructive' | 'info' | 'upcoming' | 'neutral';
 type StatusStyle = { tone: Tone; icon: LucideIcon; label: string };
@@ -29,12 +35,27 @@ const MEMBERSHIP: Record<MembershipStatus, StatusStyle> = {
   NONE: { tone: 'neutral', icon: CircleDashed, label: MEMBERSHIP_STATUS_LABELS.NONE },
 };
 
-const PAYMENT: Record<SubscriptionPaymentStatus, StatusStyle> = {
+const PAYMENT: Record<SubscriptionPaymentState, StatusStyle> = {
   PAID: { tone: 'success', icon: Check, label: 'Paid' },
   PARTIAL: { tone: 'warning', icon: CircleDollarSign, label: 'Partly paid' },
   UNPAID: { tone: 'destructive', icon: TriangleAlert, label: 'Unpaid' },
   OVERPAID: { tone: 'info', icon: CircleDollarSign, label: 'Overpaid' },
   FREE: { tone: 'neutral', icon: Gift, label: 'Free' },
+  CANCELLED: { tone: 'neutral', icon: Ban, label: 'Cancelled' },
+};
+
+/** One subscription (a sold membership period), as shown in history. */
+const SUBSCRIPTION: Record<SubscriptionState, StatusStyle> = {
+  ACTIVE: { tone: 'success', icon: Check, label: 'Active' },
+  UPCOMING: { tone: 'info', icon: Hourglass, label: 'Starts soon' },
+  EXPIRED: { tone: 'neutral', icon: X, label: 'Ended' },
+  FROZEN: { tone: 'neutral', icon: Snowflake, label: 'Frozen' },
+  CANCELLED: { tone: 'destructive', icon: Ban, label: 'Cancelled' },
+};
+
+const PAYMENT_RECORD: Record<PaymentRecordStatus, StatusStyle> = {
+  COMPLETED: { tone: 'success', icon: Check, label: 'Received' },
+  REVERSED: { tone: 'destructive', icon: Ban, label: 'Reversed' },
 };
 
 interface BaseProps {
@@ -59,8 +80,17 @@ export function MembershipStatusBadge({ status, ...props }: BaseProps & { status
   return <StatusPill style={MEMBERSHIP[status]} {...props} />;
 }
 
-export function PaymentStatusBadge({ status, ...props }: BaseProps & { status: SubscriptionPaymentStatus }) {
+export function PaymentStatusBadge({ status, ...props }: BaseProps & { status: SubscriptionPaymentState }) {
   return <StatusPill style={PAYMENT[status]} {...props} />;
+}
+
+export function SubscriptionStateBadge({ state, ...props }: BaseProps & { state: SubscriptionState }) {
+  return <StatusPill style={SUBSCRIPTION[state]} {...props} />;
+}
+
+/** A recorded payment: received, or reversed. */
+export function PaymentRecordBadge({ status, ...props }: BaseProps & { status: PaymentRecordStatus }) {
+  return <StatusPill style={PAYMENT_RECORD[status]} {...props} />;
 }
 
 /** Marks features from the roadmap that are shown but not usable yet. */

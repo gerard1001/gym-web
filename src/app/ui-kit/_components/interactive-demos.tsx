@@ -29,6 +29,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -351,31 +352,37 @@ function CommandDemo() {
         title="Find member"
         description="Search by name, phone or ID"
       >
-        <CommandInput placeholder="Name, phone or member ID…" />
-        <CommandList>
-          <CommandEmpty>No member found.</CommandEmpty>
-          <CommandGroup heading="Members">
-            {DEMO_MEMBERS.slice(0, 6).map((m) => (
-              <CommandItem key={m.id} value={`${m.name} ${m.phone} ${m.id}`} onSelect={() => setOpen(false)}>
-                <User />
-                <span className="flex-1">{m.name}</span>
-                <span className="text-caption text-muted-foreground tabular-nums">{m.id}</span>
+        <Command>
+          <CommandInput placeholder="Name, phone or member ID…" />
+          <CommandList>
+            <CommandEmpty>No member found.</CommandEmpty>
+            <CommandGroup heading="Members">
+              {DEMO_MEMBERS.slice(0, 6).map((m) => (
+                <CommandItem
+                  key={m.id}
+                  value={`${m.name} ${m.phone} ${m.id}`}
+                  onSelect={() => setOpen(false)}
+                >
+                  <User />
+                  <span className="flex-1">{m.name}</span>
+                  <span className="text-caption text-muted-foreground tabular-nums">{m.id}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+            <CommandGroup heading="Actions">
+              <CommandItem onSelect={() => setOpen(false)}>
+                <UserPlus /> Add member
               </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Actions">
-            <CommandItem onSelect={() => setOpen(false)}>
-              <UserPlus /> Add member
-            </CommandItem>
-            <CommandItem onSelect={() => setOpen(false)}>
-              <CreditCard /> Record payment
-            </CommandItem>
-            <CommandItem onSelect={() => setOpen(false)}>
-              <CalendarPlus /> Renew membership
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
+              <CommandItem onSelect={() => setOpen(false)}>
+                <CreditCard /> Record payment
+              </CommandItem>
+              <CommandItem onSelect={() => setOpen(false)}>
+                <CalendarPlus /> Renew membership
+              </CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
       </CommandDialog>
     </>
   );

@@ -8,6 +8,8 @@
  */
 import type { CalendarDate } from './dates';
 import type {
+  DiscountSkipReason,
+  DiscountSource,
   DiscountScope,
   DiscountState,
   DiscountStatus,
@@ -402,7 +404,7 @@ export interface MemberDetail {
   money: { due: number; received: number; paid: number; owed: number; credit: number; pendingRefunds: number; balance: number };
   subscriptions: SubscriptionSummary[];
   payments: MemberPayment[];
-  possibleDuplicates: (MemberRef & { phone: string; archivedAt: IsoDateTime | null })[];
+  possibleDuplicates: DuplicateMember[];
 }
 
 // ---------- Subscriptions ----------
@@ -498,9 +500,26 @@ export interface PaymentListItem extends PaymentDetail {
   planName: string | null;
 }
 
+/**
+ * Totals of GET /payments, same filters as the list (method, branch, …).
+ * - scope 'range': over the requested from/to — needs reports.view, or a query for one payer
+ *   (memberId / billingAccountId / subscriptionId), which is that customer's own history.
+ * - scope 'today': otherwise; today only (gym timezone) whatever from/to was asked — the cash
+ *   drawer (filter method=CASH for cash in hand). The rows still follow from/to.
+ */
+export interface PaymentTotals {
+  received: number;
+  refunded: number;
+  net: number;
+  scope: 'range' | 'today';
+  /** Days covered; null = open-ended (no from / to sent). Both equal today for scope 'today'. */
+  from: CalendarDate | null;
+  to: CalendarDate | null;
+}
+
 /** GET /payments */
 export interface PaymentList extends Paginated<PaymentListItem> {
-  totals: { received: number; refunded: number; net: number };
+  totals: PaymentTotals;
 }
 
 // ---------- Invoices & statements ----------
@@ -618,18 +637,17 @@ export interface DashboardMember {
   membership: MembershipInfo;
 }
 
-export interface DashboardFinance {
+/** Desk money: needs payments.view. Not revenue — who owes, what is waiting, today's payments. */
+export interface DashboardOps {
   currency: string;
-  revenue: { received: number; refunded: number; net: number };
-  renewals: number;
   outstanding: { total: number; members: number };
+  /** Top 10 members by balance owed. */
   owing: (MemberRef & { phone: string; balance: number })[];
-  paymentMethods: { method: string; amount: number; count: number }[];
-  revenueByMonth: { month: string; net: number }[];
-  revenueByPlan: { planName: string; net: number }[];
+  /** Refunds waiting for approval. */
   refundRequests: { count: number; amount: number };
+  /** Issued, not fully paid (amount = still due), and those past their due date. */
   invoices: { open: { count: number; amount: number }; overdue: { count: number; amount: number } };
-  planDistribution: { planName: string; count: number }[];
+  /** Latest 6 payments taken today (gym timezone). */
   recentPayments: {
     id: string;
     receiptNumber: string;
@@ -640,6 +658,17 @@ export interface DashboardFinance {
     member: MemberRef | null;
     billingAccount: Ref | null;
   }[];
+}
+
+/** Revenue figures for the period: needs reports.view. */
+export interface DashboardFinance {
+  currency: string;
+  revenue: { received: number; refunded: number; net: number };
+  renewals: number;
+  paymentMethods: { method: string; amount: number; count: number }[];
+  revenueByMonth: { month: string; net: number }[];
+  revenueByPlan: { planName: string; net: number }[];
+  planDistribution: { planName: string; count: number }[];
   recentRenewals: { id: string; kind: SubscriptionKind; planName: string; createdAt: IsoDateTime; member: MemberRef }[];
 }
 
@@ -653,6 +682,8 @@ export interface DashboardResponse {
   promotions: { id: string; name: string; code: string | null; validUntil: CalendarDate | null; usageCount: number; usageLimit: number | null; endsSoon: boolean }[];
   setup: { hasPlans: boolean; hasLogo: boolean; hasStaff: boolean; hasMembers: boolean };
   /** Null without payments.view. */
+  ops: DashboardOps | null;
+  /** Null without reports.view. */
   finance: DashboardFinance | null;
 }
 
@@ -1070,4 +1101,136 @@ export interface AuditEntry {
   before: Json;
   after: Json;
   createdAt: IsoDateTime;
+}
+
+// ---------- Front desk: members ----------
+
+export type DuplicateMember = MemberRef & { phone: string; archivedAt: IsoDateTime | null };
+
+/** POST /members/check-duplicate */
+export interface DuplicateCheckResponse {
+  duplicates: DuplicateMember[];
+}
+
+/** GET /members/search?q= (top 8, not archived; empty under 2 characters). `balance` is always 0 here. */
+export type MemberSearchResult = MemberListItem;
+
+/**
+ * POST /members. Load GET /members/:id for the full record.
+ * Error 409 POSSIBLE_DUPLICATE when the phone is already used and `confirmDuplicate` is not true:
+ * body `{ code, message, duplicates: DuplicateMember[] }`. Resend with `confirmDuplicate: true`.
+ * PATCH /members/:id raises the same error when the phone changes to one in use.
+ */
+export interface MemberCreated {
+  id: string;
+  memberNumber: string;
+}
+
+/** PATCH /members/:id, POST /members/:id/archive, /restore, /merge (merge: the kept member's id). */
+export interface MemberIdResponse {
+  id: string;
+}
+
+/** POST /members/:id/photo */
+export interface MemberPhotoResponse {
+  photoUrl: string;
+}
+
+// ---------- Front desk: selling a membership ----------
+
+interface PricingLineSource {
+  discountId: string;
+  promotionId: string | null;
+  source: DiscountSource;
+  discountName: string;
+  promotionName: string | null;
+}
+
+/**
+ * Price breakdown of a sale. `applied` lines are taken off in order; `notApplied` says why a
+ * discount or promotion did not count (e.g. TOO_SHORT, PROMOTION_EXPIRED, BETTER_DISCOUNT_APPLIED).
+ * On preview this never fails: a code or discount staff picked that cannot apply shows here.
+ * Creating the sale with such a pick fails with 400 DISCOUNT_NOT_ELIGIBLE: body
+ * `{ code, message, reason: DiscountSkipReason, fieldErrors: { promotionCode | discountIds } }`
+ * (BETTER_DISCOUNT_APPLIED does not fail the sale). An unknown code is 400 PROMOTION_CODE_INVALID
+ * and an unknown discount 400 DISCOUNT_NOT_FOUND, on preview too.
+ */
+export interface SalePricing {
+  /** Total taken off by discounts. */
+  total: number;
+  applied: (PricingLineSource & { label: string; amount: number })[];
+  notApplied: (PricingLineSource & { reason: DiscountSkipReason; message: string })[];
+}
+
+/** POST /members/:memberId/subscriptions/preview */
+export interface SubscriptionPreview {
+  kind: SubscriptionKind;
+  startMode: 'AFTER_CURRENT' | 'IMMEDIATE' | 'CUSTOM';
+  startDate: CalendarDate;
+  endDate: CalendarDate;
+  pricingKind: PricingKind;
+  visitLimit: number | null;
+  planName: string;
+  priceOption: { id: string; label: string; pricingKind: PricingKind };
+  /** Option's base price. */
+  listPrice: number;
+  /** Saved by the option's sale price (listPrice − offerPrice). */
+  saleSaving: number;
+  /** Price before discounts. */
+  offerPrice: number;
+  discountAmount: number;
+  /** What the member pays. */
+  price: number;
+  /** A special price was given (needs subscriptions.override_price and a reason). */
+  overridden: boolean;
+  discounts: SalePricing;
+  previousSubscriptionId: string | null;
+  /** Live (not cancelled) memberships whose dates overlap the new one. */
+  overlapsWith: { id: string; planName: string; startDate: CalendarDate; endDate: CalendarDate }[];
+  hasUpcoming: boolean;
+  currentValidUntil: CalendarDate | null;
+  payer: 'MEMBER' | 'ACCOUNT';
+  billingAccount: { id: string; name: string; payerType: PayerType } | null;
+  memberGroupId: string | null;
+  branchId: string | null;
+}
+
+/** POST /members/:memberId/subscriptions. `payment` is set when the sale included one. */
+export interface SubscriptionCreated extends SubscriptionSummary {
+  discounts: SalePricing;
+  payment: PaymentDetail | null;
+}
+
+// ---------- Front desk: payments ----------
+
+/** POST /payments. `replayed` = the Idempotency-Key matched an earlier request; nothing new was recorded. */
+export interface PaymentCreated extends PaymentDetail {
+  replayed: boolean;
+}
+
+/** GET /payments/:id/receipt: ready-to-print text; labels are already formatted in the gym's currency. */
+export interface PaymentReceipt {
+  gym: { name: string; address: string | null; phone: string; email: string; logoUrl: string | null };
+  receiptNumber: string;
+  status: PaymentRecordStatus;
+  paidAt: IsoDateTime;
+  /** Day paid, in the gym's timezone. */
+  paidOn: CalendarDate;
+  branch: string | null;
+  payer:
+    | { type: 'MEMBER'; id: string; name: string; memberNumber: string; phone: string | null; contactName: string | null }
+    | { type: 'ACCOUNT'; id: string; name: string; phone: string | null; contactName: string | null };
+  /** Method label, e.g. "MTN MoMo". */
+  method: string;
+  reference: string | null;
+  /** What the money paid for. */
+  lines: { description: string; member: string | null; period: string; amount: number; amountLabel: string }[];
+  /** Kept as credit (not on any membership). */
+  creditKept: number;
+  refunded: number;
+  currency: string;
+  total: number;
+  totalLabel: string;
+  notes: string | null;
+  receivedBy: string | null;
 }
