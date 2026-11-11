@@ -60,13 +60,13 @@ export const NAV: NavGroup[] = [
     key: 'manage',
     items: [
       { key: 'plans', icon: Tags, href: '/plans', permission: 'plans.manage' },
-      { key: 'discounts', icon: Percent, permission: 'discounts.manage' },
+      { key: 'discounts', icon: Percent, href: '/discounts', permission: 'discounts.manage' },
       { key: 'invoices', icon: FileText, permission: 'billing.manage' },
       { key: 'reports', icon: BarChart3, permission: 'reports.view' },
       { key: 'staff', icon: UserCog, href: '/staff', permission: 'staff.manage' },
       { key: 'branches', icon: Building2, href: '/branches', permission: 'settings.manage' },
       { key: 'settings', icon: Settings, href: '/settings', permission: 'settings.manage' },
-      { key: 'audit', icon: ClipboardList, permission: 'audit.view' },
+      { key: 'audit', icon: ClipboardList, href: '/audit', permission: 'audit.view' },
     ],
   },
 ];

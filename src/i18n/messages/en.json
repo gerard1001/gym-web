@@ -921,5 +921,127 @@
       "d5": "Friday",
       "d6": "Saturday"
     }
+  },
+  "discounts": {
+    "title": "Discounts & promotions",
+    "subtitle": "Discounts are the rules (how much off); promotions are campaigns that use them (with or without a code).",
+    "tabs": {
+      "discounts": "Discounts",
+      "promotions": "Promotions"
+    },
+    "newDiscount": "New discount",
+    "newPromotion": "New promotion",
+    "showAll": "Show inactive & archived",
+    "states": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "ARCHIVED": "Archived",
+      "SCHEDULED": "Scheduled",
+      "EXPIRED": "Expired",
+      "USED_UP": "Used up",
+      "DRAFT": "Draft",
+      "PAUSED": "Paused"
+    },
+    "scopes": {
+      "SUBSCRIPTION": "Any membership",
+      "PLAN": "Some plans",
+      "PRICE_OPTION": "Some price options",
+      "GROUP": "Groups only"
+    },
+    "valueTypes": {
+      "PERCENT": "Percent off",
+      "FIXED": "Amount off",
+      "PRICE": "Fixed price"
+    },
+    "audiences": {
+      "ALL": "Everyone",
+      "NEW_MEMBERS": "New members only",
+      "RETURNING": "Returning members only"
+    },
+    "used": "{count} used",
+    "usesLeft": "{count} left",
+    "validRange": "{from} – {to}",
+    "from": "From {date}",
+    "until": "Until {date}",
+    "always": "No end date",
+    "automatic": "Automatic",
+    "code": "Code",
+    "emptyDiscounts": "No discounts yet",
+    "emptyDiscountsBody": "Create a discount (e.g. 10% for students), then use it at the desk or in a promotion.",
+    "emptyPromotions": "No promotions yet",
+    "emptyPromotionsBody": "Run a campaign: a code like NEWYEAR, or an automatic deal for new members.",
+    "stats": "{count, plural, one {# sale} other {# sales}} · {amount} given",
+    "saved": "Saved",
+    "form": {
+      "name": "Name",
+      "description": "Description",
+      "valueType": "Type",
+      "value": "Value",
+      "percent": "%",
+      "maxDiscount": "At most",
+      "maxDiscountHint": "Cap for percent discounts (optional).",
+      "scope": "Applies to",
+      "plans": "Plans",
+      "options": "Price options",
+      "minDuration": "Minimum length",
+      "minDurationHint": "e.g. only for 3 months or longer (optional).",
+      "minGroup": "Minimum group size",
+      "usageLimit": "Total uses",
+      "usageLimitHint": "Leave empty for unlimited.",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
+      "combinable": "Can combine with other discounts",
+      "status": "Status",
+      "save": "Save discount",
+      "createTitle": "New discount",
+      "editTitle": "Edit {name}"
+    },
+    "promoForm": {
+      "name": "Campaign name",
+      "namePlaceholder": "New Year 2027",
+      "code": "Code",
+      "codeHint": "Members say this at the desk. Leave empty to apply automatically to eligible sales.",
+      "discount": "Discount",
+      "audience": "Who can use it",
+      "perMember": "Uses per member",
+      "isPublic": "Show on the gym's public page",
+      "save": "Save promotion",
+      "createTitle": "New promotion",
+      "editTitle": "Edit {name}",
+      "noDiscounts": "Create a discount first."
+    }
+  },
+  "audit": {
+    "title": "Activity log",
+    "subtitle": "Who changed what, and when. Kept for every member, money and settings change.",
+    "allAreas": "Everything",
+    "area": "Area",
+    "areas": {
+      "Member": "Members",
+      "Payment": "Payments",
+      "Refund": "Refunds",
+      "Invoice": "Invoices",
+      "MembershipPlan": "Plans",
+      "StaffMembership": "Staff",
+      "Invitation": "Invitations",
+      "Tenant": "Gym settings",
+      "Branch": "Branches",
+      "Discount": "Discounts",
+      "Promotion": "Promotions",
+      "MemberGroup": "Groups",
+      "BillingAccount": "Billing accounts",
+      "BranchClosure": "Closures",
+      "MemberNote": "Member notes",
+      "StaffProfile": "Staff HR details",
+      "User": "User accounts"
+    },
+    "system": "System",
+    "reason": "Reason: {reason}",
+    "details": "Details",
+    "before": "Before",
+    "after": "After",
+    "empty": "Nothing recorded yet.",
+    "openMember": "Open member",
+    "page": "Page {page} of {pages}"
   }
 }

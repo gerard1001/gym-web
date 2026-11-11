@@ -37,5 +37,7 @@ export const config = {
     '/staff/:path*',
     '/branches/:path*',
     '/settings/:path*',
+    '/discounts/:path*',
+    '/audit/:path*',
   ],
 };
