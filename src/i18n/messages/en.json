@@ -35,13 +35,134 @@
     "RECEPTIONIST": "Receptionist",
     "TRAINER": "Trainer"
   },
-  "home": {
-    "eyebrow": "Gym management for Rwanda",
-    "title": "One calm system for every gym in Rwanda.",
-    "body": "Members, memberships and payments, built for a busy front desk.",
-    "signIn": "Sign in",
-    "register": "Register your gym",
-    "uiKit": "UI kit"
+  "site": {
+    "nav": {
+      "label": "Site",
+      "findGym": "Find a gym",
+      "forGyms": "For gym owners",
+      "contact": "Contact",
+      "signIn": "Sign in",
+      "listGym": "List your gym"
+    },
+    "footer": {
+      "about": "GymDesk helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
+      "members": "Find a gym",
+      "findGym": "All gyms",
+      "nearMe": "Gyms near me",
+      "gyms": "For gyms",
+      "listGym": "Register your gym",
+      "signIn": "Staff sign in",
+      "contact": "Contact us",
+      "rights": "© {year} {name}"
+    },
+    "home": {
+      "eyebrow": "Gyms in Rwanda",
+      "title": "Find a gym near you.",
+      "body": "Compare gyms, their plans and prices, and see how to get there.",
+      "searchLabel": "Search gyms",
+      "searchPlaceholder": "Gym name, area or city",
+      "search": "Search",
+      "nearMe": "Near me",
+      "stats": "{gyms, plural, one {# gym} other {# gyms}} in {cities, plural, one {# city} other {# cities}}",
+      "citiesTitle": "Browse by city",
+      "featuredTitle": "Gyms on GymDesk",
+      "seeAll": "See all gyms",
+      "owners": {
+        "eyebrow": "For gym owners",
+        "title": "One calm system for your front desk.",
+        "body": "Members, memberships and payments in one place, with a free listing in this directory so new members can find you.",
+        "cta": "Register your gym",
+        "talk": "Talk to us",
+        "phones": "Works on the phone and computer you already have.",
+        "features": {
+          "members": {
+            "title": "Members & renewals",
+            "body": "Who's active, who's expiring, and who to call this week."
+          },
+          "payments": {
+            "title": "Cash, MoMo & Airtel",
+            "body": "Record every payment, print receipts, see what's owed."
+          },
+          "checkin": {
+            "title": "Check-in at the door",
+            "body": "Search or scan a QR card; the door rules do the rest."
+          },
+          "reports": {
+            "title": "Revenue & profit",
+            "body": "Money in, expenses out, by month, branch and plan."
+          }
+        }
+      }
+    },
+    "card": {
+      "from": "From {price}",
+      "plans": "{count, plural, =0 {Ask for prices} one {# plan} other {# plans}}",
+      "distance": "{km} km"
+    },
+    "directory": {
+      "title": "Find a gym",
+      "titleNear": "Gyms near you",
+      "titleCity": "Gyms in {city}",
+      "count": "{count, plural, =0 {No gyms} one {# gym} other {# gyms}}",
+      "loading": "Looking for gyms…",
+      "within": "within {km} km",
+      "withinShort": "Within {km} km",
+      "radius": "Distance",
+      "clearNear": "Anywhere",
+      "search": "Gym name, area or city",
+      "nearMe": "Near me",
+      "city": "City",
+      "allCities": "All cities",
+      "list": "List",
+      "map": "Map",
+      "openGym": "See the gym",
+      "geoUnsupported": "This browser can't share your location. Search by area instead.",
+      "geoDenied": "We couldn't get your location. Allow it in the browser, or search by area.",
+      "emptyTitle": "No gyms found",
+      "emptyBody": "Try another name or area.",
+      "emptyNear": "No gyms nearby. Try a larger distance.",
+      "noLocation": "{count, plural, one {# gym isn't} other {# gyms aren't}} on the map because no location was given.",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "gym": {
+      "back": "All gyms",
+      "logoAlt": "{name} logo",
+      "call": "Call",
+      "directions": "Directions",
+      "about": "About",
+      "offers": "Current offers",
+      "offerOn": "On {plans}",
+      "offerCode": "Code {code}",
+      "offerUntil": "Until {date}",
+      "plans": "Plans & prices",
+      "pricesHidden": "This gym shares its prices at the front desk. Call them to ask.",
+      "noPlans": "No plans listed yet.",
+      "sale": "Sale",
+      "contact": "Contact",
+      "where": "Where to find us",
+      "branches": "{count} branches"
+    },
+    "contact": {
+      "title": "Contact us",
+      "subtitle": "Questions about GymDesk, getting your gym online, or help with your account. We usually answer within a working day.",
+      "name": "Your name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "gymName": "Gym name (optional)",
+      "topic": "About",
+      "topics": {
+        "GENERAL": "A general question",
+        "GYM_SIGNUP": "Putting my gym on GymDesk",
+        "SUPPORT": "Help with my account",
+        "PARTNERSHIP": "Working together"
+      },
+      "message": "Message",
+      "send": "Send message",
+      "sentTitle": "Message sent",
+      "sentBody": "Thank you. We'll reply to the email you gave."
+    }
   },
   "authLayout": {
     "headline": "The front desk, sorted.",
@@ -148,6 +269,7 @@
       "discounts": "Discounts & promotions",
       "invoices": "Invoices & billing",
       "expenses": "Expenses",
+      "equipment": "Equipment",
       "reports": "Reports",
       "staff": "Staff",
       "branches": "Branches",
@@ -244,7 +366,14 @@
     "noData": "No data for this period yet.",
     "tableView": "Show as table",
     "daysLeft": "{count, plural, =0 {today} one {in # day} other {in # days}}",
-    "expiredAgo": "{count, plural, one {# day ago} other {# days ago}}"
+    "expiredAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "equipment": {
+      "title": "Equipment needs attention",
+      "outOfOrder": "{count} out of order",
+      "openRepairs": "{count, plural, one {# open repair} other {# open repairs}}",
+      "serviceDue": "{count} due a service",
+      "open": "See equipment"
+    }
   },
   "onboarding": {
     "eyebrow": "Welcome to GymDesk",
@@ -1882,6 +2011,170 @@
       "renamed": "Category renamed",
       "active": "On",
       "off": "Off"
+    }
+  },
+  "equipment": {
+    "title": "Equipment",
+    "subtitle": "Machines and other things worth looking after: what's working, what's broken, what's due a service.",
+    "new": "Add equipment",
+    "tabs": {
+      "register": "Equipment",
+      "maintenance": "Maintenance"
+    },
+    "counts": {
+      "active": "In use",
+      "outOfOrder": "Out of order",
+      "serviceDue": "Service due",
+      "openRepairs": "Open repairs"
+    },
+    "search": "Name, brand, model or serial",
+    "status": "Status",
+    "statuses": {
+      "in_use": "In the gym",
+      "ACTIVE": "In use",
+      "OUT_OF_ORDER": "Out of order",
+      "RETIRED": "Retired",
+      "all": "Everything"
+    },
+    "category": "Category",
+    "allCategories": "All categories",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "emptyTitle": "No equipment here",
+    "emptyBody": "Add your treadmills, bikes, racks and air conditioners to track faults and services.",
+    "types": {
+      "ROUTINE": "Service",
+      "REPAIR": "Repair",
+      "INSPECTION": "Inspection",
+      "CLEANING": "Cleaning"
+    },
+    "form": {
+      "createTitle": "Add equipment",
+      "editTitle": "Edit {name}",
+      "name": "Name",
+      "namePlaceholder": "e.g. Treadmill 1",
+      "category": "Category",
+      "categoryPlaceholder": "e.g. Cardio",
+      "brand": "Brand",
+      "model": "Model",
+      "serial": "Serial number",
+      "branch": "Branch",
+      "defaultBranch": "My branch",
+      "noBranch": "No branch",
+      "serviceTitle": "Routine service",
+      "interval": "Service every",
+      "noSchedule": "No schedule",
+      "days": "days",
+      "intervalHint": "e.g. 90 for every three months. Leave empty if it doesn't need regular service.",
+      "nextDue": "Next service due",
+      "nextDueHint": "Leave empty to count from today.",
+      "purchaseTitle": "Purchase",
+      "purchaseDate": "Bought on",
+      "purchaseCost": "Price",
+      "warranty": "Warranty until",
+      "notes": "Notes",
+      "save": "Save",
+      "saved": "{name} saved"
+    },
+    "fault": {
+      "title": "Report a problem with {name}",
+      "description": "What's wrong?",
+      "placeholder": "e.g. Belt slips when running fast",
+      "outOfOrder": "Take it out of use until it's fixed",
+      "submit": "Report problem",
+      "done": "Problem reported"
+    },
+    "schedule": {
+      "title": "Plan work on {name}",
+      "type": "Type",
+      "date": "Planned for",
+      "description": "What needs doing?",
+      "placeholder": "e.g. Lubricate the belt, check the motor",
+      "submit": "Plan it",
+      "done": "Work planned"
+    },
+    "complete": {
+      "title": "Finish work on {name}",
+      "completedOn": "Done on",
+      "cost": "Cost",
+      "vendor": "Company",
+      "performedBy": "Done by",
+      "resolution": "What was done",
+      "resolutionPlaceholder": "e.g. Replaced the belt",
+      "backInService": "Back in use",
+      "asExpense": "Record the cost as an expense",
+      "method": "Paid with",
+      "reference": "Reference",
+      "category": "Expense category",
+      "defaultCategory": "Maintenance & repairs",
+      "expenseHint": "Saved as \"Repair: <machine>\" at the machine's branch, so it counts in profit.",
+      "submit": "Mark as done",
+      "submitWithExpense": "Mark as done and record expense",
+      "done": "Work marked as done",
+      "doneWithExpense": "Done; expense recorded"
+    },
+    "cancel": {
+      "title": "Cancel this work?",
+      "placeholder": "Why? e.g. False alarm, it works",
+      "submit": "Cancel work",
+      "done": "Work cancelled"
+    },
+    "maintenance": {
+      "status": "Status",
+      "statuses": {
+        "OPEN": "Open",
+        "DONE": "Done",
+        "CANCELLED": "Cancelled",
+        "all": "Everything"
+      },
+      "type": "Type",
+      "allTypes": "All types",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "emptyTitle": "Nothing here",
+      "emptyBody": "Reported problems and planned services show here.",
+      "planned": "Planned for {date}",
+      "reported": "Reported {date}",
+      "doneOn": "Done {date}",
+      "cancelled": "Cancelled",
+      "by": "by {name}",
+      "overdue": "Overdue",
+      "expensed": "in expenses",
+      "complete": "Done",
+      "actions": "Actions",
+      "cancel": "Cancel work"
+    },
+    "detail": {
+      "back": "Equipment",
+      "photo": "Change photo",
+      "photoSaved": "Photo saved",
+      "daysLate": "{count, plural, one {# day late} other {# days late}}",
+      "inDays": "{count, plural, =0 {today} one {in # day} other {in # days}}",
+      "schedule": "Service every {days} days",
+      "nextDue": "next due {date}",
+      "reportFault": "Report a problem",
+      "plan": "Plan work",
+      "more": "More",
+      "edit": "Edit",
+      "markOutOfOrder": "Mark out of order",
+      "nowOutOfOrder": "Marked out of order",
+      "markInUse": "Back in use",
+      "backInUse": "Back in use",
+      "retire": "Retire",
+      "retiredToast": "Retired; its history is kept",
+      "unretire": "Put back in use",
+      "retiredNote": "Retired on {date}. Its history is kept.",
+      "details": "Details",
+      "category": "Category",
+      "makeModel": "Make & model",
+      "serial": "Serial",
+      "branch": "Branch",
+      "bought": "Bought",
+      "price": "Price",
+      "warranty": "Warranty",
+      "warrantyUntil": "Until {date}",
+      "warrantyEnded": "Ended {date}",
+      "maintenanceCost": "Spent on upkeep",
+      "history": "Maintenance ({count})"
     }
   },
   "reports": {

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardList,
   CreditCard,
+  Dumbbell,
   FileText,
   LayoutDashboard,
   type LucideIcon,
@@ -31,6 +32,7 @@ export type NavKey =
   | 'discounts'
   | 'invoices'
   | 'expenses'
+  | 'equipment'
   | 'reports'
   | 'staff'
   | 'branches'
@@ -68,6 +70,7 @@ export const NAV: NavGroup[] = [
       { key: 'discounts', icon: Percent, href: '/discounts', permission: 'discounts.manage' },
       { key: 'invoices', icon: FileText, href: '/invoices', permission: 'payments.view' },
       { key: 'expenses', icon: Wallet, href: '/expenses', permission: 'expenses.record' },
+      { key: 'equipment', icon: Dumbbell, href: '/equipment', permission: 'equipment.report' },
       { key: 'reports', icon: BarChart3, href: '/reports', permission: 'reports.view' },
       { key: 'staff', icon: UserCog, href: '/staff', permission: 'staff.manage' },
       { key: 'branches', icon: Building2, href: '/branches', permission: 'settings.manage' },

@@ -14,6 +14,7 @@ import {
   Users,
   UserX,
   Wallet,
+  Wrench,
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -25,6 +26,7 @@ import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
 import { ComingSoonBadge, MembershipStatusBadge, PaymentRecordBadge } from '@/components/status-badge';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -103,6 +105,7 @@ export function DashboardHome() {
         <div className={cn('space-y-6 transition-opacity', isFetching && 'opacity-80')}>
           <SetupChecklist me={me} setup={data.setup} />
           <Kpis data={data} />
+          {data.equipment ? <EquipmentAlert equipment={data.equipment} /> : null}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <ExpiringCard data={data} />
             {data.ops ? <OwingCard ops={data.ops} /> : <RecentMembersCard members={data.recentMembers} />}
@@ -116,6 +119,33 @@ export function DashboardHome() {
         </div>
       )}
     </div>
+  );
+}
+
+/* ─── Equipment ───────────────────────────────────────────────────────────── */
+
+/** Only shows when something needs attention: machines down, repairs open, service due. */
+function EquipmentAlert({ equipment: e }: { equipment: NonNullable<DashboardResponse['equipment']> }) {
+  const t = useTranslations('dashboard.equipment');
+  if (!e.outOfOrder && !e.openRepairs && !e.serviceDue) return null;
+  const parts = [
+    e.outOfOrder ? t('outOfOrder', { count: e.outOfOrder }) : null,
+    e.openRepairs ? t('openRepairs', { count: e.openRepairs }) : null,
+    e.serviceDue ? t('serviceDue', { count: e.serviceDue }) : null,
+  ].filter(Boolean);
+  return (
+    <Alert variant={e.outOfOrder ? 'destructive' : 'warning'}>
+      <Wrench />
+      <AlertTitle>{t('title')}</AlertTitle>
+      <AlertDescription>{parts.join(' · ')}</AlertDescription>
+      <AlertAction>
+        <Button asChild size="sm" variant="outline">
+          <Link href={e.outOfOrder || e.openRepairs ? '/equipment?view=maintenance' : '/equipment?due=true'}>
+            {t('open')}
+          </Link>
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
 

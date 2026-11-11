@@ -9,6 +9,7 @@ import {
   ListOrdered,
   UserX,
   Hourglass,
+  Wrench,
   Loader,
   SkipForward,
   type LucideIcon,
@@ -23,6 +24,8 @@ import { cn } from '@/lib/utils';
 import {
   type BookingStatus,
   type DoorStatus,
+  type EquipmentStatus,
+  type MaintenanceStatus,
   type ExpenseStatus,
   type ImportRowStatus,
   type ImportStatus,
@@ -201,4 +204,38 @@ const EXPENSE: Record<ExpenseStatus, StatusStyle> = {
 
 export function ExpenseStatusBadge({ status, ...props }: BaseProps & { status: ExpenseStatus }) {
   return <StatusPill style={EXPENSE[status]} {...props} />;
+}
+
+const EQUIPMENT: Record<EquipmentStatus, StatusStyle> = {
+  ACTIVE: { tone: 'success', icon: Check, label: 'In use' },
+  OUT_OF_ORDER: { tone: 'destructive', icon: Wrench, label: 'Out of order' },
+  RETIRED: { tone: 'neutral', icon: Ban, label: 'Retired' },
+};
+
+export function EquipmentStatusBadge({ status, ...props }: BaseProps & { status: EquipmentStatus }) {
+  return <StatusPill style={EQUIPMENT[status]} {...props} />;
+}
+
+const SERVICE: Record<'OVERDUE' | 'DUE_SOON' | 'OK', StatusStyle> = {
+  OVERDUE: { tone: 'destructive', icon: TriangleAlert, label: 'Service overdue' },
+  DUE_SOON: { tone: 'warning', icon: Clock, label: 'Service due soon' },
+  OK: { tone: 'success', icon: Check, label: 'Serviced' },
+};
+
+/** Routine service state; renders nothing without a schedule. */
+export function ServiceStateBadge({
+  state,
+  ...props
+}: BaseProps & { state: 'OVERDUE' | 'DUE_SOON' | 'OK' | null }) {
+  return state ? <StatusPill style={SERVICE[state]} {...props} /> : null;
+}
+
+const MAINTENANCE: Record<MaintenanceStatus, StatusStyle> = {
+  OPEN: { tone: 'info', icon: Clock, label: 'Open' },
+  DONE: { tone: 'success', icon: Check, label: 'Done' },
+  CANCELLED: { tone: 'neutral', icon: Ban, label: 'Cancelled' },
+};
+
+export function MaintenanceStatusBadge({ status, ...props }: BaseProps & { status: MaintenanceStatus }) {
+  return <StatusPill style={MAINTENANCE[status]} {...props} />;
 }
