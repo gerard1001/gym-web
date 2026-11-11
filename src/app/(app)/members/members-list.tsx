@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Plus, Search, UserRoundSearch, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Plus, Search, UserRoundSearch, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
@@ -26,6 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCan, useMe } from '@/features/auth/queries';
 import { useMembers } from '@/features/members/queries';
+import { qs } from '@/lib/api/client';
 import { usePlans } from '@/features/plans/queries';
 import { formatDate, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -44,6 +45,7 @@ export function MembersList() {
   const t = useTranslations('members');
   const tc = useTranslations('common');
   const canCreate = useCan('members.create');
+  const canExport = useCan('members.view', 'members.export');
   const [params, setParams] = useQueryStates(listParams, { history: 'replace', scroll: false });
   const { data, isPending, isFetching, isError, refetch } = useMembers({
     q: params.q || undefined,
@@ -63,13 +65,26 @@ export function MembersList() {
         title={t('title')}
         description={data ? t('subtitle', { count: total }) : ' '}
         actions={
-          canCreate ? (
-            <Button asChild variant="pop">
-              <Link href="/members/new">
-                <Plus data-icon="inline-start" /> {t('add')}
-              </Link>
-            </Button>
-          ) : null
+          <>
+            {canExport && total > 0 ? (
+              <Button asChild variant="outline">
+                {/* a plain download through the same-origin proxy; the session cookie authenticates it */}
+                <a
+                  href={`/api/members/export.csv${qs({ q: params.q, filter: params.filter, planId: params.plan })}`}
+                  download
+                >
+                  <Download data-icon="inline-start" /> {t('export')}
+                </a>
+              </Button>
+            ) : null}
+            {canCreate ? (
+              <Button asChild variant="pop">
+                <Link href="/members/new">
+                  <Plus data-icon="inline-start" /> {t('add')}
+                </Link>
+              </Button>
+            ) : null}
+          </>
         }
       />
 

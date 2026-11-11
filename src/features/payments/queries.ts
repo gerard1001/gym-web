@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { dashboardKeys } from '@/features/dashboard/keys';
 import { memberKeys } from '@/features/members/keys';
 
 import { type PaymentInput, type PaymentListQuery, paymentsApi } from './api';
@@ -34,6 +35,7 @@ export function useReversePayment() {
       Promise.all([
         qc.invalidateQueries({ queryKey: paymentKeys.all }),
         qc.invalidateQueries({ queryKey: memberKeys.all }),
+        qc.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]),
   });
 }
@@ -52,6 +54,7 @@ export function useRecordPayment() {
       Promise.all([
         qc.invalidateQueries({ queryKey: paymentKeys.all }),
         qc.invalidateQueries({ queryKey: memberKeys.all }),
+        qc.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]),
   });
 }

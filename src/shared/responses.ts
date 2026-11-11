@@ -1234,3 +1234,49 @@ export interface PaymentReceipt {
   notes: string | null;
   receivedBy: string | null;
 }
+
+// ---------- Member notes ----------
+
+/**
+ * GET /members/:memberId/notes → Paginated<MemberNote> (newest first); POST and PATCH return one.
+ * Private notes are only listed for their author and staff with members.notes_manage.
+ * DELETE returns OkResponse.
+ */
+export interface MemberNote {
+  id: string;
+  memberId: string;
+  note: string;
+  isPrivate: boolean;
+  /** Null when the author's account was removed. */
+  author: { id: string; fullName: string | null } | null;
+  /** Written by the viewer. */
+  isMine: boolean;
+  /** Viewer may edit / delete it: members.notes_manage, or the author while they have members.notes. */
+  canEdit: boolean;
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
+}
+
+export interface OkResponse {
+  ok: boolean;
+}
+
+// ---------- Changing a membership ----------
+
+/** POST /subscriptions/:id/extend and /adjust: the membership after the change. */
+export type SubscriptionChanged = SubscriptionSummary;
+
+/** POST /subscriptions/:id/cancel. `creditReleased` = money paid on it that became credit. */
+export interface SubscriptionCancelled extends SubscriptionSummary {
+  creditReleased: number;
+}
+
+/**
+ * POST /subscriptions/:id/freezes, /freezes/:freezeId/end, /freezes/:freezeId/cancel, and
+ * /suspend + /resume (an open-ended freeze): the membership after the change and the freeze.
+ * GET /subscriptions/:id/freezes returns Freeze[].
+ */
+export interface FreezeChange {
+  subscription: SubscriptionSummary;
+  freeze: Freeze;
+}

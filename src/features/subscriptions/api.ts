@@ -1,8 +1,24 @@
 import { api } from '@/lib/api/client';
-import type { SubscriptionCreated, SubscriptionPreview, createSubscriptionSchema } from '@/shared';
+import type {
+  Freeze,
+  FreezeChange,
+  SubscriptionCancelled,
+  SubscriptionChanged,
+  SubscriptionCreated,
+  SubscriptionPreview,
+  adjustSubscriptionSchema,
+  createFreezeSchema,
+  createSubscriptionSchema,
+  endFreezeSchema,
+  extendSubscriptionSchema,
+} from '@/shared';
 import type { z } from 'zod';
 
 export type SaleInput = z.input<typeof createSubscriptionSchema>;
+export type ExtendInput = z.input<typeof extendSubscriptionSchema>;
+export type AdjustInput = z.input<typeof adjustSubscriptionSchema>;
+export type FreezeInput = z.input<typeof createFreezeSchema>;
+export type EndFreezeInput = z.input<typeof endFreezeSchema>;
 
 export const subscriptionsApi = {
   /** What a sale would look like: dates, price breakdown, discounts that do/don't apply. Saves nothing. */
@@ -10,4 +26,16 @@ export const subscriptionsApi = {
     api.post<SubscriptionPreview>(`/members/${memberId}/subscriptions/preview`, body, { signal }),
   create: (memberId: string, body: SaleInput) =>
     api.post<SubscriptionCreated>(`/members/${memberId}/subscriptions`, body),
+
+  extend: (id: string, body: ExtendInput) => api.post<SubscriptionChanged>(`/subscriptions/${id}/extend`, body),
+  adjust: (id: string, body: AdjustInput) => api.post<SubscriptionChanged>(`/subscriptions/${id}/adjust`, body),
+  cancel: (id: string, reason: string) => api.post<SubscriptionCancelled>(`/subscriptions/${id}/cancel`, { reason }),
+  suspend: (id: string, reason: string) => api.post<FreezeChange>(`/subscriptions/${id}/suspend`, { reason }),
+  resume: (id: string) => api.post<FreezeChange>(`/subscriptions/${id}/resume`),
+  freeze: (id: string, body: FreezeInput) => api.post<FreezeChange>(`/subscriptions/${id}/freezes`, body),
+  endFreeze: (id: string, freezeId: string, body: EndFreezeInput) =>
+    api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/end`, body),
+  freezes: (id: string) => api.get<Freeze[]>(`/subscriptions/${id}/freezes`),
+  cancelFreeze: (id: string, freezeId: string, reason: string) =>
+    api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/cancel`, { reason }),
 };

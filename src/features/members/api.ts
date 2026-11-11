@@ -7,6 +7,8 @@ import type {
   MemberListItem,
   MemberSearchResult,
   MemberListQuery,
+  MemberNote,
+  OkResponse,
   Paginated,
   createMemberSchema,
   updateMemberSchema,
@@ -30,4 +32,16 @@ export const membersApi = {
     api.post<MemberIdResponse>(`/members/${id}/archive`, { reason }),
   restore: (id: string) => api.post<MemberIdResponse>(`/members/${id}/restore`),
   uploadPhoto: (id: string, file: File) => api.upload<{ photoUrl: string }>(`/members/${id}/photo`, file),
+  /** Merge `duplicateId` into the member `id` (kept): memberships, payments, notes and groups move over. */
+  merge: (id: string, duplicateId: string, reason: string) =>
+    api.post<MemberIdResponse>(`/members/${id}/merge`, { duplicateId, reason }),
+
+  notes: (memberId: string, page = 1) =>
+    api.get<Paginated<MemberNote>>(`/members/${memberId}/notes`, { query: { page, pageSize: 50 } }),
+  addNote: (memberId: string, body: { note: string; isPrivate: boolean }) =>
+    api.post<MemberNote>(`/members/${memberId}/notes`, body),
+  updateNote: (memberId: string, noteId: string, body: { note?: string; isPrivate?: boolean }) =>
+    api.patch<MemberNote>(`/members/${memberId}/notes/${noteId}`, body),
+  deleteNote: (memberId: string, noteId: string) =>
+    api.delete<OkResponse>(`/members/${memberId}/notes/${noteId}`),
 };

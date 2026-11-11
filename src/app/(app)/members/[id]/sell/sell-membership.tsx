@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
   FieldContent,
@@ -31,6 +32,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCan } from '@/features/auth/queries';
+import { useSaleDiscounts } from '@/features/discounts/queries';
 import { useMember } from '@/features/members/queries';
 import { usePlans } from '@/features/plans/queries';
 import type { SaleInput } from '@/features/subscriptions/api';
@@ -48,6 +50,8 @@ type SaleState = {
   startMode: StartMode;
   startDate: string;
   promotionCode: string;
+  discountIds: string[];
+  discountReason: string;
   override: boolean;
   price: number | null;
   priceOverrideReason: string;
@@ -64,6 +68,8 @@ const INITIAL: SaleState = {
   startMode: 'DEFAULT',
   startDate: '',
   promotionCode: '',
+  discountIds: [],
+  discountReason: '',
   override: false,
   price: null,
   priceOverrideReason: '',
@@ -83,6 +89,8 @@ function toSaleInput(s: SaleState, price: number | undefined, withPayment: boole
     startMode: s.startMode,
     startDate: s.startMode === 'CUSTOM' && s.startDate ? s.startDate : undefined,
     promotionCode: s.promotionCode.trim() || undefined,
+    discountIds: s.discountIds,
+    discountReason: s.discountIds.length ? s.discountReason.trim() || null : null,
     price: s.override && s.price !== null ? s.price : undefined,
     priceOverrideReason: s.override ? s.priceOverrideReason.trim() || null : null,
     payment:
@@ -134,6 +142,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const previewError = Object.keys(previewFieldErrors).length ? null : preview.error;
 
   const option = plans.flatMap((pl) => pl.options).find((o) => o.id === state.priceOptionId);
+  const discounts = useSaleDiscounts(option?.planId ?? null);
   const currency = option?.currency ?? 'RWF';
   const amount = state.amount ?? p?.price ?? 0;
   const paying = canPay && state.takePayment && amount > 0;
@@ -204,7 +213,9 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                                 type="button"
                                 role="radio"
                                 aria-checked={selected}
-                                onClick={() => set('priceOptionId', o.id)}
+                                onClick={() =>
+                                  setState((st) => ({ ...st, priceOptionId: o.id, discountIds: [] }))
+                                }
                                 className={cn(
                                   'flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
                                   selected
@@ -290,6 +301,55 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                   <FieldDescription>{t('promoHint')}</FieldDescription>
                   <FieldError>{fieldError('promotionCode')}</FieldError>
                 </Field>
+
+                {option && discounts.data?.length ? (
+                  <Field data-invalid={!!fieldError('discountIds')}>
+                    <FieldLabel>{t('discounts')}</FieldLabel>
+                    <FieldDescription>{t('discountsHint')}</FieldDescription>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {discounts.data.map((d) => {
+                        const checked = state.discountIds.includes(d.id);
+                        return (
+                          <label
+                            key={d.id}
+                            className={cn(
+                              'flex cursor-pointer items-start gap-3 rounded-xl border p-3',
+                              checked ? 'border-primary bg-accent' : 'bg-card hover:border-brand-300',
+                            )}
+                          >
+                            <Checkbox
+                              className="mt-0.5"
+                              checked={checked}
+                              onCheckedChange={(v) =>
+                                set(
+                                  'discountIds',
+                                  v === true
+                                    ? [...state.discountIds, d.id]
+                                    : state.discountIds.filter((id) => id !== d.id),
+                                )
+                              }
+                            />
+                            <span className="min-w-0">
+                              <span className="block font-semibold">{d.name}</span>
+                              <span className="block text-caption text-muted-foreground">{d.label}</span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <FieldError>{fieldError('discountIds')}</FieldError>
+                  </Field>
+                ) : null}
+                {state.discountIds.length ? (
+                  <Field>
+                    <FieldLabel htmlFor="discountReason">{t('discountReason')}</FieldLabel>
+                    <Input
+                      id="discountReason"
+                      value={state.discountReason}
+                      onChange={(e) => set('discountReason', e.target.value)}
+                    />
+                  </Field>
+                ) : null}
 
                 {canOverride ? (
                   <>

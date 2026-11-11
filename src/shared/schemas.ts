@@ -887,6 +887,13 @@ export const discountListQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   status: z.enum([...DISCOUNT_STATUSES, 'all']).default('ACTIVE'),
   scope: z.enum(DISCOUNT_SCOPES).optional(),
+  /** Only discounts usable today (state ACTIVE: started, not expired, uses left) — the sale picker. */
+  forSale: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true'),
+  /** Drop plan / price-option discounts that do not target this plan. */
+  planId: z.string().uuid().optional(),
 });
 
 const promotionCode = z

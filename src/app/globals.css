@@ -60,10 +60,12 @@
   --neutral-soft: var(--neutral-200);
   --neutral-soft-foreground: var(--neutral-700);
 
+  /* Chart series, in fixed order. 1–2 validated (dataviz validator) on white: lightness band,
+     CVD separation and ≥3:1 contrast. Bright pop-400 is a fill colour, too light for a data mark. */
   --chart-1: var(--brand-600);
-  --chart-2: var(--pop-400);
+  --chart-2: var(--pop-700);
   --chart-3: var(--brand-300);
-  --chart-4: var(--pop-700);
+  --chart-4: var(--pop-500);
   --chart-5: var(--neutral-400);
 
   --sidebar: var(--brand-950);
@@ -121,10 +123,11 @@
   --neutral-soft: var(--neutral-800);
   --neutral-soft-foreground: var(--neutral-300);
 
-  --chart-1: var(--pop-400);
-  --chart-2: var(--brand-300);
-  --chart-3: var(--pop-700);
-  --chart-4: var(--brand-500);
+  /* validated against the dark card surface (neutral-900) */
+  --chart-1: var(--brand-500);
+  --chart-2: var(--pop-700);
+  --chart-3: var(--brand-300);
+  --chart-4: var(--pop-500);
   --chart-5: var(--neutral-500);
 
   --sidebar: var(--neutral-900);
