@@ -1,0 +1,41 @@
+import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(self)' },
+];
+
+const nextConfig: NextConfig = {
+  // Next 16 defaults: Cache Components (static shell + streamed dynamic parts) and partial prefetching.
+  cacheComponents: true,
+  partialPrefetching: true,
+  // <Link href> and router.push() are type-checked against real routes.
+  typedRoutes: true,
+  poweredByHeader: false,
+
+  // Logos, covers and member photos are served by the backend through the /api proxy.
+  images: {
+    localPatterns: [{ pathname: '/api/files/**' }, { pathname: '/api/public/gyms/*/logo' }],
+  },
+
+  // The browser only ever talks to this origin. /api is proxied to the NestJS backend,
+  // so the session cookie is first-party and no CORS is needed.
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${API_URL}/api/:path*` }];
+  },
+
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
+
+  devIndicators: false,
+};
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

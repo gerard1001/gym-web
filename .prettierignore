@@ -1,0 +1,8 @@
+.next
+.archive
+node_modules
+pnpm-lock.yaml
+coverage
+# copied from ../backend/src/shared, keep byte-identical
+src/shared
+public/vendor

@@ -1,0 +1,928 @@
+import { z } from 'zod';
+import { ASSIGNABLE_ROLES, PERMISSIONS } from './permissions';
+import {
+  BRANCH_STATUSES,
+  COMMON_TIMEZONES,
+  DURATION_UNITS,
+  GENDERS,
+  GROUP_STATUSES,
+  GROUP_TYPES,
+  DISCOUNT_SCOPES,
+  DISCOUNT_STATUSES,
+  DISCOUNT_VALUE_TYPES,
+  PAYER_TYPES,
+  PAYMENT_METHODS,
+  PROMOTION_AUDIENCES,
+  PROMOTION_STATES,
+  PROMOTION_STATUSES,
+  PRICING_KINDS,
+  RENEWAL_MODES,
+  SUPPORTED_CURRENCIES,
+  TENANT_STATUSES,
+} from './enums';
+import { isCalendarDate } from './dates';
+import { normalizePhone } from './phone';
+
+const trimmed = (max = 200) => z.string().trim().max(max);
+const optionalText = (max = 500) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null));
+
+export const calendarDate = z
+  .string()
+  .refine(isCalendarDate, { message: 'Use a valid date (YYYY-MM-DD)' });
+
+const optionalDate = z
+  .union([calendarDate, z.literal(''), z.null()])
+  .optional()
+  .transform((v) => (v ? v : null));
+
+export const phoneSchema = z
+  .string({ required_error: 'Phone number is required' })
+  .trim()
+  .min(1, 'Phone number is required')
+  .transform((v, ctx) => {
+    const n = normalizePhone(v);
+    if (!n) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid phone number, e.g. 0788 123 456' });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+const optionalPhone = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((v, ctx) => {
+    if (!v) return null;
+    const n = normalizePhone(v);
+    if (!n) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid phone number' });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+const email = z.string().trim().toLowerCase().email('Enter a valid email address').max(200);
+const optionalEmail = z
+  .union([email, z.literal(''), z.null()])
+  .optional()
+  .transform((v) => (v ? v : null));
+
+const password = z.string().min(8, 'Password must have at least 8 characters').max(200);
+const timezone = z.string().refine(
+  (tz) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { message: 'Unknown timezone' },
+);
+
+const latitude = z.number().min(-90).max(90);
+const longitude = z.number().min(-180).max(180);
+
+// ---------- Auth & tenants ----------
+export const registerGymSchema = z.object({
+  gymName: trimmed(120).min(2, 'Gym name is required'),
+  address: optionalText(300),
+  gymPhone: phoneSchema,
+  gymEmail: email,
+  currency: z.enum(SUPPORTED_CURRENCIES).default('RWF'),
+  timezone: timezone.default(COMMON_TIMEZONES[0]),
+  ownerName: trimmed(120).min(2, 'Your name is required'),
+  ownerEmail: email,
+  password,
+});
+export type RegisterGymInput = z.input<typeof registerGymSchema>;
+
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1, 'Password is required').max(200),
+  tenantId: z.string().uuid().optional(),
+});
+
+export const switchTenantSchema = z.object({ tenantId: z.string().uuid() });
+
+/** `fullName` is needed only when the invited email has no account yet (see `hasAccount`). */
+export const acceptInvitationSchema = z.object({
+  fullName: trimmed(120).min(2, 'Your name is required').optional(),
+  password: password.optional(),
+});
+
+export const updateTenantSchema = z
+  .object({
+    name: trimmed(120).min(2),
+    address: optionalText(300),
+    phone: phoneSchema,
+    email,
+    currency: z.enum(SUPPORTED_CURRENCIES),
+    timezone,
+    renewalMode: z.enum(RENEWAL_MODES),
+    expiringSoonDays: z.number().int().min(1).max(60),
+    // Public profile
+    isListed: z.boolean(),
+    tagline: optionalText(120),
+    description: optionalText(2000),
+    city: optionalText(80),
+    district: optionalText(120),
+    sector: optionalText(120),
+    countryCode: z.string().trim().toUpperCase().length(2, 'Use a 2-letter country code').nullable(),
+    latitude: latitude.nullable(),
+    longitude: longitude.nullable(),
+    openingHours: optionalText(500),
+    showPricesPublicly: z.boolean(),
+  })
+  .partial();
+
+export const inviteStaffSchema = z.object({
+  email,
+  role: z.enum(ASSIGNABLE_ROLES),
+  branchId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+});
+
+export const updateStaffSchema = z
+  .object({
+    role: z.enum(ASSIGNABLE_ROLES),
+    grants: z.array(z.enum(PERMISSIONS)),
+    revokes: z.array(z.enum(PERMISSIONS)),
+    status: z.enum(['ACTIVE', 'DISABLED']),
+    branchId: z.string().uuid().nullable(),
+  })
+  .partial();
+
+export const adminUpdateTenantSchema = z.object({
+  status: z.enum(TENANT_STATUSES),
+  reason: trimmed(500).min(3, 'Give a reason'),
+});
+
+// ---------- Plans ----------
+export const planSchema = z.object({
+  name: trimmed(100).min(2, 'Plan name is required'),
+  description: optionalText(1000),
+  price: z.number().int('Price must be a whole amount').min(0, 'Price cannot be negative').max(1_000_000_000_00),
+  durationValue: z.number().int().min(1, 'Duration must be at least 1').max(3650),
+  durationUnit: z.enum(DURATION_UNITS),
+  benefits: z.array(trimmed(200).min(1)).max(30).default([]),
+  restrictions: optionalText(1000),
+  status: z.enum(['ACTIVE', 'ARCHIVED']).default('ACTIVE'),
+  /** Show on the gym's public page. */
+  isPublic: z.boolean().default(true),
+});
+/** price/duration on a plan edit the plan's default price option. */
+export const updatePlanSchema = planSchema.partial();
+
+const money = z.number().int('Use a whole amount').min(0, 'Cannot be negative').max(1_000_000_000_00);
+
+/** Field problems for a (complete) price option; shared by create and update. */
+export function priceOptionIssues(o: {
+  pricingKind: (typeof PRICING_KINDS)[number];
+  durationValue?: number | null;
+  durationUnit?: string | null;
+  visitLimit?: number | null;
+  validityDays?: number | null;
+  basePrice: number;
+  salePrice?: number | null;
+}): Record<string, string> {
+  const e: Record<string, string> = {};
+  if (o.pricingKind === 'PERIOD') {
+    if (!o.durationValue) e.durationValue = 'Set how long this lasts';
+    if (!o.durationUnit) e.durationUnit = 'Choose days, weeks, months or years';
+  }
+  if (o.pricingKind === 'VISIT_PACK') {
+    if (!o.visitLimit) e.visitLimit = 'Set the number of visits';
+    if (!o.validityDays) e.validityDays = 'Set how many days the pack is valid';
+  }
+  if (o.salePrice != null && o.salePrice > o.basePrice) e.salePrice = 'Sale price must not be above the normal price';
+  return e;
+}
+
+const priceOptionFields = {
+  label: trimmed(160).min(1, 'Give this option a name, e.g. "3 months"'),
+  pricingKind: z.enum(PRICING_KINDS),
+  durationValue: z.number().int().min(1).max(3650).nullable().optional(),
+  durationUnit: z.enum(DURATION_UNITS).nullable().optional(),
+  visitLimit: z.number().int().min(1).max(1000).nullable().optional(),
+  validityDays: z.number().int().min(1).max(3650).nullable().optional(),
+  basePrice: money,
+  salePrice: money.nullable().optional(),
+  isDefault: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).max(1000).optional(),
+};
+export const priceOptionSchema = z.object(priceOptionFields).superRefine((v, ctx) => {
+  for (const [path, message] of Object.entries(priceOptionIssues(v))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+});
+export const updatePriceOptionSchema = z
+  .object(priceOptionFields)
+  .partial()
+  .extend({ status: z.enum(['ACTIVE', 'ARCHIVED']).optional() });
+
+// ---------- Members ----------
+const memberFields = {
+  fullName: trimmed(150).min(2, 'Full name is required'),
+  phone: phoneSchema,
+  email: optionalEmail,
+  gender: z.enum(GENDERS).optional().nullable().transform((v) => v ?? null),
+  dateOfBirth: optionalDate,
+  address: optionalText(300),
+  emergencyContactName: optionalText(150),
+  emergencyContactPhone: optionalPhone,
+  registrationDate: optionalDate,
+  notes: optionalText(2000),
+  /** Home branch. Omit on create to use the creator's branch (or the gym's only branch). */
+  branchId: z.string().uuid().nullable().optional(),
+};
+
+export const createMemberSchema = z.object({
+  ...memberFields,
+  /** Staff confirmed they want to register despite a member with the same phone. */
+  confirmDuplicate: z.boolean().optional().default(false),
+});
+export type CreateMemberInput = z.input<typeof createMemberSchema>;
+
+export const updateMemberSchema = z.object(memberFields).partial();
+
+export const MEMBER_LIST_FILTERS = ['all', 'active', 'expiring', 'expired', 'suspended', 'upcoming', 'none', 'unpaid', 'archived'] as const;
+export const memberListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  filter: z.enum(MEMBER_LIST_FILTERS).default('all'),
+  planId: z.string().uuid().optional(),
+  registeredFrom: calendarDate.optional(),
+  registeredTo: calendarDate.optional(),
+  branchId: z.string().uuid().optional(),
+  /** Members currently in this group. */
+  groupId: z.string().uuid().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+export type MemberListQuery = z.infer<typeof memberListQuerySchema>;
+
+export const checkDuplicateSchema = z.object({ phone: z.string().trim().min(1), excludeId: z.string().uuid().optional() });
+export const mergeMembersSchema = z.object({
+  duplicateId: z.string().uuid(),
+  reason: trimmed(500).min(3, 'Give a reason'),
+});
+export const reasonSchema = z.object({ reason: trimmed(500).min(3, 'Give a reason') });
+export const optionalReasonSchema = z.object({ reason: optionalText(500) });
+
+// ---------- Payment fields (shared by payments and sales) ----------
+const paymentMethodFields = {
+  method: z.enum(PAYMENT_METHODS),
+  methodOther: optionalText(60),
+  /** MoMo transaction id, bank slip number… */
+  reference: optionalText(120),
+};
+function refineMethod(v: { method: string; methodOther?: string | null }, ctx: z.RefinementCtx) {
+  if (v.method === 'OTHER' && !v.methodOther) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['methodOther'], message: 'Describe the payment method' });
+  }
+}
+
+/** Pay at the moment of sale (activation / renewal). */
+export const salePaymentSchema = z
+  .object({
+    amount: z.number().int().min(1, 'Amount must be greater than zero'),
+    ...paymentMethodFields,
+    notes: optionalText(1000),
+  })
+  .superRefine(refineMethod);
+
+// ---------- Subscriptions ----------
+const subscriptionSaleFields = {
+  /** Either a plan (its default price option is used) or a specific price option. */
+  planId: z.string().uuid({ message: 'Choose a plan' }).optional(),
+  priceOptionId: z.string().uuid().optional(),
+  /** How to choose the start date. Defaults to the gym's renewal setting (day passes start today). */
+  startMode: z.enum(['DEFAULT', 'IMMEDIATE', 'AFTER_CURRENT', 'CUSTOM']).default('DEFAULT'),
+  startDate: calendarDate.optional(),
+  /** Special price in minor units; requires a reason when it differs from the option price. */
+  price: z.number().int().min(0).optional(),
+  priceOverrideReason: optionalText(500),
+  /** Who pays. Omit for the member (or, for group sales, the group's account); null forces the member. */
+  billingAccountId: z.string().uuid().nullable().optional(),
+  /** Discounts staff choose to apply. */
+  discountIds: z
+    .array(z.string().uuid())
+    .max(5)
+    .default([])
+    .transform((ids) => [...new Set(ids)]),
+  /** A promotion code given by the member. */
+  promotionCode: z.string().trim().max(40).optional(),
+  /** Also apply the group's default discount and code-free promotions (default true). */
+  applyAutomaticDiscounts: z.boolean().default(true),
+  /** Why the chosen discounts apply (kept on the discount lines). */
+  discountReason: optionalText(500),
+};
+
+function refineSale(v: { planId?: string; priceOptionId?: string; startMode: string; startDate?: string }, ctx: z.RefinementCtx) {
+  if (!v.planId && !v.priceOptionId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['planId'], message: 'Choose a plan' });
+  if (v.startMode === 'CUSTOM' && !v.startDate) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['startDate'], message: 'Choose a start date' });
+  }
+}
+
+export const createSubscriptionSchema = z
+  .object({
+    ...subscriptionSaleFields,
+    /** Branch where it is sold; defaults to the member's branch. */
+    branchId: z.string().uuid().optional(),
+    /** Group the member is buying through (must be a current member of it). */
+    memberGroupId: z.string().uuid().nullable().optional(),
+    /** Money taken at the desk now. Paid by whoever pays for the membership; above the price is kept as credit. */
+    payment: salePaymentSchema.optional(),
+  })
+  .superRefine(refineSale);
+
+/** Renew/activate a group's members in one go (e.g. the monthly list from a group organiser). */
+export const groupSubscriptionsSchema = z
+  .object({
+    ...subscriptionSaleFields,
+    /** Members to include; omit for everyone currently in the group. */
+    memberIds: z
+      .array(z.string().uuid())
+      .min(1)
+      .max(500)
+      .transform((ids) => [...new Set(ids)])
+      .optional(),
+    /** Members who already have a membership starting after today are skipped unless this is true. */
+    allowStacking: z.boolean().default(false),
+    /** Return what would happen without saving anything. */
+    dryRun: z.boolean().default(false),
+    /** Also bill the created memberships on one invoice to the paying account. */
+    invoice: z
+      .object({
+        issue: z.boolean().default(true),
+        dueDate: calendarDate.optional(),
+        periodStart: calendarDate.optional(),
+        periodEnd: calendarDate.optional(),
+        notes: optionalText(2000),
+      })
+      .optional(),
+  })
+  .superRefine(refineSale);
+
+export const createFreezeSchema = z.object({
+  /** First frozen day (default today). */
+  startDate: calendarDate.optional(),
+  /** Last frozen day; omit for an open-ended freeze that is ended later. */
+  endDate: calendarDate.nullable().optional(),
+  reason: trimmed(500).min(3, 'Give a reason'),
+});
+export const endFreezeSchema = z.object({
+  /** Day the member is back (default today). The freeze covers the days before it. */
+  returnDate: calendarDate.optional(),
+});
+
+export const billingAccountSchema = z.object({
+  name: trimmed(180).min(2, 'Name is required'),
+  payerType: z.enum(PAYER_TYPES),
+  memberId: z.string().uuid().nullable().optional(),
+  groupId: z.string().uuid().nullable().optional(),
+  contactName: optionalText(180),
+  contactPhone: optionalPhone,
+  contactEmail: optionalEmail,
+  address: optionalText(500),
+  notes: optionalText(2000),
+});
+export const updateBillingAccountSchema = billingAccountSchema
+  .omit({ payerType: true, memberId: true, groupId: true })
+  .partial()
+  .extend({ isActive: z.boolean().optional() });
+export const billingAccountListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  payerType: z.enum(PAYER_TYPES).optional(),
+  includeInactive: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+});
+
+export const extendSubscriptionSchema = z.object({
+  days: z.number().int().min(1).max(3650),
+  reason: trimmed(500).min(3, 'Give a reason'),
+});
+export const adjustSubscriptionSchema = z.object({
+  startDate: calendarDate.optional(),
+  endDate: calendarDate,
+  reason: trimmed(500).min(3, 'Give a reason'),
+});
+
+// ---------- Payments ----------
+export const allocationInputSchema = z.object({
+  subscriptionId: z.string().uuid(),
+  amount: z.number().int().min(1, 'Amount must be greater than zero'),
+});
+const allocationList = z
+  .array(allocationInputSchema)
+  .min(1)
+  .max(200)
+  .superRefine((list, ctx) => {
+    const seen = new Set<string>();
+    list.forEach((a, i) => {
+      if (seen.has(a.subscriptionId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [i, 'subscriptionId'], message: 'Listed twice' });
+      seen.add(a.subscriptionId);
+    });
+  });
+
+export const createPaymentSchema = z
+  .object({
+    /** Payer: a member, or a billing account (company / group organiser). Exactly one. */
+    memberId: z.string().uuid().optional(),
+    billingAccountId: z.string().uuid().optional(),
+    amount: z.number().int().min(1, 'Amount must be greater than zero'),
+    ...paymentMethodFields,
+    paidAt: z.string().datetime({ offset: true }).optional(),
+    notes: optionalText(1000),
+    /** Branch where the money was received; defaults to the member's branch. */
+    branchId: z.string().uuid().optional(),
+    /** Pay towards this membership (up to what it still owes; the rest is kept as credit). */
+    subscriptionId: z.string().uuid().optional(),
+    /** Exactly what the payment covers. Anything not allocated is kept as credit. */
+    allocations: allocationList.optional(),
+    /** With no subscriptionId/allocations: settle the payer's oldest unpaid memberships first (default true). */
+    autoAllocate: z.boolean().default(true),
+  })
+  .superRefine((v, ctx) => {
+    refineMethod(v, ctx);
+    if (!!v.memberId === !!v.billingAccountId) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['memberId'], message: 'Choose who paid: a member or a billing account' });
+    }
+    if (v.subscriptionId && v.allocations) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['allocations'], message: 'Use subscriptionId or allocations, not both' });
+    }
+    if (v.allocations && v.allocations.reduce((s, a) => s + a.amount, 0) > v.amount) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['allocations'], message: 'Allocations add up to more than the payment' });
+    }
+  });
+
+export const updatePaymentSchema = z
+  .object({
+    reference: optionalText(120),
+    notes: optionalText(1000),
+    methodOther: optionalText(60),
+  })
+  .partial();
+
+/** Put unallocated money (credit) of a payment towards memberships. */
+export const allocatePaymentSchema = z
+  .object({
+    allocations: allocationList.optional(),
+    /** Settle the payer's oldest unpaid memberships with what is left. */
+    auto: z.boolean().default(false),
+  })
+  .refine((v) => !!v.allocations !== v.auto, { message: 'Give allocations or auto: true', path: ['allocations'] });
+
+/** Take money off a membership and keep it as the payer's credit. */
+export const unallocatePaymentSchema = z.object({
+  subscriptionId: z.string().uuid(),
+  /** Default: everything still allocated (not refunded) to that membership. */
+  amount: z.number().int().min(1).optional(),
+  reason: trimmed(500).min(3, 'Give a reason'),
+});
+
+/** Settle a payer's unpaid memberships from their credit. */
+export const applyCreditSchema = z
+  .object({ memberId: z.string().uuid().optional(), billingAccountId: z.string().uuid().optional() })
+  .refine((v) => !!v.memberId !== !!v.billingAccountId, { message: 'Choose a member or a billing account', path: ['memberId'] });
+
+export const refundPaymentSchema = z
+  .object({
+    amount: z.number().int().min(1, 'Amount must be greater than zero'),
+    ...paymentMethodFields,
+    reason: trimmed(500).min(3, 'Give a reason'),
+  })
+  .superRefine(refineMethod);
+
+export const approveRefundSchema = z
+  .object({
+    /** How the money was handed back, if different from the request. */
+    method: z.enum(PAYMENT_METHODS).optional(),
+    methodOther: optionalText(60),
+    reference: optionalText(120),
+    note: optionalText(500),
+  })
+  .partial()
+  .superRefine((v, ctx) => {
+    if (v.method === 'OTHER' && !v.methodOther) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['methodOther'], message: 'Describe the payment method' });
+    }
+  });
+
+export const refundListQuerySchema = z.object({
+  status: z.enum(['REQUESTED', 'REJECTED', 'COMPLETED']).optional(),
+  paymentId: z.string().uuid().optional(),
+  memberId: z.string().uuid().optional(),
+  from: calendarDate.optional(),
+  to: calendarDate.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export const paymentListQuerySchema = z.object({
+  memberId: z.string().uuid().optional(),
+  billingAccountId: z.string().uuid().optional(),
+  subscriptionId: z.string().uuid().optional(),
+  branchId: z.string().uuid().optional(),
+  method: z.enum(PAYMENT_METHODS).optional(),
+  from: calendarDate.optional(),
+  to: calendarDate.optional(),
+  /** Receipt number or reference. */
+  q: z.string().trim().max(100).optional(),
+  /** Only payments with money not yet put towards a membership. */
+  hasCredit: z.enum(['true', 'false']).optional().transform((v) => (v == null ? undefined : v === 'true')),
+  includeReversed: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+// ---------- Invoices ----------
+const invoiceFields = {
+  /** Billing period shown on the invoice (e.g. the month). Also limits which memberships are picked. */
+  periodStart: calendarDate.nullable().optional(),
+  periodEnd: calendarDate.nullable().optional(),
+  /** Pay by. Default when issued: 7 days after issue. */
+  dueDate: calendarDate.nullable().optional(),
+  notes: optionalText(2000),
+  branchId: z.string().uuid().nullable().optional(),
+};
+function refinePeriod(v: { periodStart?: string | null; periodEnd?: string | null }, ctx: z.RefinementCtx) {
+  if (v.periodStart && v.periodEnd && v.periodEnd < v.periodStart) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['periodEnd'], message: 'End must be on or after the start' });
+  }
+}
+const subscriptionIdList = z
+  .array(z.string().uuid())
+  .min(1)
+  .max(500)
+  .transform((ids) => [...new Set(ids)]);
+
+export const createInvoiceSchema = z
+  .object({
+    /** Bill to: a billing account (company / group organiser) or a member. Exactly one. */
+    billingAccountId: z.string().uuid().optional(),
+    memberId: z.string().uuid().optional(),
+    /** Memberships to bill. Default: the payer's unpaid memberships not on another invoice
+     *  (starting within the period, if one is given). */
+    subscriptionIds: subscriptionIdList.optional(),
+    /** Issue straight away instead of saving a draft. */
+    issue: z.boolean().default(false),
+    ...invoiceFields,
+  })
+  .superRefine((v, ctx) => {
+    if (!!v.billingAccountId === !!v.memberId) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['billingAccountId'], message: 'Bill a billing account or a member' });
+    }
+    refinePeriod(v, ctx);
+  });
+
+export const updateInvoiceSchema = z.object(invoiceFields).partial().superRefine(refinePeriod);
+export const addInvoiceLinesSchema = z.object({ subscriptionIds: subscriptionIdList });
+export const issueInvoiceSchema = z.object({ dueDate: calendarDate.optional() });
+
+export const payInvoiceSchema = z
+  .object({
+    amount: z.number().int().min(1, 'Amount must be greater than zero'),
+    ...paymentMethodFields,
+    paidAt: z.string().datetime({ offset: true }).optional(),
+    notes: optionalText(1000),
+  })
+  .superRefine(refineMethod);
+
+export const invoiceListQuerySchema = z.object({
+  status: z.enum(['DRAFT', 'ISSUED', 'PARTIALLY_PAID', 'PAID', 'VOID']).optional(),
+  /** Issued, not fully paid, past the due date. */
+  overdue: z.enum(['true', 'false']).optional().transform((v) => (v == null ? undefined : v === 'true')),
+  /** Issued and not fully paid. */
+  open: z.enum(['true', 'false']).optional().transform((v) => (v == null ? undefined : v === 'true')),
+  billingAccountId: z.string().uuid().optional(),
+  memberId: z.string().uuid().optional(),
+  /** Invoice number. */
+  q: z.string().trim().max(50).optional(),
+  from: calendarDate.optional(),
+  to: calendarDate.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export const statementQuerySchema = z.object({
+  /** Default: first day of the current month. */
+  from: calendarDate.optional(),
+  /** Default: today. */
+  to: calendarDate.optional(),
+});
+
+export const auditListQuerySchema = z.object({
+  entityType: z.string().max(50).optional(),
+  entityId: z.string().uuid().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+// ---------- Public site ----------
+export const CONTACT_TOPICS = ['GENERAL', 'GYM_SIGNUP', 'SUPPORT', 'PARTNERSHIP'] as const;
+export const CONTACT_TOPIC_LABELS: Record<(typeof CONTACT_TOPICS)[number], string> = {
+  GENERAL: 'General question',
+  GYM_SIGNUP: 'I want to bring my gym',
+  SUPPORT: 'Help with my account',
+  PARTNERSHIP: 'Partnership',
+};
+
+export const contactSchema = z.object({
+  name: trimmed(120).min(2, 'Your name is required'),
+  email,
+  phone: optionalPhone,
+  gymName: optionalText(120),
+  topic: z.enum(CONTACT_TOPICS).default('GENERAL'),
+  message: trimmed(3000).min(10, 'Tell us a little more (at least 10 characters)'),
+});
+export type ContactInput = z.input<typeof contactSchema>;
+
+export const publicGymsQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  city: z.string().trim().max(80).optional(),
+  /** `lat,lng` of the visitor: only gyms within `radiusKm`, nearest first, with `distanceKm`. */
+  near: z
+    .string()
+    .trim()
+    .regex(/^-?\d{1,2}(\.\d+)?,\s*-?\d{1,3}(\.\d+)?$/, 'Use "lat,lng"')
+    .transform((v) => {
+      const [lat, lng] = v.split(',').map(Number);
+      return { lat, lng };
+    })
+    .refine((p) => Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180, 'Coordinates out of range')
+    .optional(),
+  radiusKm: z.coerce.number().min(0.5).max(500).default(25),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(48).default(12),
+});
+
+// ---------- Account (self-service) ----------
+export const updateProfileSchema = z
+  .object({
+    fullName: trimmed(120).min(2, 'Your name is required'),
+    phone: optionalPhone,
+  })
+  .partial();
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required').max(200),
+  newPassword: password,
+});
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(10).max(200),
+  password,
+});
+
+export const verifyEmailSchema = z.object({ token: z.string().trim().min(10).max(200) });
+
+// ---------- Branches ----------
+export const branchSchema = z.object({
+  name: trimmed(160).min(2, 'Branch name is required'),
+  address: optionalText(300),
+  phone: optionalPhone,
+  district: optionalText(120),
+  latitude: latitude.optional().nullable().transform((v) => v ?? null),
+  longitude: longitude.optional().nullable().transform((v) => v ?? null),
+});
+export const updateBranchSchema = branchSchema.partial().extend({ status: z.enum(BRANCH_STATUSES).optional() });
+
+/** "HH:MM", 24-hour clock. */
+export const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM (24-hour), e.g. 06:00');
+
+const dayHours = z
+  .object({
+    dayOfWeek: z.number().int().min(0).max(6),
+    isClosed: z.boolean().default(false),
+    opensAt: timeOfDay.optional().nullable(),
+    closesAt: timeOfDay.optional().nullable(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.isClosed) return;
+    if (!d.opensAt) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['opensAt'], message: 'Opening time is required' });
+    if (!d.closesAt) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['closesAt'], message: 'Closing time is required' });
+    if (d.opensAt && d.closesAt && d.opensAt >= d.closesAt) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['closesAt'], message: 'Closing time must be after opening time' });
+    }
+  });
+
+/** Replaces the whole week. Days left out are stored as "no hours set". */
+export const operatingHoursSchema = z.object({
+  days: z
+    .array(dayHours)
+    .max(7)
+    .refine((days) => new Set(days.map((d) => d.dayOfWeek)).size === days.length, 'Each day can only appear once'),
+});
+
+const instant = z.string().datetime({ offset: true, message: 'Use an ISO date-time, e.g. 2026-12-25T00:00:00+02:00' });
+
+export const closureSchema = z
+  .object({
+    name: trimmed(160).min(2, 'Name is required'),
+    startsAt: instant,
+    endsAt: instant,
+    reason: optionalText(500),
+  })
+  .refine((c) => new Date(c.endsAt) > new Date(c.startsAt), { path: ['endsAt'], message: 'End must be after start' });
+
+export const updateClosureSchema = z
+  .object({
+    name: trimmed(160).min(2),
+    startsAt: instant,
+    endsAt: instant,
+    reason: optionalText(500),
+  })
+  .partial();
+
+export const closuresQuerySchema = z.object({
+  /** Only closures that end on/after this instant (default: now). Pass "all" for history. */
+  from: z.union([instant, z.literal('all')]).optional(),
+});
+
+// ---------- Staff profiles ----------
+export const staffProfileSchema = z.object({
+  jobTitle: optionalText(120),
+  employeeNumber: optionalText(60),
+  startDate: optionalDate,
+  endDate: optionalDate,
+  emergencyContactName: optionalText(180),
+  emergencyContactPhone: optionalPhone,
+  notes: optionalText(2000),
+}).refine((p) => !p.startDate || !p.endDate || p.endDate >= p.startDate, { path: ['endDate'], message: 'End date cannot be before start date' });
+
+// ---------- Member notes ----------
+export const memberNoteSchema = z.object({
+  note: trimmed(5000).min(1, 'Write a note'),
+  /** Private notes are visible to their author and to staff who can manage notes. */
+  isPrivate: z.boolean().default(true),
+});
+export const updateMemberNoteSchema = z
+  .object({ note: trimmed(5000).min(1, 'Write a note'), isPrivate: z.boolean() })
+  .partial();
+export const memberNotesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+// ---------- Member groups ----------
+export const groupSchema = z.object({
+  name: trimmed(160).min(2, 'Group name is required'),
+  groupType: z.enum(GROUP_TYPES).default('OTHER'),
+  description: optionalText(1000),
+  contactName: optionalText(180),
+  contactPhone: optionalPhone,
+  /** Discount applied automatically to sales through this group; null removes it. */
+  defaultDiscountId: z.string().uuid().nullable().optional(),
+});
+export const updateGroupSchema = groupSchema.partial().extend({ status: z.enum(GROUP_STATUSES).optional() });
+
+export const groupListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  status: z.enum([...GROUP_STATUSES, 'all']).default('ACTIVE'),
+  groupType: z.enum(GROUP_TYPES).optional(),
+});
+
+export const groupDetailQuerySchema = z.object({
+  /** Also list people who have left the group. */
+  includeFormer: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+});
+
+export const addGroupMembersSchema = z.object({
+  memberIds: z
+    .array(z.string().uuid())
+    .min(1, 'Choose at least one member')
+    .max(200)
+    .transform((ids) => [...new Set(ids)]),
+});
+
+// ---------- Discounts & promotions ----------
+
+/**
+ * Field problems for a complete discount; shared by create and update.
+ * PERCENT values are percentages (20 = 20%, up to 2 decimals); FIXED/PRICE are minor units.
+ */
+export function discountIssues(d: {
+  scope: (typeof DISCOUNT_SCOPES)[number];
+  valueType: (typeof DISCOUNT_VALUE_TYPES)[number];
+  value: number;
+  combinable?: boolean;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  minimumDurationValue?: number | null;
+  minimumDurationUnit?: string | null;
+  planIds?: string[];
+  priceOptionIds?: string[];
+}): Record<string, string> {
+  const e: Record<string, string> = {};
+  if (d.valueType === 'PERCENT') {
+    if (!(d.value > 0 && d.value <= 100)) e.value = 'Percentage must be above 0 and at most 100';
+    else if (Math.round(d.value * 100) !== d.value * 100) e.value = 'Use at most 2 decimals';
+  } else if (!Number.isInteger(d.value)) e.value = 'Use a whole amount';
+  else if (d.valueType === 'FIXED' && d.value < 1) e.value = 'Amount off must be at least 1';
+  else if (d.valueType === 'PRICE' && d.value < 0) e.value = 'Price cannot be negative';
+  if (d.valueType === 'PRICE' && d.combinable) e.combinable = 'A fixed price cannot be combined with other discounts';
+  if (d.validFrom && d.validUntil && d.validUntil < d.validFrom) e.validUntil = 'Must be on or after the start date';
+  if ((d.minimumDurationValue == null) !== (d.minimumDurationUnit == null)) e.minimumDurationUnit = 'Give both a minimum duration and its unit';
+  if (d.scope === 'PLAN' && !d.planIds?.length) e.planIds = 'Choose at least one plan';
+  if (d.scope === 'PRICE_OPTION' && !d.priceOptionIds?.length) e.priceOptionIds = 'Choose at least one price option';
+  return e;
+}
+
+const uuidList = z
+  .array(z.string().uuid())
+  .max(100)
+  .transform((ids) => [...new Set(ids)]);
+
+const discountFields = {
+  name: trimmed(160).min(2, 'Name is required'),
+  description: optionalText(1000),
+  scope: z.enum(DISCOUNT_SCOPES).default('SUBSCRIPTION'),
+  valueType: z.enum(DISCOUNT_VALUE_TYPES),
+  value: z.number().min(0),
+  maxDiscountAmount: z.number().int().min(1).nullable().optional(),
+  minimumDurationValue: z.number().int().min(1).max(3650).nullable().optional(),
+  minimumDurationUnit: z.enum(DURATION_UNITS).nullable().optional(),
+  minimumGroupSize: z.number().int().min(1).max(10000).nullable().optional(),
+  usageLimit: z.number().int().min(1).nullable().optional(),
+  validFrom: calendarDate.nullable().optional(),
+  validUntil: calendarDate.nullable().optional(),
+  combinable: z.boolean().default(false),
+  /** Limit to these plans (empty = any plan). */
+  planIds: uuidList.default([]),
+  /** Limit to these price options (empty = any option of the allowed plans). */
+  priceOptionIds: uuidList.default([]),
+};
+export const discountSchema = z.object(discountFields).superRefine((v, ctx) => {
+  for (const [path, message] of Object.entries(discountIssues(v))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+});
+export const updateDiscountSchema = z
+  .object({
+    ...discountFields,
+    scope: z.enum(DISCOUNT_SCOPES),
+    combinable: z.boolean(),
+    planIds: uuidList,
+    priceOptionIds: uuidList,
+    status: z.enum(DISCOUNT_STATUSES),
+  })
+  .partial();
+export const discountListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  status: z.enum([...DISCOUNT_STATUSES, 'all']).default('ACTIVE'),
+  scope: z.enum(DISCOUNT_SCOPES).optional(),
+});
+
+const promotionCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9][A-Z0-9_-]{2,39}$/, 'Use 3–40 letters, digits, - or _');
+
+const promotionFields = {
+  name: trimmed(160).min(2, 'Name is required'),
+  description: optionalText(2000),
+  /** Optional; without a code the promotion applies automatically to eligible sales. */
+  code: promotionCode.nullable().optional(),
+  discountId: z.string().uuid({ message: 'Choose a discount' }),
+  validFrom: calendarDate.nullable().optional(),
+  validUntil: calendarDate.nullable().optional(),
+  usageLimit: z.number().int().min(1).nullable().optional(),
+  perMemberLimit: z.number().int().min(1).nullable().optional(),
+  audience: z.enum(PROMOTION_AUDIENCES).default('ALL'),
+  /** Show on the gym's public page. */
+  isPublic: z.boolean().default(false),
+  status: z.enum(PROMOTION_STATUSES).default('DRAFT'),
+};
+export const promotionSchema = z.object(promotionFields).superRefine((v, ctx) => {
+  if (v.validFrom && v.validUntil && v.validUntil < v.validFrom) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['validUntil'], message: 'Must be on or after the start date' });
+  }
+});
+export const updatePromotionSchema = z
+  .object({ ...promotionFields, audience: z.enum(PROMOTION_AUDIENCES), isPublic: z.boolean(), status: z.enum(PROMOTION_STATUSES) })
+  .partial();
+export const promotionListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  state: z.enum([...PROMOTION_STATES, 'all']).default('all'),
+});
+export const validatePromotionCodeSchema = z.object({
+  code: z.string().trim().min(1).max(40),
+  memberId: z.string().uuid().optional(),
+});

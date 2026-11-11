@@ -1,0 +1,82 @@
+import {
+  BarChart3,
+  Building2,
+  CalendarCheck,
+  ClipboardList,
+  CreditCard,
+  FileText,
+  LayoutDashboard,
+  type LucideIcon,
+  Percent,
+  Settings,
+  Tags,
+  UserCog,
+  Users,
+  UsersRound,
+} from 'lucide-react';
+import type { Route } from 'next';
+
+import type { Permission } from '@/shared';
+
+export type NavKey =
+  | 'dashboard'
+  | 'members'
+  | 'payments'
+  | 'groups'
+  | 'attendance'
+  | 'plans'
+  | 'discounts'
+  | 'invoices'
+  | 'reports'
+  | 'staff'
+  | 'branches'
+  | 'settings'
+  | 'audit';
+
+export type NavItem = {
+  key: NavKey;
+  icon: LucideIcon;
+  /** Set once the screen exists; until then the item shows as "Soon". */
+  href?: Route;
+  /** Hidden for staff without this permission (the backend enforces it regardless). */
+  permission?: Permission;
+};
+
+export type NavGroup = { key: 'overview' | 'frontDesk' | 'manage'; items: NavItem[] };
+
+/** The whole app's navigation. Role-aware: items are filtered by the user's permissions. */
+export const NAV: NavGroup[] = [
+  { key: 'overview', items: [{ key: 'dashboard', icon: LayoutDashboard, href: '/dashboard' }] },
+  {
+    key: 'frontDesk',
+    items: [
+      { key: 'members', icon: Users, permission: 'members.view' },
+      { key: 'payments', icon: CreditCard, permission: 'payments.view' },
+      { key: 'groups', icon: UsersRound, permission: 'members.view' },
+      { key: 'attendance', icon: CalendarCheck, permission: 'members.view' },
+    ],
+  },
+  {
+    key: 'manage',
+    items: [
+      { key: 'plans', icon: Tags, permission: 'plans.manage' },
+      { key: 'discounts', icon: Percent, permission: 'discounts.manage' },
+      { key: 'invoices', icon: FileText, permission: 'billing.manage' },
+      { key: 'reports', icon: BarChart3, permission: 'reports.view' },
+      { key: 'staff', icon: UserCog, permission: 'staff.manage' },
+      { key: 'branches', icon: Building2, permission: 'settings.manage' },
+      { key: 'settings', icon: Settings, permission: 'settings.manage' },
+      { key: 'audit', icon: ClipboardList, permission: 'audit.view' },
+    ],
+  },
+];
+
+/** Bottom bar on phones: the front desk's most used places; the rest live under "More". */
+export const MOBILE_PRIMARY: NavKey[] = ['dashboard', 'members', 'payments'];
+
+export function visibleNav(permissions: readonly Permission[]): NavGroup[] {
+  return NAV.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.permission || permissions.includes(item.permission)),
+  })).filter((group) => group.items.length > 0);
+}

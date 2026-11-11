@@ -1,0 +1,309 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '../styles/palettes.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ─── Semantic tokens ────────────────────────────────────────────────────────────
+ * Components only use these (bg-primary, text-muted-foreground, bg-success-soft…) or the
+ * raw scales (bg-brand-800, bg-pop-400). Tailwind's default palette is switched off below,
+ * so a stray `bg-blue-500` simply won't exist.
+ *
+ * Status colours are fixed across brand palettes: a status is recognised by its colour,
+ * and is ALWAYS shown with an icon and a word too, never by colour alone.
+ */
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+
+  --background: var(--neutral-100);
+  --foreground: var(--neutral-950);
+  --card: #ffffff;
+  --card-foreground: var(--neutral-950);
+  --popover: #ffffff;
+  --popover-foreground: var(--neutral-950);
+
+  --primary: var(--brand-700);
+  --primary-foreground: #ffffff;
+  --pop: var(--pop-400);
+  --pop-foreground: var(--brand-950);
+  --secondary: var(--neutral-200);
+  --secondary-foreground: var(--neutral-800);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  /* shadcn's "accent" = hover/focus tint for menu items, not a brand colour */
+  --accent: var(--brand-50);
+  --accent-foreground: var(--brand-800);
+  --link: var(--brand-600);
+
+  --border: var(--neutral-200);
+  --input: var(--neutral-300);
+  --ring: var(--brand-500);
+
+  --success: #16a34a;
+  --success-soft: #e3f5e9;
+  --success-soft-foreground: #13693a;
+  --warning: #f59e0b;
+  --warning-soft: #fef1d6;
+  --warning-soft-foreground: #7a4a00;
+  --destructive: #dc2626;
+  --destructive-soft: #fde8e7;
+  --destructive-soft-foreground: #a01c1c;
+  --info: #2563eb;
+  --info-soft: #e5eefd;
+  --info-soft-foreground: #1d4fb5;
+  --upcoming: #7c3aed;
+  --upcoming-soft: #efeafe;
+  --upcoming-soft-foreground: #5b34c1;
+  --neutral-soft: var(--neutral-200);
+  --neutral-soft-foreground: var(--neutral-700);
+
+  --chart-1: var(--brand-600);
+  --chart-2: var(--pop-400);
+  --chart-3: var(--brand-300);
+  --chart-4: var(--pop-700);
+  --chart-5: var(--neutral-400);
+
+  --sidebar: var(--brand-950);
+  --sidebar-foreground: var(--brand-50);
+  --sidebar-primary: var(--pop-400);
+  --sidebar-primary-foreground: var(--brand-950);
+  --sidebar-accent: color-mix(in oklab, #ffffff 8%, transparent);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: color-mix(in oklab, #ffffff 10%, transparent);
+  --sidebar-ring: var(--pop-400);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card: var(--neutral-900);
+  --card-foreground: var(--neutral-50);
+  --popover: var(--neutral-900);
+  --popover-foreground: var(--neutral-50);
+
+  /* In dark mode the bright colour leads: deep brand fills disappear on a dark background. */
+  --primary: var(--pop-400);
+  --primary-foreground: var(--brand-950);
+  --pop: color-mix(in oklab, var(--pop-400) 18%, transparent);
+  --pop-foreground: var(--pop-300);
+  --secondary: var(--neutral-800);
+  --secondary-foreground: var(--neutral-100);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--neutral-400);
+  --accent: var(--neutral-800);
+  --accent-foreground: var(--neutral-50);
+  --link: var(--pop-300);
+
+  --border: color-mix(in oklab, #ffffff 10%, transparent);
+  --input: color-mix(in oklab, #ffffff 16%, transparent);
+  --ring: var(--pop-400);
+
+  --success: #22c55e;
+  --success-soft: color-mix(in oklab, #22c55e 16%, transparent);
+  --success-soft-foreground: #7ee2a4;
+  --warning: #f59e0b;
+  --warning-soft: color-mix(in oklab, #f59e0b 16%, transparent);
+  --warning-soft-foreground: #fcd34d;
+  --destructive: #ef4444;
+  --destructive-soft: color-mix(in oklab, #ef4444 16%, transparent);
+  --destructive-soft-foreground: #fca5a5;
+  --info: #3b82f6;
+  --info-soft: color-mix(in oklab, #3b82f6 18%, transparent);
+  --info-soft-foreground: #9dbcfb;
+  --upcoming: #8b5cf6;
+  --upcoming-soft: color-mix(in oklab, #8b5cf6 20%, transparent);
+  --upcoming-soft-foreground: #c4b5fd;
+  --neutral-soft: var(--neutral-800);
+  --neutral-soft-foreground: var(--neutral-300);
+
+  --chart-1: var(--pop-400);
+  --chart-2: var(--brand-300);
+  --chart-3: var(--pop-700);
+  --chart-4: var(--brand-500);
+  --chart-5: var(--neutral-500);
+
+  --sidebar: var(--neutral-900);
+  --sidebar-border: color-mix(in oklab, #ffffff 8%, transparent);
+}
+
+/* ─── Tailwind theme ─────────────────────────────────────────────────────────── */
+@theme {
+  /* Drop Tailwind's default colours: only our tokens exist. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Type scale (Nunito Sans). Use with responsive prefixes, e.g. `text-h1 md:text-display`. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 800;
+  --text-h1: 2rem;
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 800;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 700;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 700;
+  --text-title: 1.0625rem;
+  --text-title--line-height: 1.4;
+  --text-title--font-weight: 700;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1.4;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 700;
+}
+
+/* One height for every control (buttons, inputs, selects) so they line up in a row.
+   Touch screens get 44px, the minimum comfortable tap target. */
+:root {
+  --control-height: 2.5rem;
+}
+@media (pointer: coarse) {
+  :root {
+    --control-height: 2.75rem;
+  }
+}
+
+@theme inline {
+  --spacing-control: var(--control-height);
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* raw scales */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-pop-50: var(--pop-50);
+  --color-pop-100: var(--pop-100);
+  --color-pop-200: var(--pop-200);
+  --color-pop-300: var(--pop-300);
+  --color-pop-400: var(--pop-400);
+  --color-pop-500: var(--pop-500);
+  --color-pop-600: var(--pop-600);
+  --color-pop-700: var(--pop-700);
+  --color-pop-800: var(--pop-800);
+  --color-pop-900: var(--pop-900);
+  --color-pop-950: var(--pop-950);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-950: var(--neutral-950);
+
+  /* semantic */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-pop: var(--pop);
+  --color-pop-foreground: var(--pop-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-upcoming: var(--upcoming);
+  --color-upcoming-soft: var(--upcoming-soft);
+  --color-upcoming-soft-foreground: var(--upcoming-soft-foreground);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-soft-foreground: var(--neutral-soft-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* radii: inputs & buttons = lg (12px), cards = 2xl (20px), chips = md, pills = full */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.333);
+  --radius-2xl: calc(var(--radius) * 1.666);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.666);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    @apply bg-pop-300 text-brand-950;
+  }
+}
+
+@utility overline {
+  @apply text-overline text-muted-foreground uppercase;
+}

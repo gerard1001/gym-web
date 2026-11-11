@@ -1,0 +1,88 @@
+'use client';
+
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer';
+import { useIsDesktop } from '@/hooks/use-media-query';
+
+/**
+ * A centred dialog on desktop and a bottom sheet on phones, where the primary
+ * action stays within thumb reach. Same API either way.
+ */
+export function ResponsiveDialog({
+  trigger,
+  title,
+  description,
+  children,
+  footer,
+  open,
+  onOpenChange,
+}: {
+  trigger?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  children?: React.ReactNode;
+  /** Buttons. Wrap the cancel button in <ResponsiveDialogClose asChild>. */
+  footer?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const isDesktop = useIsDesktop();
+
+  if (isDesktop) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            {description ? <DialogDescription>{description}</DialogDescription> : null}
+          </DialogHeader>
+          {children}
+          {footer ? <DialogFooter>{footer}</DialogFooter> : null}
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
+      <DrawerContent>
+        <DrawerHeader className="text-left">
+          <DrawerTitle>{title}</DrawerTitle>
+          {description ? <DrawerDescription>{description}</DrawerDescription> : null}
+        </DrawerHeader>
+        {children ? <div className="px-4">{children}</div> : null}
+        {footer ? <DrawerFooter className="flex-col-reverse">{footer}</DrawerFooter> : null}
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+/** Close button that works in both modes. */
+export function ResponsiveDialogClose({ children }: { children: React.ReactNode }) {
+  const isDesktop = useIsDesktop();
+  return isDesktop ? (
+    <DialogClose asChild>{children}</DialogClose>
+  ) : (
+    <DrawerClose asChild>{children}</DrawerClose>
+  );
+}

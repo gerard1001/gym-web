@@ -1,0 +1,130 @@
+/*
+ * Brand palettes: raw colour scales only, no meaning.
+ * globals.css turns these into semantic tokens (primary, pop, muted, ...).
+ *
+ * Every palette defines the same three 50–950 scales:
+ *   --brand-*    deep, trustworthy colour: structure, primary buttons, links, dark surfaces
+ *   --pop-*      bright energy colour: highlight buttons, selected states, charts. A FILL,
+ *                never text on white (too little contrast). Text on it is always brand-950.
+ *   --neutral-*  greys tinted towards the brand hue: surfaces, borders, body text
+ *
+ * The chosen palette (Sky & Sun) sits on :root. Two alternates are kept for comparison and
+ * can be previewed with <html data-palette="teal|sky"> (the /ui-kit switcher does this).
+ */
+
+/* ── Sky & Sun (default): Rwandan flag blue + yellow ─────────────────────────── */
+:root {
+  --brand-50: #ecf8fd;
+  --brand-100: #d2eefa;
+  --brand-200: #a6dcf4;
+  --brand-300: #6cc4eb;
+  --brand-400: #2ea8de;
+  --brand-500: #0a8cc6;
+  --brand-600: #0571a3;
+  --brand-700: #075b84;
+  --brand-800: #0b4b6c;
+  --brand-900: #0e3f5a;
+  --brand-950: #08273b;
+
+  --pop-50: #fffce8;
+  --pop-100: #fff7c2;
+  --pop-200: #ffee88;
+  --pop-300: #ffe14a;
+  --pop-400: #fad201;
+  --pop-500: #e5b800;
+  --pop-600: #c18f00;
+  --pop-700: #9a6802;
+  --pop-800: #7f520a;
+  --pop-900: #6c430e;
+  --pop-950: #3f2303;
+
+  --neutral-50: #f7f9fa;
+  --neutral-100: #f1f4f6;
+  --neutral-200: #e1e7eb;
+  --neutral-300: #c9d3d9;
+  --neutral-400: #98a5ad;
+  --neutral-500: #717f88;
+  --neutral-600: #57656e;
+  --neutral-700: #424e56;
+  --neutral-800: #2a333a;
+  --neutral-900: #172026;
+  --neutral-950: #0b1318;
+}
+
+/* ── Teal & Tangerine ─────────────────────────────────────────────────────────── */
+:root[data-palette='teal'] {
+  --brand-50: #eff8f8;
+  --brand-100: #d6eeef;
+  --brand-200: #addcdf;
+  --brand-300: #78c1c6;
+  --brand-400: #45a2a9;
+  --brand-500: #27858d;
+  --brand-600: #1b6c74;
+  --brand-700: #165860;
+  --brand-800: #13474e;
+  --brand-900: #0f3a40;
+  --brand-950: #072327;
+
+  --pop-50: #fff5ee;
+  --pop-100: #ffe8d6;
+  --pop-200: #ffcdab;
+  --pop-300: #ffab75;
+  --pop-400: #ff8a4c;
+  --pop-500: #fd6b22;
+  --pop-600: #ec5116;
+  --pop-700: #c43c12;
+  --pop-800: #9c3216;
+  --pop-900: #7e2b15;
+  --pop-950: #441209;
+
+  --neutral-50: #f7f9f9;
+  --neutral-100: #f1f4f5;
+  --neutral-200: #e2e8e9;
+  --neutral-300: #cad3d5;
+  --neutral-400: #99a6a9;
+  --neutral-500: #728083;
+  --neutral-600: #596669;
+  --neutral-700: #444f52;
+  --neutral-800: #2c3537;
+  --neutral-900: #192123;
+  --neutral-950: #0d1416;
+}
+
+/* ── Sky & Navy ───────────────────────────────────────────────────────────────── */
+:root[data-palette='sky'] {
+  --brand-50: #eef5fb;
+  --brand-100: #d8e8f6;
+  --brand-200: #b3d0ec;
+  --brand-300: #81b0dc;
+  --brand-400: #4f8cc8;
+  --brand-500: #2f6fb0;
+  --brand-600: #215892;
+  --brand-700: #1b4675;
+  --brand-800: #163a60;
+  --brand-900: #112d4b;
+  --brand-950: #0a1b2f;
+
+  --pop-50: #effaff;
+  --pop-100: #def3ff;
+  --pop-200: #b6e9ff;
+  --pop-300: #75d9ff;
+  --pop-400: #38c6f8;
+  --pop-500: #0eaee9;
+  --pop-600: #028cc7;
+  --pop-700: #036fa1;
+  --pop-800: #075e85;
+  --pop-900: #0c4e6e;
+  --pop-950: #083249;
+
+  --neutral-50: #f7f9fb;
+  --neutral-100: #f1f4f8;
+  --neutral-200: #e2e8ef;
+  --neutral-300: #cbd4df;
+  --neutral-400: #9aa6b5;
+  --neutral-500: #728092;
+  --neutral-600: #586577;
+  --neutral-700: #434e5d;
+  --neutral-800: #2b333e;
+  --neutral-900: #182029;
+  --neutral-950: #0c131b;
+}

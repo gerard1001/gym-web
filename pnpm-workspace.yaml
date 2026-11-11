@@ -1,0 +1,9 @@
+saveExact: true
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
+  '@tailwindcss/oxide': true
+  # next-intl's optional message extractor; not used
+  '@swc/core': false
+  '@parcel/watcher': false

@@ -1,0 +1,83 @@
+import {
+  Ban,
+  Check,
+  CircleDashed,
+  CircleDollarSign,
+  Clock,
+  Gift,
+  Hourglass,
+  type LucideIcon,
+  Snowflake,
+  Sparkles,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { MEMBERSHIP_STATUS_LABELS, type MembershipStatus, type SubscriptionPaymentStatus } from '@/shared';
+
+type Tone = 'success' | 'warning' | 'destructive' | 'info' | 'upcoming' | 'neutral';
+type StatusStyle = { tone: Tone; icon: LucideIcon; label: string };
+
+const MEMBERSHIP: Record<MembershipStatus, StatusStyle> = {
+  ACTIVE: { tone: 'success', icon: Check, label: MEMBERSHIP_STATUS_LABELS.ACTIVE },
+  EXPIRING_SOON: { tone: 'warning', icon: Clock, label: MEMBERSHIP_STATUS_LABELS.EXPIRING_SOON },
+  UPCOMING: { tone: 'info', icon: Hourglass, label: MEMBERSHIP_STATUS_LABELS.UPCOMING },
+  SUSPENDED: { tone: 'neutral', icon: Snowflake, label: MEMBERSHIP_STATUS_LABELS.SUSPENDED },
+  EXPIRED: { tone: 'destructive', icon: X, label: MEMBERSHIP_STATUS_LABELS.EXPIRED },
+  NONE: { tone: 'neutral', icon: CircleDashed, label: MEMBERSHIP_STATUS_LABELS.NONE },
+};
+
+const PAYMENT: Record<SubscriptionPaymentStatus, StatusStyle> = {
+  PAID: { tone: 'success', icon: Check, label: 'Paid' },
+  PARTIAL: { tone: 'warning', icon: CircleDollarSign, label: 'Partly paid' },
+  UNPAID: { tone: 'destructive', icon: TriangleAlert, label: 'Unpaid' },
+  OVERPAID: { tone: 'info', icon: CircleDollarSign, label: 'Overpaid' },
+  FREE: { tone: 'neutral', icon: Gift, label: 'Free' },
+};
+
+interface BaseProps {
+  /** Extra context after the label: "3 days", "RWF 15,000". */
+  detail?: React.ReactNode;
+  className?: string;
+}
+
+function StatusPill({ style, detail, className }: BaseProps & { style: StatusStyle }) {
+  const Icon = style.icon;
+  return (
+    <Badge variant={style.tone} className={className}>
+      <Icon data-icon="inline-start" aria-hidden strokeWidth={2.5} />
+      {style.label}
+      {detail ? <span className="font-medium opacity-80">· {detail}</span> : null}
+    </Badge>
+  );
+}
+
+/** A member's membership state. Colour + icon + word, never colour alone. */
+export function MembershipStatusBadge({ status, ...props }: BaseProps & { status: MembershipStatus }) {
+  return <StatusPill style={MEMBERSHIP[status]} {...props} />;
+}
+
+export function PaymentStatusBadge({ status, ...props }: BaseProps & { status: SubscriptionPaymentStatus }) {
+  return <StatusPill style={PAYMENT[status]} {...props} />;
+}
+
+/** Marks features from the roadmap that are shown but not usable yet. */
+export function ComingSoonBadge({ className }: { className?: string }) {
+  return (
+    <Badge variant="upcoming" className={cn('h-5 px-2 text-[0.6875rem]', className)}>
+      <Sparkles data-icon="inline-start" aria-hidden />
+      Soon
+    </Badge>
+  );
+}
+
+export function ArchivedBadge({ className }: { className?: string }) {
+  return (
+    <Badge variant="neutral" className={className}>
+      <Ban data-icon="inline-start" aria-hidden />
+      Archived
+    </Badge>
+  );
+}

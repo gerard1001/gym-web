@@ -1,0 +1,377 @@
+'use client';
+
+import { Check, ChevronsUpDown, LogOut, Menu, Monitor, Moon, Sun, UserRound } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useTheme } from 'next-themes';
+import { useState } from 'react';
+
+import { Logo } from '@/components/brand/logo';
+import { ComingSoonBadge } from '@/components/status-badge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
+import { initials } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import type { MeResponse } from '@/shared';
+
+import { MOBILE_PRIMARY, type NavItem, visibleNav } from './nav';
+
+/**
+ * The signed-in gym app: dark sidebar on large screens; top bar + bottom navigation on phones,
+ * where the main actions stay within thumb reach. Navigation is filtered by permissions.
+ */
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { data: me } = useMe();
+  // The session gate seeds this before rendering, so it is always there.
+  if (!me) return null;
+  const groups = visibleNav(me.permissions);
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex">
+        <div className="px-4 pt-5 pb-3">
+          <Link href="/dashboard" aria-label="GymDesk home">
+            <Logo variant="inverse" />
+          </Link>
+        </div>
+        <div className="px-3 pb-2">
+          <GymSwitcher me={me} />
+        </div>
+        <SidebarNav groups={groups} className="flex-1 overflow-y-auto px-3 py-2" />
+        <div className="border-t border-sidebar-border p-3">
+          <UserMenu me={me} side="right" align="end" />
+        </div>
+      </aside>
+
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <MobileTopBar me={me} />
+        <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        </main>
+      </div>
+
+      <MobileBottomNav groups={groups} />
+    </div>
+  );
+}
+
+/* ─── Navigation ──────────────────────────────────────────────────────────── */
+
+function useIsActive() {
+  const pathname = usePathname();
+  return (href?: string) => !!href && (pathname === href || pathname.startsWith(`${href}/`));
+}
+
+function SidebarNav({
+  groups,
+  className,
+  onNavigate,
+}: {
+  groups: ReturnType<typeof visibleNav>;
+  className?: string;
+  onNavigate?: () => void;
+}) {
+  const t = useTranslations('shell.nav');
+  const isActive = useIsActive();
+  return (
+    <nav aria-label={t('overview')} className={cn('space-y-6', className)}>
+      {groups.map((group) => (
+        <div key={group.key} className="space-y-1">
+          <p className="px-3 pb-1 text-overline text-sidebar-foreground/50 uppercase">{t(group.key)}</p>
+          {group.items.map((item) => (
+            <NavLink key={item.key} item={item} active={isActive(item.href)} onNavigate={onNavigate} />
+          ))}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+  const t = useTranslations('shell.nav');
+  const Icon = item.icon;
+  const content = (
+    <>
+      <Icon className="size-[1.125rem] shrink-0" />
+      <span className="flex-1 truncate">{t(item.key)}</span>
+      {item.href ? null : <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />}
+    </>
+  );
+  const base =
+    'relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors pointer-coarse:h-11';
+
+  if (!item.href) {
+    return (
+      <span aria-disabled className={cn(base, 'cursor-default text-sidebar-foreground/45')}>
+        {content}
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        base,
+        'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
+        active &&
+          'bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-sidebar-primary',
+      )}
+    >
+      {content}
+    </Link>
+  );
+}
+
+function MobileTopBar({ me }: { me: MeResponse }) {
+  return (
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden">
+      <Link href="/dashboard" aria-label="GymDesk home">
+        <Logo compact />
+      </Link>
+      <p className="min-w-0 flex-1 truncate font-bold">{me.tenant?.name}</p>
+      <UserMenu me={me} compact align="end" />
+    </header>
+  );
+}
+
+function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) {
+  const t = useTranslations('shell');
+  const isActive = useIsActive();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const all = groups.flatMap((g) => g.items);
+  const primary = MOBILE_PRIMARY.map((key) => all.find((i) => i.key === key)).filter(
+    (i): i is NavItem => !!i,
+  );
+
+  return (
+    <nav
+      aria-label={t('mainNav')}
+      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+    >
+      {primary.map((item) => {
+        const Icon = item.icon;
+        const active = isActive(item.href);
+        const inner = (
+          <>
+            <Icon className="size-5" />
+            <span className="text-[0.6875rem] font-bold">{t(`nav.${item.key}`)}</span>
+          </>
+        );
+        const cls = 'flex h-16 flex-col items-center justify-center gap-1';
+        return item.href ? (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(cls, active ? 'text-link' : 'text-muted-foreground')}
+          >
+            {inner}
+          </Link>
+        ) : (
+          <span key={item.key} aria-disabled className={cn(cls, 'text-muted-foreground/50')}>
+            {inner}
+          </span>
+        );
+      })}
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            className="flex h-16 flex-col items-center justify-center gap-1 text-muted-foreground"
+          >
+            <Menu className="size-5" />
+            <span className="text-[0.6875rem] font-bold">{t('nav.more')}</span>
+          </button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-72 bg-sidebar p-0 text-sidebar-foreground">
+          <SheetHeader className="p-4">
+            <SheetTitle className="text-white">
+              <Logo variant="inverse" />
+            </SheetTitle>
+          </SheetHeader>
+          <SidebarNav
+            groups={groups}
+            className="overflow-y-auto px-3 pb-6"
+            onNavigate={() => setMoreOpen(false)}
+          />
+        </SheetContent>
+      </Sheet>
+    </nav>
+  );
+}
+
+/* ─── Gym & user ──────────────────────────────────────────────────────────── */
+
+function GymSwitcher({ me }: { me: MeResponse }) {
+  const t = useTranslations('shell');
+  const tr = useTranslations('roles');
+  const router = useRouter();
+  const switchGym = useSwitchGym();
+  const canSwitch = me.gyms.length > 1;
+
+  const current = (
+    <>
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-sm font-bold">
+        {initials(me.tenant?.name ?? '')}
+      </span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block truncate text-sm font-bold text-white">{me.tenant?.name}</span>
+        <span className="block text-xs text-sidebar-foreground/60">{me.role ? tr(me.role) : null}</span>
+      </span>
+    </>
+  );
+
+  if (!canSwitch) {
+    return <div className="flex items-center gap-3 rounded-xl bg-white/5 p-2">{current}</div>;
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="flex w-full items-center gap-3 rounded-xl bg-white/5 p-2 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+        >
+          {current}
+          <ChevronsUpDown className="size-4 text-sidebar-foreground/60" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-60">
+        <DropdownMenuLabel>{t('switchGym')}</DropdownMenuLabel>
+        {me.gyms.map((gym) => (
+          <DropdownMenuItem
+            key={gym.id}
+            disabled={switchGym.isPending}
+            onSelect={() => {
+              if (gym.id === me.tenant?.id) return;
+              switchGym.mutate(gym.id, {
+                onSuccess: () => {
+                  router.replace('/dashboard');
+                  router.refresh();
+                },
+              });
+            }}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">{gym.name}</span>
+              <span className="text-xs text-muted-foreground">{tr(gym.role)}</span>
+            </span>
+            {gym.id === me.tenant?.id ? <Check className="size-4" /> : null}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function UserMenu({
+  me,
+  compact = false,
+  side = 'bottom',
+  align = 'end',
+}: {
+  me: MeResponse;
+  compact?: boolean;
+  side?: 'right' | 'bottom';
+  align?: 'start' | 'end';
+}) {
+  const t = useTranslations('shell');
+  const tc = useTranslations('common');
+  const router = useRouter();
+  const logout = useLogout();
+  const { theme, setTheme } = useTheme();
+
+  const signOut = () =>
+    logout.mutate(undefined, {
+      onSettled: () => {
+        router.replace('/sign-in');
+        router.refresh();
+      },
+    });
+
+  const avatar = (
+    <Avatar className="size-9">
+      <AvatarFallback className="bg-pop-400 text-xs font-bold text-brand-950">
+        {initials(me.user.fullName)}
+      </AvatarFallback>
+    </Avatar>
+  );
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        {compact ? (
+          <Button variant="ghost" size="icon" className="rounded-full" aria-label={t('account')}>
+            {avatar}
+          </Button>
+        ) : (
+          <button
+            type="button"
+            className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+          >
+            {avatar}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-bold text-white">{me.user.fullName}</span>
+              <span className="block truncate text-xs text-sidebar-foreground/60">{me.user.email}</span>
+            </span>
+            <ChevronsUpDown className="size-4 text-sidebar-foreground/60" />
+          </button>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side={side} align={align} className="w-60">
+        <DropdownMenuLabel className="font-normal">
+          <span className="block truncate font-bold">{me.user.fullName}</span>
+          <span className="block truncate text-xs text-muted-foreground">{me.user.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/account">
+            <UserRound /> {t('account')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Sun className="dark:hidden" />
+            <Moon className="hidden dark:block" />
+            {t('theme')}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+              <DropdownMenuRadioItem value="light">
+                <Sun /> {t('light')}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="dark">
+                <Moon /> {t('dark')}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="system">
+                <Monitor /> {t('system')}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={signOut} disabled={logout.isPending}>
+          <LogOut /> {tc('signOut')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
