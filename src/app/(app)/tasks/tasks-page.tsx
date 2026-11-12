@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/page-header';
+import { WaveTile } from '@/components/wave-tile';
+import type { WaveTone } from '@/components/wave-surface';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -73,19 +75,15 @@ export function TasksPage() {
     label: string,
     value: number | undefined,
     due: (typeof DUE_FILTERS)[number] | null,
-    tone?: string,
+    tone: WaveTone,
   ) => (
-    <button
-      type="button"
+    <WaveTile
+      label={label}
+      value={value ?? '—'}
+      tone={tone}
+      active={!!due && params.due === due}
       onClick={() => void setParams({ due: params.due === due ? null : due, status: null })}
-      className={cn(
-        'rounded-2xl bg-card p-4 text-left ring-1 ring-foreground/8 hover:bg-muted/50',
-        params.due === due && due && 'ring-2 ring-ring',
-      )}
-    >
-      <p className="text-caption text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 text-h3 tabular-nums', value ? tone : undefined)}>{value ?? '—'}</p>
-    </button>
+    />
   );
 
   return (
@@ -101,9 +99,9 @@ export function TasksPage() {
       />
 
       <div className="grid grid-cols-3 gap-3">
-        {tile(t('counts.open'), c?.open, null)}
-        {tile(t('counts.overdue'), c?.overdue, 'overdue', 'text-destructive-soft-foreground')}
-        {tile(t('counts.today'), c?.dueToday, 'today', 'text-warning-soft-foreground')}
+        {tile(t('counts.open'), c?.open, null, 'neutral')}
+        {tile(t('counts.overdue'), c?.overdue, 'overdue', 'destructive')}
+        {tile(t('counts.today'), c?.dueToday, 'today', 'warning')}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

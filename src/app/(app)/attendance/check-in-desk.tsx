@@ -115,7 +115,9 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton size="sm" variant="secondary" onClick={() => setScanning(true)}>
-              <Camera data-icon="inline-start" /> {t('scan')}
+              <Camera data-icon="inline-start" aria-hidden />
+              <span className="hidden sm:inline">{t('scan')}</span>
+              <span className="sr-only sm:hidden">{t('scan')}</span>
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

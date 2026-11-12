@@ -7,6 +7,8 @@ import { useState } from 'react';
 
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
+import type { WaveTone } from '@/components/wave-surface';
+import { WaveTile } from '@/components/wave-tile';
 import { ExpenseStatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -88,23 +90,20 @@ export function ExpensesPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   const totals = data?.totals;
 
+  const TILE_TONES: Record<'waiting' | 'approved' | 'paid' | 'voided', WaveTone> = {
+    paid: 'success',
+    approved: 'info',
+    waiting: 'neutral',
+    voided: 'muted',
+  };
   const tile = (status: ExpenseStatus, key: 'waiting' | 'approved' | 'paid' | 'voided') => (
-    <button
-      type="button"
+    <WaveTile
+      label={t(`totals.${key}`, { count: totals?.[key].count ?? 0 })}
+      value={<Money amount={totals?.[key].amount ?? 0} currency={currency} />}
+      tone={TILE_TONES[key]}
+      active={params.status === status}
       onClick={() => void setParams({ status: params.status === status ? null : status, page: null })}
-      className={cn(
-        'rounded-2xl p-4 text-left ring-1 ring-foreground/8 transition-colors',
-        key === 'paid' ? 'bg-brand-900 text-white' : 'bg-card hover:bg-muted/50',
-        params.status === status && 'ring-2 ring-ring',
-      )}
-    >
-      <p className={cn('text-caption', key === 'paid' ? 'text-white/70' : 'text-muted-foreground')}>
-        {t(`totals.${key}`, { count: totals?.[key].count ?? 0 })}
-      </p>
-      <p className="mt-1 truncate text-h3 tabular-nums">
-        <Money amount={totals?.[key].amount ?? 0} currency={currency} />
-      </p>
-    </button>
+    />
   );
 
   return (

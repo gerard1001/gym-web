@@ -8,6 +8,8 @@ import { parseAsBoolean, parseAsString, parseAsStringLiteral, useQueryStates } f
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/page-header';
+import type { WaveShape, WaveTone } from '@/components/wave-surface';
+import { WaveTile } from '@/components/wave-tile';
 import { EquipmentStatusBadge, ServiceStateBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -118,27 +120,17 @@ function Register({ categories, onCreate }: { categories: string[]; onCreate?: (
     value: number | undefined,
     active: boolean,
     onClick: () => void,
-    tone?: 'destructive' | 'warning',
+    tone: WaveTone,
+    shape: WaveShape,
   ) => (
-    <button
-      type="button"
+    <WaveTile
+      label={label}
+      value={value ?? '—'}
+      tone={tone}
+      shape={shape}
+      active={active}
       onClick={onClick}
-      className={cn(
-        'rounded-2xl bg-card p-4 text-left ring-1 ring-foreground/8 hover:bg-muted/50',
-        active && 'ring-2 ring-ring',
-      )}
-    >
-      <p className="text-caption text-muted-foreground">{label}</p>
-      <p
-        className={cn(
-          'mt-1 text-h3 tabular-nums',
-          value && tone === 'destructive' && 'text-destructive-soft-foreground',
-          value && tone === 'warning' && 'text-warning-soft-foreground',
-        )}
-      >
-        {value ?? '—'}
-      </p>
-    </button>
+    />
   );
 
   return (
@@ -149,6 +141,8 @@ function Register({ categories, onCreate }: { categories: string[]; onCreate?: (
           c?.active,
           params.status === 'ACTIVE' && !params.due,
           () => void setParams({ status: params.status === 'ACTIVE' ? null : 'ACTIVE', due: null }),
+          'success',
+          0,
         )}
         {tile(
           t('counts.outOfOrder'),
@@ -157,6 +151,7 @@ function Register({ categories, onCreate }: { categories: string[]; onCreate?: (
           () =>
             void setParams({ status: params.status === 'OUT_OF_ORDER' ? null : 'OUT_OF_ORDER', due: null }),
           'destructive',
+          2,
         )}
         {tile(
           t('counts.serviceDue'),
@@ -164,13 +159,15 @@ function Register({ categories, onCreate }: { categories: string[]; onCreate?: (
           params.due,
           () => void setParams({ due: params.due ? null : true, status: null }),
           'warning',
+          1,
         )}
         {tile(
           t('counts.openRepairs'),
           c?.openRepairs,
           false,
           () => void setParams({ status: null, due: null }),
-          'destructive',
+          'upcoming',
+          0,
         )}
       </div>
 

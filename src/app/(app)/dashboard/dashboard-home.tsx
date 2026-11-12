@@ -23,6 +23,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { FinanceSection } from '@/components/finance-charts';
+import { WAVE_TONES, WaveBackdrop, type WaveTone } from '@/components/wave-surface';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
@@ -308,6 +309,7 @@ function Kpis({ data }: { data: DashboardResponse }) {
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Kpi
         icon={Users}
+        tone="info"
         label={t('kpi.active')}
         value={counts.active}
         sub={t('kpi.activeOf', { total: counts.total })}
@@ -330,11 +332,18 @@ function Kpis({ data }: { data: DashboardResponse }) {
           href="/members?filter=unpaid"
         />
       ) : (
-        <Kpi icon={UserX} label={t('kpi.expired')} value={counts.expired} href="/members?filter=expired" />
+        <Kpi
+          icon={UserX}
+          tone="neutral"
+          label={t('kpi.expired')}
+          value={counts.expired}
+          href="/members?filter=expired"
+        />
       )}
       {finance ? (
         <Kpi
           icon={TrendingUp}
+          tone="success"
           label={t('kpi.revenue')}
           value={<Money amount={finance.revenue.net} currency={finance.currency} />}
           sub={
@@ -350,7 +359,7 @@ function Kpis({ data }: { data: DashboardResponse }) {
           }
         />
       ) : (
-        <Kpi icon={UserPlus} label={t('kpi.new')} value={counts.newThisPeriod} />
+        <Kpi icon={UserPlus} tone="upcoming" label={t('kpi.new')} value={counts.newThisPeriod} />
       )}
     </div>
   );
@@ -362,33 +371,31 @@ function Kpi({
   value,
   sub,
   href,
-  tone = 'brand',
+  tone = 'info',
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: React.ReactNode;
   sub?: string;
   href?: Route;
-  tone?: 'brand' | 'warning' | 'destructive';
+  tone?: WaveTone;
 }) {
-  const tones = {
-    brand: 'bg-accent text-accent-foreground',
-    warning: 'bg-warning-soft text-warning-soft-foreground',
-    destructive: 'bg-destructive-soft text-destructive-soft-foreground',
-  };
+  const { surface, ink } = WAVE_TONES[tone];
   const body = (
     <>
+      {/* soft tone fill with waves, like a little statement card */}
+      <WaveBackdrop className={ink} />
       <div className="flex items-start justify-between gap-2">
-        <p className="text-caption font-semibold text-muted-foreground">{label}</p>
-        <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg', tones[tone])}>
+        <p className={cn('text-caption font-semibold', ink)}>{label}</p>
+        <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-card/70', ink)}>
           <Icon className="size-4" />
         </span>
       </div>
-      <p className="mt-2 truncate text-h2 tabular-nums">{value}</p>
-      {sub ? <p className="mt-0.5 truncate text-caption text-muted-foreground">{sub}</p> : null}
+      <p className="mt-2 truncate text-h2 text-foreground tabular-nums">{value}</p>
+      {sub ? <p className={cn('mt-0.5 truncate text-caption opacity-80', ink)}>{sub}</p> : null}
     </>
   );
-  const cls = 'block rounded-2xl bg-card p-4 ring-1 ring-foreground/8';
+  const cls = cn('relative isolate block overflow-hidden rounded-2xl p-4', surface);
   return href ? (
     <Link
       href={href}

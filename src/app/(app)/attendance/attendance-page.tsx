@@ -74,29 +74,10 @@ export function AttendancePage() {
         />
       ) : null}
 
-      {branches.length > 1 ? (
-        <Select
-          value={params.branch || 'any'}
-          onValueChange={(v) => void setParams({ branch: v === 'any' ? null : v, page: null })}
-        >
-          <SelectTrigger className="w-full sm:w-64" aria-label={t('branch')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="any">{t('allBranches')}</SelectItem>
-            {branches.map((b) => (
-              <SelectItem key={b.id} value={b.id}>
-                {b.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ) : null}
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {canCheckIn ? <CheckInDesk branchId={deskBranch ?? undefined} /> : null}
 
-        <div className={canCheckIn ? 'space-y-3' : 'space-y-3 lg:col-span-2'}>
+        <div className={canCheckIn ? 'min-w-0 space-y-3' : 'min-w-0 space-y-3 lg:col-span-2'}>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
@@ -127,6 +108,24 @@ export function AttendancePage() {
               <Button variant="ghost" onClick={() => setDate(today)}>
                 {t('today')}
               </Button>
+            ) : null}
+            {branches.length > 1 ? (
+              <Select
+                value={params.branch || 'any'}
+                onValueChange={(v) => void setParams({ branch: v === 'any' ? null : v, page: null })}
+              >
+                <SelectTrigger className="w-full sm:w-48" aria-label={t('branch')}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">{t('allBranches')}</SelectItem>
+                  {branches.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             ) : null}
             <Select
               value={params.result}

@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { WaveBackdrop } from '@/components/wave-surface';
 import { cn } from '@/lib/utils';
 import type { BranchListItem } from '@/shared';
 
@@ -76,7 +77,9 @@ export function BranchBanner({
   const canChange = !locked && branches.length > 1 && !!onChange;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-brand-900 px-5 py-4 text-white">
+    <div className="relative isolate flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden rounded-2xl bg-brand-900 px-5 py-4 text-white">
+      <WaveBackdrop className="text-white" strength={1.2} />
+      <WaveBackdrop side="left" className="text-pop-400" strength={0.5} />
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10">
         <MapPin className="size-5 text-pop-400" />
       </span>
@@ -84,62 +87,64 @@ export function BranchBanner({
         <p className="text-caption text-white/70">{t('checkingInAt')}</p>
         <p className="truncate text-h3">{branch?.name ?? t('chooseBranch')}</p>
       </div>
-      {opening ? (
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-caption font-bold',
-            opening.state === 'OPEN'
-              ? 'bg-success-soft text-success-soft-foreground'
-              : 'bg-warning-soft text-warning-soft-foreground',
-            opening.state === 'CLOSED' && 'bg-destructive-soft text-destructive-soft-foreground',
-          )}
-        >
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        {opening ? (
           <span
-            aria-hidden
             className={cn(
-              'size-2 rounded-full',
+              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-caption font-bold',
               opening.state === 'OPEN'
-                ? 'bg-success'
-                : opening.state === 'CLOSED'
-                  ? 'bg-destructive'
-                  : 'bg-warning',
+                ? 'bg-success-soft text-success-soft-foreground'
+                : 'bg-warning-soft text-warning-soft-foreground',
+              opening.state === 'CLOSED' && 'bg-destructive-soft text-destructive-soft-foreground',
             )}
-          />
-          {opening.state === 'OPEN' ? t('open') : t('closed')} · {opening.label}
-        </span>
-      ) : branch ? (
-        <span className="text-caption text-white/70">{t('noHours')}</span>
-      ) : null}
-      {canChange ? (
-        <Popover open={picking} onOpenChange={setPicking}>
-          <PopoverTrigger asChild>
-            <Button
-              size="sm"
-              variant="outline"
-              className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
-            >
-              {t('change')}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-64 p-1">
-            <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('pickHint')}</p>
-            {branches.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => {
-                  onChange(b.id);
-                  setPicking(false);
-                }}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-body hover:bg-muted"
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'size-2 rounded-full',
+                opening.state === 'OPEN'
+                  ? 'bg-success'
+                  : opening.state === 'CLOSED'
+                    ? 'bg-destructive'
+                    : 'bg-warning',
+              )}
+            />
+            {opening.state === 'OPEN' ? t('open') : t('closed')} · {opening.label}
+          </span>
+        ) : branch ? (
+          <span className="text-caption text-white/70">{t('noHours')}</span>
+        ) : null}
+        {canChange ? (
+          <Popover open={picking} onOpenChange={setPicking}>
+            <PopoverTrigger asChild>
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
               >
-                <span className="flex-1 truncate">{b.name}</span>
-                {b.id === branchId ? <Check className="size-4 text-success" /> : null}
-              </button>
-            ))}
-          </PopoverContent>
-        </Popover>
-      ) : null}
+                {t('change')}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-64 p-1">
+              <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('pickHint')}</p>
+              {branches.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => {
+                    onChange(b.id);
+                    setPicking(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-body hover:bg-muted"
+                >
+                  <span className="flex-1 truncate">{b.name}</span>
+                  {b.id === branchId ? <Check className="size-4 text-success" /> : null}
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
+        ) : null}
+      </div>
     </div>
   );
 }
