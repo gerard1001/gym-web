@@ -9,6 +9,9 @@ import {
   ListOrdered,
   UserX,
   Hourglass,
+  CheckCheck,
+  Eye,
+  Send,
   Wrench,
   Loader,
   SkipForward,
@@ -24,6 +27,7 @@ import { cn } from '@/lib/utils';
 import {
   type BookingStatus,
   type DoorStatus,
+  type MessageStatus,
   type EquipmentStatus,
   type MaintenanceStatus,
   type ExpenseStatus,
@@ -238,4 +242,18 @@ const MAINTENANCE: Record<MaintenanceStatus, StatusStyle> = {
 
 export function MaintenanceStatusBadge({ status, ...props }: BaseProps & { status: MaintenanceStatus }) {
   return <StatusPill style={MAINTENANCE[status]} {...props} />;
+}
+
+const MESSAGE: Record<MessageStatus, StatusStyle> = {
+  QUEUED: { tone: 'neutral', icon: Clock, label: 'Queued' },
+  SENT: { tone: 'info', icon: Send, label: 'Sent' },
+  DELIVERED: { tone: 'success', icon: CheckCheck, label: 'Delivered' },
+  READ: { tone: 'success', icon: Eye, label: 'Read' },
+  FAILED: { tone: 'destructive', icon: TriangleAlert, label: 'Failed' },
+  UNDELIVERED: { tone: 'destructive', icon: X, label: 'Not delivered' },
+  SKIPPED: { tone: 'neutral', icon: Ban, label: 'Not sent' },
+};
+
+export function MessageStatusBadge({ status, ...props }: BaseProps & { status: MessageStatus }) {
+  return <StatusPill style={MESSAGE[status]} {...props} />;
 }

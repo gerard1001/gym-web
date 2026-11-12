@@ -6,6 +6,7 @@ import type {
   DoorView,
   MemberQrIssued,
   MemberQrRevoked,
+  MemberQrSent,
   MemberQrStatus,
   attendanceListQuerySchema,
   checkInSchema,
@@ -30,4 +31,6 @@ export const attendanceApi = {
   /** Issues a new code (the old one stops working). The text is returned only now. */
   issueQr: (memberId: string) => api.post<MemberQrIssued>(`/members/${memberId}/qr-code`),
   revokeQr: (memberId: string) => api.delete<MemberQrRevoked>(`/members/${memberId}/qr-code`),
+  /** Makes a NEW code (older cards stop working) and sends it as a WhatsApp image; `qr` is returned too. */
+  sendQr: (memberId: string) => api.post<MemberQrSent>(`/members/${memberId}/qr-code/send`),
 };

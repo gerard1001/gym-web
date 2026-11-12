@@ -9,6 +9,7 @@ import {
   FileText,
   LayoutDashboard,
   ListTodo,
+  MessageCircle,
   type LucideIcon,
   Percent,
   Settings,
@@ -30,6 +31,7 @@ export type NavKey =
   | 'attendance'
   | 'classes'
   | 'tasks'
+  | 'messages'
   | 'plans'
   | 'discounts'
   | 'invoices'
@@ -64,6 +66,7 @@ export const NAV: NavGroup[] = [
       { key: 'attendance', icon: CalendarCheck, href: '/attendance', permission: 'members.view' },
       { key: 'classes', icon: CalendarDays, href: '/classes', permission: 'members.view' },
       { key: 'tasks', icon: ListTodo, href: '/tasks' },
+      { key: 'messages', icon: MessageCircle, href: '/messages', permission: 'messages.send' },
     ],
   },
   {

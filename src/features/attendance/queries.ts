@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { dashboardKeys } from '@/features/dashboard/keys';
 import { memberKeys } from '@/features/members/keys';
+import { messagingKeys } from '@/features/messaging/keys';
 import { reportKeys } from '@/features/reports/keys';
 
 import { type AttendanceListQuery, type CheckInInput, type DoorLookup, attendanceApi } from './api';
@@ -80,5 +81,10 @@ export function useQrMutations(memberId: string) {
   return {
     issue: useMutation({ mutationFn: () => attendanceApi.issueQr(memberId), onSuccess }),
     revoke: useMutation({ mutationFn: () => attendanceApi.revokeQr(memberId), onSuccess }),
+    /** The message shows in the log; the code is replaced either way. */
+    send: useMutation({
+      mutationFn: () => attendanceApi.sendQr(memberId),
+      onSuccess: () => Promise.all([onSuccess(), qc.invalidateQueries({ queryKey: messagingKeys.all })]),
+    }),
   };
 }

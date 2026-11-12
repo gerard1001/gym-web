@@ -1,0 +1,194 @@
+'use client';
+
+import { Info, MessageCircle, MessageSquare, Send } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import { FormError } from '@/components/form-error';
+import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useCan } from '@/features/auth/queries';
+import { useMessagingStatus, useSendMessage } from '@/features/messaging/queries';
+import { errorMessage, idempotencyKey, isApiError } from '@/lib/api/errors';
+import { formatPhone } from '@/lib/format';
+import type { MessageChannel, MessagePurpose } from '@/shared';
+
+const MAX = 1600;
+
+/**
+ * Write to one member on WhatsApp or SMS. One idempotency key per opened dialog, so a double
+ * tap or a retry after a network error never sends twice.
+ */
+export function SendMessageDialog({
+  member,
+  trigger,
+}: {
+  member: { id: string; fullName: string; phone: string };
+  trigger: React.ReactNode;
+}) {
+  const t = useTranslations('messaging.send');
+  const tc = useTranslations('common');
+  const canMarket = useCan('messages.marketing');
+  const [open, setOpen] = useState(false);
+  const { data: status, isPending } = useMessagingStatus(open);
+  const send = useSendMessage(member.id);
+  const [channel, setChannel] = useState<MessageChannel | null>(null);
+  const [purpose, setPurpose] = useState<MessagePurpose>('UTILITY');
+  const [body, setBody] = useState('');
+  const [key, setKey] = useState(idempotencyKey);
+
+  const enabled = status
+    ? ([status.channels.WHATSAPP.enabled && 'WHATSAPP', status.channels.SMS.enabled && 'SMS'].filter(
+        Boolean,
+      ) as MessageChannel[])
+    : [];
+  const current = channel && enabled.includes(channel) ? channel : (enabled[0] ?? null);
+  const limitReached = !!status && status.sentToday >= status.dailyLimit;
+
+  const submit = () => {
+    if (!current) return;
+    send.mutate(
+      { body: { channel: current, body: body.trim(), purpose }, key },
+      {
+        onSuccess: (m) => {
+          if (m.status === 'FAILED' || m.status === 'UNDELIVERED') {
+            toast.error(t('failed', { reason: m.errorMessage ?? m.errorCode ?? '' }));
+            setKey(idempotencyKey()); // a new attempt is a new message
+            return;
+          }
+          toast.success(status?.provider === 'log' ? t('sentLog') : t('sent', { name: member.fullName }));
+          setOpen(false);
+        },
+      },
+    );
+  };
+
+  const error = send.error
+    ? isApiError(send.error) && send.error.code === 'NO_CONSENT'
+      ? t('noConsent')
+      : errorMessage(send.error)
+    : null;
+
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) {
+          setBody('');
+          setPurpose('UTILITY');
+          setKey(idempotencyKey());
+          send.reset();
+        }
+      }}
+      trigger={trigger}
+      title={t('title', { name: member.fullName })}
+      description={formatPhone(member.phone)}
+      footer={
+        <>
+          <ResponsiveDialogClose>
+            <Button variant="outline">{tc('cancel')}</Button>
+          </ResponsiveDialogClose>
+          <Button
+            disabled={!current || !body.trim() || limitReached}
+            loading={send.isPending}
+            onClick={submit}
+          >
+            {send.isPending ? null : <Send data-icon="inline-start" />} {t('submit')}
+          </Button>
+        </>
+      }
+    >
+      {isPending || !status ? (
+        <Skeleton className="h-40" />
+      ) : !enabled.length ? (
+        <Alert variant="info">
+          <Info />
+          <AlertDescription>{t('noChannels')}</AlertDescription>
+        </Alert>
+      ) : (
+        <div className="space-y-4">
+          {status.provider === 'log' ? (
+            <Alert variant="info">
+              <Info />
+              <AlertDescription>{t('logOnly')}</AlertDescription>
+            </Alert>
+          ) : null}
+          {enabled.length > 1 ? (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={current ?? undefined}
+              onValueChange={(v) => v && setChannel(v as MessageChannel)}
+            >
+              <ToggleGroupItem value="WHATSAPP" className="px-3">
+                <MessageCircle /> WhatsApp
+              </ToggleGroupItem>
+              <ToggleGroupItem value="SMS" className="px-3">
+                <MessageSquare /> SMS
+              </ToggleGroupItem>
+            </ToggleGroup>
+          ) : null}
+          {current === 'WHATSAPP' ? (
+            <p className="text-caption text-muted-foreground">
+              {t('whatsapp24h')}
+              {status.channels.WHATSAPP.sandbox ? ` ${t('sandbox')}` : ''}
+            </p>
+          ) : null}
+          <Field>
+            <FieldLabel htmlFor="msg-body">{t('message')}</FieldLabel>
+            <Textarea
+              id="msg-body"
+              autoFocus
+              rows={5}
+              maxLength={MAX}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder={t('placeholder')}
+            />
+            <FieldDescription className="flex justify-between gap-2">
+              <span>
+                {current === 'SMS' ? t('smsParts', { count: Math.max(1, Math.ceil(body.length / 160)) }) : ''}
+              </span>
+              <span className="tabular-nums">
+                {body.length}/{MAX}
+              </span>
+            </FieldDescription>
+          </Field>
+          {canMarket ? (
+            <Field>
+              <FieldLabel>{t('purpose')}</FieldLabel>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={purpose}
+                onValueChange={(v) => v && setPurpose(v as MessagePurpose)}
+              >
+                <ToggleGroupItem value="UTILITY" className="px-3">
+                  {t('utility')}
+                </ToggleGroupItem>
+                <ToggleGroupItem value="MARKETING" className="px-3">
+                  {t('marketing')}
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <FieldDescription>
+                {purpose === 'MARKETING' ? t('marketingHint') : t('utilityHint')}
+              </FieldDescription>
+            </Field>
+          ) : null}
+          <p className="text-caption text-muted-foreground tabular-nums">
+            {t('usage', { sent: status.sentToday, limit: status.dailyLimit })}
+          </p>
+          {limitReached ? <FormError message={t('limitReached')} /> : null}
+          <FormError message={error ?? undefined} />
+        </div>
+      )}
+    </ResponsiveDialog>
+  );
+}

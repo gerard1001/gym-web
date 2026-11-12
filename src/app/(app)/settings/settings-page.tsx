@@ -41,6 +41,8 @@ import {
   updateTenantSchema,
 } from '@/shared';
 
+import { MessagingCard } from './messaging-card';
+
 export function SettingsPage() {
   const t = useTranslations('settings');
   const { data: settings, isPending } = useTenantSettings();
@@ -54,6 +56,7 @@ export function SettingsPage() {
         <>
           <GeneralCard settings={settings} />
           <DoorCard settings={settings} />
+          <MessagingCard />
           <ImagesCard settings={settings} />
           <PublicCard settings={settings} />
         </>

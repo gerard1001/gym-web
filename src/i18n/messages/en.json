@@ -266,6 +266,7 @@
       "attendance": "Attendance",
       "classes": "Classes",
       "tasks": "Tasks",
+      "messages": "Messages",
       "plans": "Plans",
       "discounts": "Discounts & promotions",
       "invoices": "Invoices & billing",
@@ -666,6 +667,7 @@
       "payments": "Payments",
       "visits": "Visits",
       "classes": "Classes",
+      "messages": "Messages",
       "notes": "Notes",
       "details": "Details"
     },
@@ -738,9 +740,18 @@
       "replace": "Make a new code",
       "revoke": "Turn off",
       "revoked": "QR code turned off",
-      "replaceHint": "Making a new code stops the old one from working (e.g. a lost card)."
+      "replaceHint": "Making a new code stops the old one from working (e.g. a lost card).",
+      "send": "Send on WhatsApp",
+      "sendConfirm": "This makes a new code and sends it as a picture to {phone} on WhatsApp.",
+      "sendReplaces": "It replaces their current card: the old one stops working.",
+      "sendSandbox": "Test mode: it only arrives if that phone joined the WhatsApp sandbox.",
+      "sendNow": "Send it",
+      "back": "Back",
+      "sentOk": "Sent to {phone} on WhatsApp.",
+      "sendFailed": "WhatsApp didn’t take it: {reason} The new code is below; print or download it instead."
     },
-    "addTask": "Add a task about this member"
+    "addTask": "Add a task about this member",
+    "message": "Message"
   },
   "plans": {
     "title": "Plans",
@@ -1828,6 +1839,96 @@
       "cancel": "Cancel task",
       "cancelSeries": "Stop repeating",
       "cancelled": "Task cancelled"
+    }
+  },
+  "messaging": {
+    "title": "Messages",
+    "subtitle": "WhatsApp and SMS sent to members. Write to someone from their profile.",
+    "logOnly": "Messaging isn't connected yet: messages are only written to the server log, not sent to phones. Add the Twilio settings to start sending.",
+    "from": "From",
+    "to": "To",
+    "channel": "Channel",
+    "allChannels": "All channels",
+    "kind": "Type",
+    "kinds": {
+      "all": "All messages",
+      "manual": "Written by staff",
+      "test": "Tests"
+    },
+    "statuses": {
+      "QUEUED": "Queued",
+      "SENT": "Sent",
+      "DELIVERED": "Delivered",
+      "READ": "Read",
+      "FAILED": "Failed",
+      "UNDELIVERED": "Not delivered",
+      "SKIPPED": "Not sent"
+    },
+    "page": "Page {page} of {pages}",
+    "previous": "Previous",
+    "next": "Next",
+    "log": {
+      "emptyTitle": "No messages yet",
+      "emptyBody": "Messages sent to members show here with what happened to them.",
+      "marketing": "Offer",
+      "test": "Test",
+      "automatic": "Automatic",
+      "template": "Template {sid}",
+      "by": "Sent by {name}",
+      "qrCode": "QR card",
+      "image": "Picture attached"
+    },
+    "send": {
+      "title": "Message {name}",
+      "logOnly": "Messaging isn't connected yet: this message will only be written to the server log.",
+      "noChannels": "WhatsApp and SMS aren't set up for this gym yet. An owner can check this in Gym settings.",
+      "whatsapp24h": "WhatsApp only delivers a free message if the member wrote to you in the last 24 hours.",
+      "sandbox": "Test mode: only phones that joined the WhatsApp sandbox receive it.",
+      "message": "Message",
+      "placeholder": "e.g. Hi Jane, your membership ends on Friday. Renew at the front desk to keep training.",
+      "smsParts": "{count, plural, one {# SMS} other {# SMS parts}}",
+      "purpose": "This message is",
+      "utility": "About their membership",
+      "marketing": "An offer",
+      "utilityHint": "Renewals, payments, schedule changes. Sent unless the member opted out.",
+      "marketingHint": "Promotions. Only sent if the member agreed to receive offers.",
+      "usage": "{sent} of {limit} messages sent today",
+      "limitReached": "The gym reached today's message limit. Try again tomorrow.",
+      "noConsent": "This member doesn't want these messages on this channel. Their choice is on the Messages tab.",
+      "submit": "Send",
+      "sent": "Message sent to {name}",
+      "sentLog": "Saved to the log (messaging isn't connected yet)",
+      "failed": "Not sent: {reason}"
+    },
+    "member": {
+      "consentTitle": "What they agreed to receive",
+      "consentBody": "Members can also reply STOP to stop messages and START to get them again.",
+      "utility": "About their membership",
+      "marketing": "Offers",
+      "default": "Default (never changed)",
+      "byReply": "Changed by the member's reply, {date}",
+      "byStaff": "Changed by staff, {date}",
+      "saved": "Saved",
+      "logTitle": "Messages sent (last 12 months)"
+    },
+    "settings": {
+      "title": "WhatsApp & SMS",
+      "body": "Send members reminders and messages from their profile.",
+      "on": "on",
+      "off": "off",
+      "sandbox": "test mode (sandbox)",
+      "callbacks": "Delivery reports",
+      "callbacksOff": "messages show as sent but not delivered or read",
+      "logOnly": "Not connected: messages are only written to the server log",
+      "provider": "Sending through {provider}",
+      "usage": "{sent} of {limit} sent today",
+      "testTitle": "Send a test message",
+      "to": "To",
+      "message": "Message",
+      "defaultBody": "Test message from GymDesk",
+      "sendTest": "Send test",
+      "testSent": "Test message sent",
+      "testFailed": "Test failed: {reason}"
     }
   },
   "refunds": {

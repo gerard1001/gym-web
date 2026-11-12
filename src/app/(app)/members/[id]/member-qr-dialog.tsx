@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Printer, QrCode, RefreshCw, ShieldOff } from 'lucide-react';
+import { Download, MessageCircle, Printer, QrCode, RefreshCw, ShieldOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { QRCodeCanvas } from 'qrcode.react';
 import { useRef, useState } from 'react';
@@ -12,9 +12,10 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemberQr, useQrMutations } from '@/features/attendance/queries';
 import { useCan, useMe } from '@/features/auth/queries';
+import { useMessagingStatus } from '@/features/messaging/queries';
 import { errorMessage } from '@/lib/api/errors';
-import { formatDateTime } from '@/lib/format';
-import type { MemberDetail, MemberQrIssued } from '@/shared';
+import { formatDateTime, formatPhone } from '@/lib/format';
+import type { MemberDetail, MemberQrIssued, OutboundMessage } from '@/shared';
 
 /**
  * The member's check-in QR code. The backend only returns the code text when it is issued, so
@@ -27,8 +28,29 @@ export function MemberQrDialog({ member, trigger }: { member: MemberDetail; trig
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const [open, setOpen] = useState(false);
   const { data: status, isPending } = useMemberQr(member.id, open);
-  const { issue, revoke } = useQrMutations(member.id);
+  const { issue, revoke, send } = useQrMutations(member.id);
   const [issued, setIssued] = useState<MemberQrIssued | null>(null);
+  // sending on WhatsApp: confirm first (it replaces the card), then show what happened
+  const canMessage = useCan('messages.send');
+  const { data: messaging } = useMessagingStatus(open && canEdit && canMessage);
+  const canSend = canEdit && canMessage && !!messaging?.images && !member.archivedAt;
+  const [confirming, setConfirming] = useState(false);
+  const [sent, setSent] = useState<OutboundMessage | null>(null);
+  const sendFailed = !!sent && (sent.status === 'FAILED' || sent.status === 'UNDELIVERED');
+
+  const sendOnWhatsApp = () =>
+    send.mutate(undefined, {
+      onSuccess: (r) => {
+        setConfirming(false);
+        setIssued(r.qr);
+        setSent(r.message);
+      },
+      // checked before anything changes: the current card still works
+      onError: (err) => {
+        setConfirming(false);
+        toast.error(errorMessage(err));
+      },
+    });
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const make = () =>
@@ -75,7 +97,11 @@ export function MemberQrDialog({ member, trigger }: { member: MemberDetail; trig
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setIssued(null);
+        if (!next) {
+          setIssued(null);
+          setSent(null);
+          setConfirming(false);
+        }
       }}
       trigger={trigger}
       title={t('title', { name: member.fullName })}
@@ -89,6 +115,16 @@ export function MemberQrDialog({ member, trigger }: { member: MemberDetail; trig
           <p className="text-center text-caption text-muted-foreground tabular-nums">
             {member.fullName} · {member.memberNumber}
           </p>
+          {sent ? (
+            <Alert variant={sendFailed ? 'destructive' : 'success'}>
+              <MessageCircle />
+              <AlertDescription>
+                {sendFailed
+                  ? t('sendFailed', { reason: sent.errorMessage ?? sent.errorCode ?? '' })
+                  : t('sentOk', { phone: formatPhone(sent.to) })}
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <Alert variant="warning">
             <AlertDescription>{t('onceNote')}</AlertDescription>
           </Alert>
@@ -124,8 +160,29 @@ export function MemberQrDialog({ member, trigger }: { member: MemberDetail; trig
               )}
             </div>
           </div>
-          {canEdit && !member.archivedAt ? (
+          {confirming ? (
+            <div className="space-y-3 rounded-xl bg-muted/50 p-3">
+              <p className="text-body">
+                {t('sendConfirm', { phone: formatPhone(member.phone) })}
+                {status.active ? ` ${t('sendReplaces')}` : ''}
+                {messaging?.channels.WHATSAPP.sandbox ? ` ${t('sendSandbox')}` : ''}
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setConfirming(false)}>
+                  {t('back')}
+                </Button>
+                <Button loading={send.isPending} onClick={sendOnWhatsApp}>
+                  {send.isPending ? null : <MessageCircle data-icon="inline-start" />} {t('sendNow')}
+                </Button>
+              </div>
+            </div>
+          ) : canEdit && !member.archivedAt ? (
             <div className="flex flex-wrap gap-2">
+              {canSend ? (
+                <Button variant="pop" onClick={() => setConfirming(true)}>
+                  <MessageCircle data-icon="inline-start" /> {t('send')}
+                </Button>
+              ) : null}
               <Button loading={issue.isPending} onClick={make}>
                 {issue.isPending ? null : status.active ? (
                   <RefreshCw data-icon="inline-start" />

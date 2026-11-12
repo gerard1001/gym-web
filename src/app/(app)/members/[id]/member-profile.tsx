@@ -11,6 +11,7 @@ import {
   Layers,
   ListTodo,
   Mail,
+  MessageCircle,
   MoreHorizontal,
   Pencil,
   Phone,
@@ -27,6 +28,7 @@ import { toast } from 'sonner';
 
 import { AttendanceLog } from '@/components/attendance-log';
 import { MemberAvatar } from '@/components/member-avatar';
+import { SendMessageDialog } from '@/components/send-message-dialog';
 import { Money } from '@/components/money';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import {
@@ -63,6 +65,7 @@ import { cn } from '@/lib/utils';
 import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
 
 import { MemberClasses } from './member-classes';
+import { MemberMessages } from './member-messages';
 import { MemberNotes } from './member-notes';
 import { TaskDialog } from '../../tasks/task-dialog';
 import { MemberQrDialog } from './member-qr-dialog';
@@ -104,6 +107,7 @@ function Profile({ member }: { member: MemberDetail }) {
   const canSell = useCan('subscriptions.manage');
   const canPay = useCan('payments.record');
   const canMerge = useCan('members.merge');
+  const canMessage = useCan('messages.send');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
   const currency = member.subscriptions[0]?.currency ?? 'RWF';
@@ -211,6 +215,16 @@ function Profile({ member }: { member: MemberDetail }) {
               </Link>
             </Button>
           ) : null}
+          {canMessage && !member.archivedAt ? (
+            <SendMessageDialog
+              member={member}
+              trigger={
+                <Button variant="outline">
+                  <MessageCircle data-icon="inline-start" /> {t('message')}
+                </Button>
+              }
+            />
+          ) : null}
           <MemberQrDialog
             member={member}
             trigger={
@@ -278,6 +292,7 @@ function Profile({ member }: { member: MemberDetail }) {
           <TabsTrigger value="payments">{t('tabs.payments')}</TabsTrigger>
           <TabsTrigger value="visits">{t('tabs.visits')}</TabsTrigger>
           <TabsTrigger value="classes">{t('tabs.classes')}</TabsTrigger>
+          <TabsTrigger value="messages">{t('tabs.messages')}</TabsTrigger>
           <TabsTrigger value="notes">
             {t('tabs.notes')}
             {member.notesCount ? (
@@ -302,6 +317,9 @@ function Profile({ member }: { member: MemberDetail }) {
         </TabsContent>
         <TabsContent value="classes" className="pt-4">
           <MemberClasses memberId={member.id} />
+        </TabsContent>
+        <TabsContent value="messages" className="pt-4">
+          <MemberMessages memberId={member.id} />
         </TabsContent>
         <TabsContent value="notes" className="pt-4">
           <MemberNotes memberId={member.id} />
