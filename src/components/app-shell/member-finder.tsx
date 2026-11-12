@@ -77,7 +77,13 @@ export function MemberFinder({ variant = 'sidebar' }: { variant?: 'sidebar' | 'i
           </span>
         </button>
       )}
-      <CommandDialog open={open} onOpenChange={setOpen} title={t('title')} description={t('description')}>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t('title')}
+        description={t('description')}
+        className="sm:max-w-2xl"
+      >
         {/* results come from the server already filtered */}
         <Command shouldFilter={false}>
           <CommandInput value={term} onValueChange={setTerm} placeholder={t('placeholder')} />

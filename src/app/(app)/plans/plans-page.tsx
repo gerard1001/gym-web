@@ -186,7 +186,7 @@ function PlanCard({ plan, canManage }: { plan: Plan; canManage: boolean }) {
         ) : null}
         <div className="space-y-2">
           <p className="overline">{t('options')}</p>
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y rounded-xl border overflow-hidden">
             {options.map((o) => (
               <OptionRow key={o.id} plan={plan} option={o} canManage={canManage && !archived} />
             ))}

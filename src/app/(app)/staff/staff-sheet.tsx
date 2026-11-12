@@ -207,7 +207,7 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
       <div className="space-y-2">
         <p className="font-bold">{t('permissions')}</p>
         <p className="text-caption text-muted-foreground">{t('permissionsHint')}</p>
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y rounded-xl border overflow-hidden">
           {PERMISSIONS.map((p) => {
             const on = member.role === 'OWNER' || allowed(p);
             const changed = grants.has(p) ? 'added' : revokes.has(p) ? 'removed' : null;

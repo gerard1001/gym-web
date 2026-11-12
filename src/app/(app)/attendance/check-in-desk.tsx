@@ -118,7 +118,7 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
         </InputGroup>
 
         {searching && q.trim().length >= 2 ? (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y rounded-xl border overflow-hidden">
             {results.length === 0 ? (
               <li className="p-4 text-center text-caption text-muted-foreground">
                 {searchFetching ? '…' : t('noMatch')}
