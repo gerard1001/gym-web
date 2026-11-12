@@ -265,6 +265,7 @@
       "groups": "Groups",
       "attendance": "Attendance",
       "classes": "Classes",
+      "tasks": "Tasks",
       "plans": "Plans",
       "discounts": "Discounts & promotions",
       "invoices": "Invoices & billing",
@@ -373,6 +374,12 @@
       "openRepairs": "{count, plural, one {# open repair} other {# open repairs}}",
       "serviceDue": "{count} due a service",
       "open": "See equipment"
+    },
+    "tasks": {
+      "title": "{count, plural, one {You have # open task} other {You have # open tasks}}",
+      "overdue": "{count} overdue",
+      "today": "{count} due today",
+      "open": "See my tasks"
     }
   },
   "onboarding": {
@@ -732,7 +739,8 @@
       "revoke": "Turn off",
       "revoked": "QR code turned off",
       "replaceHint": "Making a new code stops the old one from working (e.g. a lost card)."
-    }
+    },
+    "addTask": "Add a task about this member"
   },
   "plans": {
     "title": "Plans",
@@ -1720,6 +1728,108 @@
       "cancelledSession": "Session cancelled"
     }
   },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "Your to-dos: assigned to you or created by you.",
+    "subtitleManager": "Everyone's to-dos: assign, follow up, and see what's overdue.",
+    "new": "New task",
+    "counts": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "today": "Due today"
+    },
+    "search": "Search tasks",
+    "status": "Status",
+    "assignee": "Assigned to",
+    "due": "Due",
+    "priority": "Priority",
+    "filters": {
+      "open": "Open",
+      "all": "Everything",
+      "everyone": "Everyone",
+      "me": "Me",
+      "unassigned": "Nobody yet",
+      "anyDate": "Any date",
+      "anyPriority": "Any priority",
+      "due": {
+        "overdue": "Overdue",
+        "today": "Today",
+        "week": "Next 7 days",
+        "none": "No date"
+      }
+    },
+    "statuses": {
+      "TODO": "To do",
+      "IN_PROGRESS": "In progress",
+      "BLOCKED": "Blocked",
+      "COMPLETED": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "priorities": {
+      "LOW": "Low",
+      "NORMAL": "Normal",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    },
+    "repeats": {
+      "NONE": "Doesn't repeat",
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month"
+    },
+    "emptyTitle": "Nothing to do here",
+    "emptyBody": "Add tasks like calling a member back, restocking water, or cleaning the showers.",
+    "unassigned": "Nobody yet",
+    "overdueSince": "Overdue since {date}",
+    "dueToday": "Today",
+    "markDone": "Mark \"{title}\" done",
+    "done": "\"{title}\" done",
+    "doneNext": "Done. Next one is due {date}",
+    "form": {
+      "createTitle": "New task",
+      "editTitle": "Edit task",
+      "title": "What needs doing?",
+      "titlePlaceholder": "e.g. Call Jane about renewing",
+      "description": "Details",
+      "due": "Due",
+      "priority": "Priority",
+      "repeat": "Repeats",
+      "assignee": "Assigned to",
+      "me": "Me",
+      "nobody": "Nobody yet",
+      "member": "About a member",
+      "memberSearch": "Search a member",
+      "unlink": "Remove member",
+      "equipment": "About equipment",
+      "noEquipment": "None",
+      "submit": "Add task",
+      "created": "Task added",
+      "updated": "Task updated"
+    },
+    "detail": {
+      "due": "Due {date}",
+      "noDue": "No due date",
+      "assigned": "Assigned to {name}",
+      "unassigned": "Not assigned yet",
+      "blockedBecause": "Blocked: {reason}",
+      "completed": "Done by {name}, {date}",
+      "cancelledBecause": "Cancelled: {reason}",
+      "createdBy": "Added by {name}, {date}",
+      "blockedPlaceholder": "What's in the way? (optional)",
+      "notePlaceholder": "Note (optional), e.g. She'll renew on Friday",
+      "cancelPlaceholder": "Why cancel it?",
+      "back": "Back",
+      "markBlocked": "Mark blocked",
+      "complete": "Mark done",
+      "done": "Task done",
+      "doneNext": "Done. Next one is due {date}",
+      "reopen": "Reopen",
+      "edit": "Edit",
+      "cancel": "Cancel task",
+      "cancelSeries": "Stop repeating",
+      "cancelled": "Task cancelled"
+    }
+  },
   "refunds": {
     "title": "Refunds",
     "subtitle": "Money given back to members. Requests from the desk wait here for a manager.",
@@ -2174,7 +2284,8 @@
       "warrantyUntil": "Until {date}",
       "warrantyEnded": "Ended {date}",
       "maintenanceCost": "Spent on upkeep",
-      "history": "Maintenance ({count})"
+      "history": "Maintenance ({count})",
+      "addTask": "Add a task"
     }
   },
   "reports": {

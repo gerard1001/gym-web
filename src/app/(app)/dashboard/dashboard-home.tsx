@@ -14,6 +14,7 @@ import {
   Users,
   UserX,
   Wallet,
+  ListTodo,
   Wrench,
 } from 'lucide-react';
 import type { Route } from 'next';
@@ -105,6 +106,7 @@ export function DashboardHome() {
         <div className={cn('space-y-6 transition-opacity', isFetching && 'opacity-80')}>
           <SetupChecklist me={me} setup={data.setup} />
           <Kpis data={data} />
+          <TasksAlert tasks={data.tasks} />
           {data.equipment ? <EquipmentAlert equipment={data.equipment} /> : null}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <ExpiringCard data={data} />
@@ -119,6 +121,33 @@ export function DashboardHome() {
         </div>
       )}
     </div>
+  );
+}
+
+/* ─── My tasks ────────────────────────────────────────────────────────────── */
+
+/** The viewer's own tasks; only when something is overdue or due today. */
+function TasksAlert({ tasks: x }: { tasks: DashboardResponse['tasks'] }) {
+  const t = useTranslations('dashboard.tasks');
+  if (!x.overdue && !x.dueToday) return null;
+  return (
+    <Alert variant={x.overdue ? 'destructive' : 'info'}>
+      <ListTodo />
+      <AlertTitle>{t('title', { count: x.open })}</AlertTitle>
+      <AlertDescription>
+        {[
+          x.overdue ? t('overdue', { count: x.overdue }) : null,
+          x.dueToday ? t('today', { count: x.dueToday }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </AlertDescription>
+      <AlertAction>
+        <Button asChild size="sm" variant="outline">
+          <Link href={x.overdue ? '/tasks?due=overdue' : '/tasks?due=today'}>{t('open')}</Link>
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
 

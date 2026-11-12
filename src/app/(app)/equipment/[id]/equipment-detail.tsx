@@ -7,6 +7,7 @@ import {
   CalendarPlus,
   CircleCheck,
   Dumbbell,
+  ListTodo,
   MoreHorizontal,
   Pencil,
   TriangleAlert,
@@ -43,6 +44,7 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatDate } from '@/lib/format';
 import type { EquipmentStatus } from '@/shared';
 
+import { TaskDialog } from '../../tasks/task-dialog';
 import { EquipmentDialog } from '../equipment-dialog';
 import { FaultDialog, ScheduleDialog } from '../maintenance-dialogs';
 import { MaintenanceRows } from '../maintenance-list';
@@ -57,7 +59,7 @@ export function EquipmentDetailView() {
   const save = useSaveEquipment();
   const { uploadPhoto } = useEquipmentActions(id);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [dialog, setDialog] = useState<'edit' | 'fault' | 'schedule' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'fault' | 'schedule' | 'task' | null>(null);
 
   if (isPending || !e) return <Skeleton className="h-[32rem] rounded-2xl" />;
   const retired = e.status === 'RETIRED';
@@ -180,6 +182,9 @@ export function EquipmentDetailView() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => setDialog('task')}>
+                      <ListTodo /> {t('addTask')}
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setDialog('edit')}>
                       <Pencil /> {t('edit')}
                     </DropdownMenuItem>
@@ -249,6 +254,9 @@ export function EquipmentDetailView() {
 
       {dialog === 'edit' ? (
         <EquipmentDialog item={e} categories={list?.categories ?? []} onClose={() => setDialog(null)} />
+      ) : null}
+      {dialog === 'task' ? (
+        <TaskDialog preset={{ equipmentId: e.id }} onClose={() => setDialog(null)} />
       ) : null}
       {dialog === 'fault' ? <FaultDialog equipment={e} onClose={() => setDialog(null)} /> : null}
       {dialog === 'schedule' ? <ScheduleDialog equipment={e} onClose={() => setDialog(null)} /> : null}

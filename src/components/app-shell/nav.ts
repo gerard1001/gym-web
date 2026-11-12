@@ -8,6 +8,7 @@ import {
   Dumbbell,
   FileText,
   LayoutDashboard,
+  ListTodo,
   type LucideIcon,
   Percent,
   Settings,
@@ -28,6 +29,7 @@ export type NavKey =
   | 'groups'
   | 'attendance'
   | 'classes'
+  | 'tasks'
   | 'plans'
   | 'discounts'
   | 'invoices'
@@ -61,6 +63,7 @@ export const NAV: NavGroup[] = [
       { key: 'groups', icon: UsersRound, href: '/groups', permission: 'members.view' },
       { key: 'attendance', icon: CalendarCheck, href: '/attendance', permission: 'members.view' },
       { key: 'classes', icon: CalendarDays, href: '/classes', permission: 'members.view' },
+      { key: 'tasks', icon: ListTodo, href: '/tasks' },
     ],
   },
   {

@@ -20,11 +20,13 @@ import { equipmentKeys } from './keys';
 
 export { equipmentKeys };
 
-export function useEquipmentList(query: EquipmentListQuery) {
+/** Needs equipment.report; pass `enabled = false` for staff without it. */
+export function useEquipmentList(query: EquipmentListQuery, enabled = true) {
   return useQuery({
     queryKey: equipmentKeys.list(query),
     queryFn: () => equipmentApi.list(query),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

@@ -9,6 +9,7 @@ import {
   Camera,
   CreditCard,
   Layers,
+  ListTodo,
   Mail,
   MoreHorizontal,
   Pencil,
@@ -63,6 +64,7 @@ import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } fr
 
 import { MemberClasses } from './member-classes';
 import { MemberNotes } from './member-notes';
+import { TaskDialog } from '../../tasks/task-dialog';
 import { MemberQrDialog } from './member-qr-dialog';
 import { MembershipActions } from './membership-actions';
 import { MergeDialog } from './merge-dialog';
@@ -103,6 +105,7 @@ function Profile({ member }: { member: MemberDetail }) {
   const canPay = useCan('payments.record');
   const canMerge = useCan('members.merge');
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [taskOpen, setTaskOpen] = useState(false);
   const currency = member.subscriptions[0]?.currency ?? 'RWF';
   const { membership } = member;
   const { data: me } = useMe();
@@ -216,6 +219,9 @@ function Profile({ member }: { member: MemberDetail }) {
               </Button>
             }
           />
+          <Button variant="outline" size="icon" aria-label={t('addTask')} onClick={() => setTaskOpen(true)}>
+            <ListTodo />
+          </Button>
           {canArchive && !member.archivedAt ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -306,6 +312,12 @@ function Profile({ member }: { member: MemberDetail }) {
       </Tabs>
 
       <ArchiveDialog member={member} open={archiveOpen} onOpenChange={setArchiveOpen} />
+      {taskOpen ? (
+        <TaskDialog
+          preset={{ member: { id: member.id, fullName: member.fullName, memberNumber: member.memberNumber } }}
+          onClose={() => setTaskOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
