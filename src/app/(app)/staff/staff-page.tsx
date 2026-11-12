@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { Mail, UserPlus, X } from 'lucide-react';
+import { Mail, TriangleAlert, UserPlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -126,6 +126,11 @@ function StaffRow({ member: s, onOpen }: { member: StaffMember; onOpen: () => vo
           <span className="truncate">{s.fullName}</span>
           {s.isYou ? <Badge variant="pop">{t('you')}</Badge> : null}
           {s.status === 'DISABLED' ? <Badge variant="neutral">{t('disabled')}</Badge> : null}
+          {s.needsBranch ? (
+            <Badge variant="warning">
+              <TriangleAlert data-icon="inline-start" /> {t('assignBranch')}
+            </Badge>
+          ) : null}
         </p>
         <p className="truncate text-caption text-muted-foreground">
           {s.email}

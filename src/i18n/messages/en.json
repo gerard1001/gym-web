@@ -1117,7 +1117,9 @@
       "saved": "Access updated",
       "ownerLocked": "The owner always has full access.",
       "selfLocked": "You can't change your own access. Ask another manager.",
-      "cantGrant": "You don't have this permission yourself"
+      "cantGrant": "You don't have this permission yourself",
+      "needsBranchTitle": "This receptionist needs a branch",
+      "needsBranchBody": "Your gym has several branches. Choose the one they work at, then save."
     },
     "profile": {
       "jobTitle": "Job title",
@@ -1129,7 +1131,10 @@
       "notes": "Notes",
       "save": "Save details",
       "saved": "Details saved"
-    }
+    },
+    "assignBranch": "Assign a branch",
+    "chooseBranch": "Choose a branch",
+    "receptionistBranch": "Receptionists work at one branch: they check members in there."
   },
   "settings": {
     "title": "Gym settings",
@@ -1497,7 +1502,7 @@
     "title": "Attendance",
     "subtitle": "Check members in at the door and see who came.",
     "inactiveLink": "Not coming in",
-    "branch": "Branch",
+    "branch": "Show check-ins for",
     "allBranches": "All branches",
     "day": "Day",
     "prevDay": "Previous day",
@@ -1553,7 +1558,11 @@
       "checkedInAt": "{name} checked in at {time}",
       "alreadyInAt": "{name} already checked in at {time}; nothing new recorded",
       "overrideNote": "Let in anyway: {reason}",
-      "visitsLeftAfter": "{count, plural, one {# visit left} other {# visits left}}"
+      "visitsLeftAfter": "{count, plural, one {# visit left} other {# visits left}}",
+      "deskBranch": "Branch this desk is at",
+      "myBranch": "My branch",
+      "recordPayment": "Record payment",
+      "atBranch": "At {branch}"
     },
     "log": {
       "visits": "{count, plural, one {# visit} other {# visits}}",
@@ -1590,6 +1599,20 @@
       "emptyBody": "Every member with a valid membership visited in the last {days} days.",
       "lastVisit": "Last came {when} · {count, plural, one {# day ago} other {# days ago}}",
       "neverCame": "Never checked in"
+    },
+    "banner": {
+      "checkingInAt": "Checking in at",
+      "chooseBranch": "Choose a branch",
+      "open": "Open",
+      "closed": "Closed",
+      "openUntil": "until {time}",
+      "opensAt": "opens {time}",
+      "closedAt": "closed at {time}",
+      "closedToday": "closed today",
+      "closedNow": "closed now",
+      "noHours": "No opening hours set for today",
+      "change": "Change",
+      "pickHint": "Which branch is this desk at? Remembered on this device."
     }
   },
   "classes": {

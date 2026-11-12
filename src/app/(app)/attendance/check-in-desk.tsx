@@ -5,7 +5,9 @@ import {
   CalendarClock,
   Camera,
   CircleCheck,
+  CreditCard,
   DoorOpen,
+  MapPin,
   QrCode,
   RotateCcw,
   Search,
@@ -47,6 +49,7 @@ const looksLikeQr = (text: string) => /^GD\d-\S{6,}$/i.test(text.trim());
  * see what the door says, then check them in — or, when blocked, let them in with a reason
  * (attendance.override) or record that they were turned away.
  */
+/** `branchId` = the branch this desk counts for (sent on the preview and the check-in). */
 export function CheckInDesk({ branchId }: { branchId?: string }) {
   const t = useTranslations('attendance.desk');
   const { data: me } = useMe();
@@ -236,6 +239,7 @@ function DoorPanel({
 }) {
   const t = useTranslations('attendance.desk');
   const canSell = useCan('subscriptions.manage');
+  const canPay = useCan('payments.record');
   const checkIn = useCheckIn();
   const [overriding, setOverriding] = useState(false);
   const [reason, setReason] = useState('');
@@ -286,7 +290,12 @@ function DoorPanel({
           <p className="text-caption tabular-nums opacity-80">
             {view.member.memberNumber} · {formatPhone(view.member.phone)}
           </p>
-          <DoorStatusBadge status={view.status} className="bg-background/70" />
+          {/* everything worth knowing (e.g. owes + outside hours), not only the deciding reason */}
+          <div className="flex flex-wrap gap-1.5">
+            {(view.issues.length ? view.issues : [view.status]).map((issue) => (
+              <DoorStatusBadge key={issue} status={issue} className="bg-background/70" />
+            ))}
+          </div>
         </div>
         <Button variant="ghost" size="icon-sm" aria-label={t('clear')} onClick={onCancel}>
           <X />
@@ -374,18 +383,18 @@ function DoorPanel({
               <CircleCheck data-icon="inline-start" /> {t('checkIn')}
             </Button>
           )}
-          {canSell &&
-          (view.blocked || view.warning) &&
-          !['OWING', 'OUTSIDE_HOURS', 'CLOSED'].includes(view.status) ? (
+          {canSell && view.actions.renew ? (
             <Button asChild size="lg" variant="outline" className="bg-background">
               <Link href={`/members/${view.member.id}/sell`}>
                 <CalendarClock data-icon="inline-start" /> {t('renew')}
               </Link>
             </Button>
           ) : null}
-          {view.balance > 0 ? (
-            <Button asChild size="lg" variant="ghost">
-              <Link href={`/members/${view.member.id}`}>{t('openProfile')}</Link>
+          {view.actions.recordPayment ? (
+            <Button asChild size="lg" variant="outline" className="bg-background">
+              <Link href={`/members/${view.member.id}`}>
+                <CreditCard data-icon="inline-start" /> {canPay ? t('recordPayment') : t('openProfile')}
+              </Link>
             </Button>
           ) : null}
         </div>
@@ -431,6 +440,11 @@ function LastResult({ result, timezone }: { result: CheckInResponse; timezone: s
         {result.outcome === 'CHECKED_IN' && result.membership.visitsLeft !== null
           ? ` · ${t('visitsLeftAfter', { count: result.membership.visitsLeft })}`
           : ''}
+        {result.branch && result.outcome !== 'REFUSED' ? (
+          <span className="mt-1 flex items-center gap-1 font-semibold">
+            <MapPin className="size-3.5" /> {t('atBranch', { branch: result.branch.name })}
+          </span>
+        ) : null}
       </AlertDescription>
     </Alert>
   );

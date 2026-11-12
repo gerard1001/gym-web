@@ -10,6 +10,7 @@ import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
 import { PhoneInput } from '@/components/phone-input';
+import { PrerequisiteAlert } from '@/components/prerequisite-alert';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -149,8 +150,14 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
       },
     );
 
+  const needsBranch = role === 'RECEPTIONIST' && branches.length > 1;
+  const missingBranch = needsBranch && !branchId;
+
   return (
     <FieldGroup>
+      {member.needsBranch ? (
+        <PrerequisiteAlert title={t('needsBranchTitle')}>{t('needsBranchBody')}</PrerequisiteAlert>
+      ) : null}
       {locked ? (
         <Alert variant="info">
           <Lock />
@@ -174,18 +181,18 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
             </SelectContent>
           </Select>
         </Field>
-        <Field>
+        <Field data-invalid={missingBranch}>
           <FieldLabel htmlFor="staff-branch">{t('branch')}</FieldLabel>
           <Select
-            value={branchId ?? 'all'}
+            value={branchId ?? (needsBranch ? '' : 'all')}
             onValueChange={(v) => setBranchId(v === 'all' ? null : v)}
             disabled={locked}
           >
             <SelectTrigger id="staff-branch" className="w-full">
-              <SelectValue />
+              <SelectValue placeholder={ts('chooseBranch')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{ts('allBranches')}</SelectItem>
+              {needsBranch ? null : <SelectItem value="all">{ts('allBranches')}</SelectItem>}
               {branches.map((b) => (
                 <SelectItem key={b.id} value={b.id}>
                   {b.name}
@@ -193,6 +200,13 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
               ))}
             </SelectContent>
           </Select>
+          {needsBranch ? (
+            <FieldDescription
+              className={missingBranch ? 'font-semibold text-warning-soft-foreground' : undefined}
+            >
+              {ts('receptionistBranch')}
+            </FieldDescription>
+          ) : null}
         </Field>
       </div>
 
@@ -207,7 +221,7 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
       <div className="space-y-2">
         <p className="font-bold">{t('permissions')}</p>
         <p className="text-caption text-muted-foreground">{t('permissionsHint')}</p>
-        <ul className="divide-y rounded-xl border overflow-hidden">
+        <ul className="divide-y overflow-hidden rounded-xl border">
           {PERMISSIONS.map((p) => {
             const on = member.role === 'OWNER' || allowed(p);
             const changed = grants.has(p) ? 'added' : revokes.has(p) ? 'removed' : null;
@@ -242,7 +256,12 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
       </div>
 
       {locked ? null : (
-        <Button loading={update.isPending} onClick={save} className="w-full">
+        <Button
+          loading={update.isPending}
+          disabled={missingBranch && !locked}
+          onClick={save}
+          className="w-full"
+        >
           {t('save')}
         </Button>
       )}

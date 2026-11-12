@@ -12,9 +12,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCan, useMe } from '@/features/auth/queries';
 import { useBranches } from '@/features/branches/queries';
+import { useDeviceSetting } from '@/hooks/use-device-setting';
 import { formatDate } from '@/lib/format';
 import { addDays, todayInTimezone } from '@/shared';
 
+import { BranchBanner } from './branch-banner';
 import { CheckInDesk } from './check-in-desk';
 
 const RESULTS = ['all', 'allowed', 'refused', 'voided'] as const;
@@ -39,6 +41,15 @@ export function AttendancePage() {
   const branchId = params.branch || undefined;
   const setDate = (d: string) => void setParams({ date: d === today ? null : d, page: null });
 
+  // the branch this desk checks in at: a locked receptionist's own branch; otherwise this
+  // device's choice, else the staff member's branch, else the only branch
+  const [stored, setStored] = useDeviceSetting(`gymdesk.deskBranch.${me?.tenant?.id ?? ''}`);
+  const locked = !!me?.branchLocked && !!me.branch;
+  const valid = (id: string | null | undefined) => (id && branches.some((b) => b.id === id) ? id : null);
+  const deskBranch = locked
+    ? me!.branch!.id
+    : (valid(stored) ?? valid(me?.branch?.id) ?? (branches.length === 1 ? branches[0]!.id : null));
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -52,6 +63,16 @@ export function AttendancePage() {
           </Button>
         }
       />
+
+      {canCheckIn && branches.length ? (
+        <BranchBanner
+          branches={branches}
+          branchId={deskBranch}
+          locked={locked}
+          onChange={setStored}
+          timeZone={me?.tenant?.timezone ?? 'Africa/Kigali'}
+        />
+      ) : null}
 
       {branches.length > 1 ? (
         <Select
@@ -73,7 +94,7 @@ export function AttendancePage() {
       ) : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        {canCheckIn ? <CheckInDesk branchId={branchId} /> : null}
+        {canCheckIn ? <CheckInDesk branchId={deskBranch ?? undefined} /> : null}
 
         <div className={canCheckIn ? 'space-y-3' : 'space-y-3 lg:col-span-2'}>
           <div className="flex flex-wrap items-center gap-2">
