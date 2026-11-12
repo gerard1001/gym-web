@@ -31,7 +31,9 @@
   --pop-foreground: var(--brand-950);
   --secondary: var(--neutral-200);
   --secondary-foreground: var(--neutral-800);
-  --muted: var(--neutral-100);
+  /* one step darker than --background, so muted fills (tab strips, tracks, skeletons, ghost
+     hovers) still show when they sit directly on the page */
+  --muted: var(--neutral-200);
   --muted-foreground: var(--neutral-600);
   /* shadcn's "accent" = hover/focus tint for menu items, not a brand colour */
   --accent: var(--brand-50);
