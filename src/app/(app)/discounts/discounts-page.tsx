@@ -181,7 +181,11 @@ export function DiscountsPage() {
         <DiscountDialog discount={editing.item} onClose={() => setEditing(null)} />
       ) : null}
       {editing?.kind === 'promotion' ? (
-        <PromotionDialog promotion={editing.item} onClose={() => setEditing(null)} />
+        <PromotionDialog
+          promotion={editing.item}
+          onClose={() => setEditing(null)}
+          onCreateDiscount={() => setEditing({ kind: 'discount' })}
+        />
       ) : null}
     </div>
   );

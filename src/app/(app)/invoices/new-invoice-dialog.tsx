@@ -1,11 +1,13 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
+import { PrerequisiteAlert } from '@/components/prerequisite-alert';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -18,7 +20,16 @@ import { useInvoiceMutations } from '@/features/invoices/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 
 /** Bill an account's unpaid memberships (optionally only those starting in a period). */
-export function NewInvoiceDialog({ accountId, onClose }: { accountId: string | null; onClose: () => void }) {
+export function NewInvoiceDialog({
+  accountId,
+  onClose,
+  onCreateAccount,
+}: {
+  accountId: string | null;
+  onClose: () => void;
+  /** Shown when the gym has no billing account yet: open "New billing account" instead. */
+  onCreateAccount?: () => void;
+}) {
   const t = useTranslations('invoices.form');
   const tc = useTranslations('common');
   const router = useRouter();
@@ -65,70 +76,90 @@ export function NewInvoiceDialog({ accountId, onClose }: { accountId: string | n
           <ResponsiveDialogClose>
             <Button variant="outline">{tc('cancel')}</Button>
           </ResponsiveDialogClose>
-          <Button loading={create.isPending} disabled={!account} onClick={submit}>
-            {t('submit')}
-          </Button>
+          {accounts && !accounts.length ? null : (
+            <Button loading={create.isPending} disabled={!account} onClick={submit}>
+              {t('submit')}
+            </Button>
+          )}
         </>
       }
     >
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="ni-account">{t('account')}</FieldLabel>
-          {accounts?.length ? (
-            <Select value={account} onValueChange={setAccount}>
-              <SelectTrigger id="ni-account" className="w-full">
-                <SelectValue placeholder={t('account')} />
-              </SelectTrigger>
-              <SelectContent>
-                {accounts.map((a) => (
-                  <SelectItem key={a.id} value={a.id}>
-                    {a.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <p className="text-caption text-muted-foreground">{t('noAccounts')}</p>
-          )}
-        </Field>
-        <div className="grid grid-cols-2 gap-4">
+      {accounts && !accounts.length ? (
+        <PrerequisiteAlert
+          title={t('noAccountsTitle')}
+          action={
+            onCreateAccount ? (
+              <Button size="sm" variant="outline" onClick={onCreateAccount}>
+                <Plus data-icon="inline-start" /> {t('createAccount')}
+              </Button>
+            ) : null
+          }
+        >
+          {t('noAccounts')}
+        </PrerequisiteAlert>
+      ) : (
+        <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="ni-from">{t('periodStart')}</FieldLabel>
+            <FieldLabel htmlFor="ni-account">{t('account')}</FieldLabel>
+            {accounts?.length ? (
+              <Select value={account} onValueChange={setAccount}>
+                <SelectTrigger id="ni-account" className="w-full">
+                  <SelectValue placeholder={t('account')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {accounts.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
+          </Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field>
+              <FieldLabel htmlFor="ni-from">{t('periodStart')}</FieldLabel>
+              <Input
+                id="ni-from"
+                type="date"
+                value={periodStart}
+                onChange={(e) => setPeriodStart(e.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="ni-to">{t('periodEnd')}</FieldLabel>
+              <Input
+                id="ni-to"
+                type="date"
+                value={periodEnd}
+                onChange={(e) => setPeriodEnd(e.target.value)}
+              />
+            </Field>
+          </div>
+          <FieldDescription>{t('periodHint')}</FieldDescription>
+          <Field>
+            <FieldLabel htmlFor="ni-due">{t('dueDate')}</FieldLabel>
             <Input
-              id="ni-from"
+              id="ni-due"
               type="date"
-              value={periodStart}
-              onChange={(e) => setPeriodStart(e.target.value)}
+              className="max-w-xs"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="ni-to">{t('periodEnd')}</FieldLabel>
-            <Input id="ni-to" type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
+            <FieldLabel htmlFor="ni-notes">{t('notes')}</FieldLabel>
+            <Textarea id="ni-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </Field>
-        </div>
-        <FieldDescription>{t('periodHint')}</FieldDescription>
-        <Field>
-          <FieldLabel htmlFor="ni-due">{t('dueDate')}</FieldLabel>
-          <Input
-            id="ni-due"
-            type="date"
-            className="max-w-xs"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="ni-notes">{t('notes')}</FieldLabel>
-          <Textarea id="ni-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </Field>
-        <Field orientation="horizontal">
-          <FieldContent>
-            <FieldLabel htmlFor="ni-issue">{t('issueNow')}</FieldLabel>
-          </FieldContent>
-          <Switch id="ni-issue" checked={issue} onCheckedChange={setIssue} />
-        </Field>
-        <FormError message={error ?? undefined} />
-      </FieldGroup>
+          <Field orientation="horizontal">
+            <FieldContent>
+              <FieldLabel htmlFor="ni-issue">{t('issueNow')}</FieldLabel>
+            </FieldContent>
+            <Switch id="ni-issue" checked={issue} onCheckedChange={setIssue} />
+          </Field>
+          <FormError message={error ?? undefined} />
+        </FieldGroup>
+      )}
     </ResponsiveDialog>
   );
 }

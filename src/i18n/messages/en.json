@@ -874,7 +874,7 @@
     "title": "Sell a membership",
     "subtitle": "to {name}",
     "choosePlan": "Choose a plan",
-    "noPlans": "No plans yet. Create one first.",
+    "noPlans": "Add at least one plan, like Monthly or Day pass, with its price.",
     "managePlans": "Manage plans",
     "start": "Starts",
     "startModes": {
@@ -941,7 +941,9 @@
     "unused": "{days, plural, one {# unused day} other {# unused days}} worth about {value}. Consider a discount or special price.",
     "stackReason": "Why both?",
     "stackReasonPlaceholder": "Gym membership plus the dance class pass",
-    "chooseOverlap": "Choose how to handle the overlap first."
+    "chooseOverlap": "Choose how to handle the overlap first.",
+    "noPlansTitle": "There are no plans to sell yet",
+    "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass."
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -1356,7 +1358,10 @@
       "save": "Save promotion",
       "createTitle": "New promotion",
       "editTitle": "Edit {name}",
-      "noDiscounts": "Create a discount first."
+      "noDiscounts": "A promotion gives one of your discounts, e.g. a code for 10% off. Create the discount, then set up the promotion.",
+      "noDiscountsTitle": "You need a discount first",
+      "noDiscountsShort": "No active discount to choose.",
+      "createDiscount": "Create a discount"
     }
   },
   "audit": {
@@ -1474,7 +1479,11 @@
       "stacked": "runs alongside",
       "invoice": "Bill the paying account on one invoice",
       "invoiceHint": "Creates and issues an invoice to {account}.",
-      "noPlans": "No plans yet."
+      "noPlans": "No plans yet.",
+      "noPlansTitle": "There are no plans to sell yet",
+      "noPlansBody": "Add at least one plan, like Monthly or Day pass, with its price.",
+      "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
+      "managePlans": "Go to plans"
     }
   },
   "attendance": {
@@ -1872,7 +1881,7 @@
       "emptyBody": "Messages sent to members show here with what happened to them.",
       "marketing": "Offer",
       "test": "Test",
-      "automatic": "Automatic",
+      "automatic": "Reminder",
       "template": "Template {sid}",
       "by": "Sent by {name}",
       "qrCode": "QR card",
@@ -1936,7 +1945,8 @@
       "sendTest": "Send test",
       "testSent": "Test message sent",
       "testFailed": "Test failed: {reason}",
-      "templates": "Edit message templates"
+      "templates": "Edit message templates",
+      "reminders": "Automatic reminders"
     },
     "templates": {
       "back": "Messages",
@@ -1983,7 +1993,115 @@
         "saved": "Template saved"
       }
     },
-    "templatesLink": "Templates"
+    "templatesLink": "Templates",
+    "reminders": {
+      "back": "Messages",
+      "title": "Automatic reminders",
+      "subtitle": "Messages that go out by themselves: before a membership ends, when money is owed, on birthdays, after a payment.",
+      "logOnly": "Messaging isn't connected yet, so reminders are only written to the server log.",
+      "rulesOfThumb": "Each member gets each reminder once, and at most one renewal or payment nudge a day. Members who opted out are skipped; WhatsApp falls back to SMS where you allow it.",
+      "new": "Add reminder",
+      "previewAll": "Preview what's due",
+      "emptyTitle": "No automatic reminders yet",
+      "emptyBody": "Start with the recommended set: 7 and 1 days before a membership ends, the day after it ends, every 7 days while money is owed, after 14 days without a visit, receipts and welcome messages.",
+      "starter": "Add the recommended reminders",
+      "starterAdded": "Reminders added",
+      "starterNote": "They're switched on and start at 09:00 gym time. Preview them first if you like.",
+      "orSms": "(or SMS)",
+      "rightAway": "Right after it happens",
+      "at": "Daily from {time}",
+      "lastRun": "Last run {date}: {count, plural, =0 {nothing sent} one {# sent} other {# sent}}",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "turnedOn": "Reminder on",
+      "turnedOff": "Reminder off",
+      "actions": "Actions",
+      "edit": "Edit",
+      "preview": "Preview",
+      "runNow": "Send now",
+      "runAll": "Send everything that's due now",
+      "delete": "Delete",
+      "deleted": "Reminder deleted",
+      "confirmTitle": "Send reminders now?",
+      "confirmAll": "Every reminder that's switched on goes out now to the members it's due for, without waiting for its time. Members who already got it are skipped.",
+      "confirmOne": "\"{rule}\" goes out now to the members it's due for. Members who already got it are skipped.",
+      "sendNow": "Send now",
+      "triggers": {
+        "EXPIRING": {
+          "name": "Membership ending soon",
+          "when": "{days, plural, =0 {On the last day of a membership} one {# day before a membership ends} other {# days before a membership ends}}"
+        },
+        "EXPIRED": {
+          "name": "Membership ended",
+          "when": "{days, plural, =0 {The day a membership ends} one {# day after a membership ended} other {# days after a membership ended}}"
+        },
+        "BALANCE_DUE": {
+          "name": "Balance owed",
+          "when": "{days, plural, one {Every day while money is owed} other {Every # days while money is owed}}"
+        },
+        "INACTIVE": {
+          "name": "Not coming in",
+          "when": "{days, plural, one {After # day without a visit} other {After # days without a visit}}"
+        },
+        "BIRTHDAY": {
+          "name": "Birthday",
+          "when": "On the member's birthday"
+        },
+        "RECEIPT": {
+          "name": "Payment receipt",
+          "when": "After a payment is recorded"
+        },
+        "WELCOME": {
+          "name": "Welcome",
+          "when": "After a new member registers"
+        }
+      },
+      "form": {
+        "createTitle": "Add a reminder",
+        "editTitle": "Edit \"{trigger}\" reminder",
+        "trigger": "When",
+        "days": {
+          "EXPIRING": "Days before the end",
+          "EXPIRED": "Days after the end",
+          "INACTIVE": "Days without a visit",
+          "BALANCE_DUE": "Repeat every (days)"
+        },
+        "daysHint": {
+          "EXPIRING": "0 = on the last day.",
+          "EXPIRED": "1 = the day after it ended.",
+          "INACTIVE": "Only members whose membership is still valid.",
+          "BALANCE_DUE": "Sent again every this many days until it's paid."
+        },
+        "channel": "Send by",
+        "smsFallback": "Use SMS when WhatsApp isn't possible",
+        "template": "Message",
+        "defaultTemplate": "The usual message for this reminder",
+        "templateHint": "Edit the words on the Templates page.",
+        "off": "off",
+        "sendHour": "Send from (gym time)",
+        "on": "On",
+        "offLabel": "Off: saved but not sent",
+        "save": "Save reminder",
+        "saved": "Reminder saved"
+      },
+      "result": {
+        "previewTitle": "What would go out now",
+        "previewBody": "Nothing was sent. Up to 50 members are shown per reminder.",
+        "runTitle": "Reminders sent",
+        "runBody": "Here's what happened.",
+        "noRules": "No reminders are switched on.",
+        "due": "Due",
+        "sent": "Sent",
+        "failed": "Failed",
+        "skipped": "Skipped (opted out)",
+        "retryLater": "Will retry",
+        "alreadySent": "Already sent",
+        "waiting": "Waiting (another reminder today)",
+        "unreachable": "Can't be reached"
+      }
+    },
+    "remindersLink": "Reminders"
   },
   "refunds": {
     "title": "Refunds",
@@ -2102,7 +2220,7 @@
     "form": {
       "title": "New invoice",
       "account": "Billing account",
-      "noAccounts": "Create a billing account first.",
+      "noAccounts": "Invoices are sent to a billing account: a company or group organiser who pays for members. Create one, add its members, then come back to bill it.",
       "periodStart": "Period from",
       "periodEnd": "Period to",
       "periodHint": "Optional. Bills memberships starting in this period.",
@@ -2110,7 +2228,9 @@
       "notes": "Notes",
       "issueNow": "Issue right away (skip the draft)",
       "submit": "Create invoice",
-      "created": "Invoice created"
+      "created": "Invoice created",
+      "noAccountsTitle": "You need a billing account first",
+      "createAccount": "Create a billing account"
     },
     "accounts": {
       "new": "New billing account",

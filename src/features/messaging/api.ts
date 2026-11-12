@@ -3,6 +3,8 @@ import type {
   MemberConsent,
   MessageTemplateList,
   OkResponse,
+  ReminderRule,
+  ReminderRunResult,
   TemplateKey,
   TemplatePreview,
   MessageList,
@@ -14,6 +16,9 @@ import type {
   sendMemberMessageSchema,
   testMessageSchema,
   customTemplateSchema,
+  reminderRuleSchema,
+  runRemindersSchema,
+  updateReminderRuleSchema,
   templatePreviewSchema,
   updateBuiltinTemplateSchema,
   updateCustomTemplateSchema,
@@ -27,6 +32,9 @@ export type BuiltinTemplateUpdate = z.input<typeof updateBuiltinTemplateSchema>;
 export type CustomTemplateInput = z.input<typeof customTemplateSchema>;
 export type CustomTemplateUpdate = z.input<typeof updateCustomTemplateSchema>;
 export type PreviewInput = z.input<typeof templatePreviewSchema>;
+export type ReminderRuleInput = z.input<typeof reminderRuleSchema>;
+export type ReminderRuleUpdate = z.input<typeof updateReminderRuleSchema>;
+export type RunRemindersInput = z.input<typeof runRemindersSchema>;
 export type MessageListQuery = Partial<z.input<typeof messageListQuerySchema>>;
 
 /** WhatsApp and SMS to members. A provider error comes back as a FAILED message, not an HTTP error. */
@@ -56,4 +64,16 @@ export const messagingApi = {
   updateCustom: (id: string, body: CustomTemplateUpdate) =>
     api.patch<OkResponse>(`/message-templates/custom/${id}`, body),
   deleteCustom: (id: string) => api.delete<OkResponse>(`/message-templates/custom/${id}`),
+
+  /** Automatic reminders; changing them needs settings.manage. */
+  reminderRules: () => api.get<ReminderRule[]>('/reminder-rules'),
+  createRule: (body: ReminderRuleInput) => api.post<ReminderRule>('/reminder-rules', body),
+  updateRule: (id: string, body: ReminderRuleUpdate) =>
+    api.patch<ReminderRule>(`/reminder-rules/${id}`, body),
+  deleteRule: (id: string) => api.delete<OkResponse>(`/reminder-rules/${id}`),
+  /** The recommended set (active); only while the gym has no rules (409 RULES_EXIST). */
+  starterRules: (channel: 'WHATSAPP' | 'SMS') =>
+    api.post<ReminderRule[]>('/reminder-rules/starter-set', { channel }),
+  /** Send what is due now (ignores the send hour), or with dryRun only list it. Safe to repeat. */
+  runReminders: (body: RunRemindersInput) => api.post<ReminderRunResult>('/reminders/run', body),
 };

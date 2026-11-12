@@ -11,6 +11,9 @@ import {
   type CustomTemplateUpdate,
   type MessageListQuery,
   type PreviewInput,
+  type ReminderRuleInput,
+  type ReminderRuleUpdate,
+  type RunRemindersInput,
   type SendMessageInput,
   type TestMessageInput,
   messagingApi,
@@ -117,6 +120,36 @@ export function useTemplateMutations() {
     deleteCustom: useMutation({
       mutationFn: (id: string) => messagingApi.deleteCustom(id),
       onSuccess: refetch,
+    }),
+  };
+}
+
+export function useReminderRules() {
+  return useQuery({ queryKey: messagingKeys.reminders(), queryFn: messagingApi.reminderRules });
+}
+
+export function useReminderMutations() {
+  const qc = useQueryClient();
+  const refetch = () => qc.invalidateQueries({ queryKey: messagingKeys.reminders() });
+  return {
+    create: useMutation({
+      mutationFn: (body: ReminderRuleInput) => messagingApi.createRule(body),
+      onSuccess: refetch,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: ReminderRuleUpdate }) =>
+        messagingApi.updateRule(id, body),
+      onSuccess: refetch,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => messagingApi.deleteRule(id), onSuccess: refetch }),
+    starter: useMutation({
+      mutationFn: (channel: 'WHATSAPP' | 'SMS') => messagingApi.starterRules(channel),
+      onSuccess: refetch,
+    }),
+    /** A real run sends messages: refresh the log and the rules' "last sent". */
+    run: useMutation({
+      mutationFn: (body: RunRemindersInput) => messagingApi.runReminders(body),
+      onSuccess: (r) => (r.dryRun ? undefined : qc.invalidateQueries({ queryKey: messagingKeys.all })),
     }),
   };
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -259,9 +260,14 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
               <Field data-invalid={!!errors.repeat?.until}>
                 <FieldLabel htmlFor="s-until">{t('until')}</FieldLabel>
                 <Input id="s-until" type="date" min={date} {...register('repeat.until')} />
-                <FieldDescription>
-                  {count > MAX_SESSIONS ? t('tooMany', { max: MAX_SESSIONS }) : t('willCreate', { count })}
-                </FieldDescription>
+                {count > MAX_SESSIONS || count === 0 ? (
+                  <p className="flex items-center gap-1.5 text-caption font-semibold text-destructive-soft-foreground">
+                    <TriangleAlert className="size-3.5 shrink-0" />
+                    {count > MAX_SESSIONS ? t('tooMany', { max: MAX_SESSIONS }) : t('willCreate', { count })}
+                  </p>
+                ) : (
+                  <FieldDescription>{t('willCreate', { count })}</FieldDescription>
+                )}
                 <FieldError errors={[errors.repeat?.until]} />
               </Field>
             </div>

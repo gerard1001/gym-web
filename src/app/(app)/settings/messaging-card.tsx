@@ -64,9 +64,14 @@ export function MessagingCard() {
               {status.provider === 'log' ? t('logOnly') : t('provider', { provider: status.provider })} ·{' '}
               {t('usage', { sent: status.sentToday, limit: status.dailyLimit })}
             </p>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/messages/templates">{t('templates')}</Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/messages/templates">{t('templates')}</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/messages/reminders">{t('reminders')}</Link>
+              </Button>
+            </div>
             <form
               className="space-y-3 rounded-xl bg-muted/50 p-3"
               onSubmit={(e) => {

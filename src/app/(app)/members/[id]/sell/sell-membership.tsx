@@ -31,6 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { PrerequisiteAlert } from '@/components/prerequisite-alert';
 import { useCan } from '@/features/auth/queries';
 import { useSaleDiscounts } from '@/features/discounts/queries';
 import { useMember } from '@/features/members/queries';
@@ -133,6 +134,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const router = useRouter();
   const canOverride = useCan('subscriptions.override_price');
   const canAdjust = useCan('subscriptions.adjust');
+  const canManagePlans = useCan('plans.manage');
   const canPay = useCan('payments.record');
   const sell = useSellMembership(member.id);
   const [state, setState] = useState<SaleState>(INITIAL);
@@ -209,15 +211,18 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
             </CardHeader>
             <CardContent>
               {plans.length === 0 ? (
-                <Alert variant="info">
-                  <Info />
-                  <AlertDescription>
-                    {t('noPlans')}{' '}
-                    <Link href="/plans" className="font-bold underline">
-                      {t('managePlans')}
-                    </Link>
-                  </AlertDescription>
-                </Alert>
+                <PrerequisiteAlert
+                  title={t('noPlansTitle')}
+                  action={
+                    canManagePlans ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/plans">{t('managePlans')}</Link>
+                      </Button>
+                    ) : null
+                  }
+                >
+                  {canManagePlans ? t('noPlans') : t('noPlansAsk')}
+                </PrerequisiteAlert>
               ) : (
                 <div role="radiogroup" className="space-y-4">
                   {plans.map((plan) => (

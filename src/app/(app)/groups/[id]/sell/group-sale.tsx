@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { PrerequisiteAlert } from '@/components/prerequisite-alert';
 import { useCan, useMe } from '@/features/auth/queries';
 import type { GroupSaleInput } from '@/features/groups/api';
 import { useGroup, useGroupSale } from '@/features/groups/queries';
@@ -50,6 +51,7 @@ function SaleForm({ group, plans }: { group: GroupDetail; plans: Plan[] }) {
   const t = useTranslations('groups.sale');
   const ts = useTranslations('sell');
   const canAdjust = useCan('subscriptions.adjust');
+  const canManagePlans = useCan('plans.manage');
   const currency = useMe().data?.tenant?.currency ?? 'RWF';
   const sale = useGroupSale(group.id);
   const current = group.members.filter((m) => !m.leftAt);
@@ -142,7 +144,18 @@ function SaleForm({ group, plans }: { group: GroupDetail; plans: Plan[] }) {
             </CardHeader>
             <CardContent>
               {plans.length === 0 ? (
-                <p className="text-body text-muted-foreground">{t('noPlans')}</p>
+                <PrerequisiteAlert
+                  title={t('noPlansTitle')}
+                  action={
+                    canManagePlans ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/plans">{t('managePlans')}</Link>
+                      </Button>
+                    ) : null
+                  }
+                >
+                  {canManagePlans ? t('noPlansBody') : t('noPlansAsk')}
+                </PrerequisiteAlert>
               ) : (
                 <div role="radiogroup" className="space-y-4">
                   {plans.map((plan) => (

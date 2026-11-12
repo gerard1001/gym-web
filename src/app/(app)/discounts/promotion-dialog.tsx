@@ -1,12 +1,14 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
+import { PrerequisiteAlert } from '@/components/prerequisite-alert';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +31,16 @@ type FormIn = z.input<typeof promotionSchema>;
 type FormOut = z.output<typeof promotionSchema>;
 
 /** A campaign around a discount: with a code staff type in, or automatic for eligible sales. */
-export function PromotionDialog({ promotion: p, onClose }: { promotion?: Promotion; onClose: () => void }) {
+export function PromotionDialog({
+  promotion: p,
+  onClose,
+  onCreateDiscount,
+}: {
+  promotion?: Promotion;
+  onClose: () => void;
+  /** Shown when there is no active discount yet: open "New discount" instead. */
+  onCreateDiscount?: () => void;
+}) {
   const t = useTranslations('discounts');
   const tf = useTranslations('discounts.promoForm');
   const td = useTranslations('discounts.form');
@@ -94,6 +105,20 @@ export function PromotionDialog({ promotion: p, onClose }: { promotion?: Promoti
     >
       <form onSubmit={submit} noValidate className="max-h-[65dvh] overflow-y-auto pb-1">
         <FieldGroup>
+          {discounts && !options.length ? (
+            <PrerequisiteAlert
+              title={tf('noDiscountsTitle')}
+              action={
+                onCreateDiscount ? (
+                  <Button size="sm" variant="outline" type="button" onClick={onCreateDiscount}>
+                    <Plus data-icon="inline-start" /> {tf('createDiscount')}
+                  </Button>
+                ) : null
+              }
+            >
+              {tf('noDiscounts')}
+            </PrerequisiteAlert>
+          ) : null}
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="p-name">{tf('name')}</FieldLabel>
             <Input id="p-name" placeholder={tf('namePlaceholder')} {...register('name')} />
@@ -132,7 +157,9 @@ export function PromotionDialog({ promotion: p, onClose }: { promotion?: Promoti
                     </SelectContent>
                   </Select>
                 ) : (
-                  <p className="text-caption text-muted-foreground">{tf('noDiscounts')}</p>
+                  <p className="text-caption font-semibold text-warning-soft-foreground">
+                    {tf('noDiscountsShort')}
+                  </p>
                 )}
                 <FieldError errors={[errors.discountId]} />
               </Field>

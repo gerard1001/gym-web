@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   SkipForward,
+  TriangleAlert,
   Undo2,
   Users,
   X,
@@ -192,9 +193,14 @@ export function ImportJob() {
                   </a>
                 </Button>
               ) : null}
-              <span className="text-caption text-muted-foreground">
-                {job.counts.invalid ? t('invalidLeft', { count: job.counts.invalid }) : t('allChecked')}
-              </span>
+              {job.counts.invalid ? (
+                <span className="flex items-center gap-1.5 text-caption font-semibold text-warning-soft-foreground">
+                  <TriangleAlert className="size-4 shrink-0" />{' '}
+                  {t('invalidLeft', { count: job.counts.invalid })}
+                </span>
+              ) : (
+                <span className="text-caption text-muted-foreground">{t('allChecked')}</span>
+              )}
               <Button size="lg" variant="pop" disabled={count === 0} loading={run.isPending} onClick={start}>
                 {run.isPending ? null : <Play data-icon="inline-start" />}
                 {status === 'COMPLETED_WITH_ERRORS' ? t('runAgain', { count }) : t('run', { count })}

@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Info } from 'lucide-react';
+import { BellRing, FileText, Info } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
@@ -57,11 +57,18 @@ export function MessagesPage() {
         title={t('title')}
         description={t('subtitle')}
         actions={
-          <Button asChild variant="outline">
-            <Link href="/messages/templates">
-              <FileText data-icon="inline-start" /> {t('templatesLink')}
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/messages/reminders">
+                <BellRing data-icon="inline-start" /> {t('remindersLink')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/messages/templates">
+                <FileText data-icon="inline-start" /> {t('templatesLink')}
+              </Link>
+            </Button>
+          </>
         }
       />
       {status?.provider === 'log' ? (

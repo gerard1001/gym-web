@@ -54,6 +54,7 @@ export function InvoicesPage() {
     { history: 'replace' },
   );
   const [newInvoiceFor, setNewInvoiceFor] = useState<string | null | undefined>(undefined);
+  const [creatingAccount, setCreatingAccount] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -93,8 +94,17 @@ export function InvoicesPage() {
       )}
 
       {newInvoiceFor !== undefined ? (
-        <NewInvoiceDialog accountId={newInvoiceFor} onClose={() => setNewInvoiceFor(undefined)} />
+        <NewInvoiceDialog
+          accountId={newInvoiceFor}
+          onClose={() => setNewInvoiceFor(undefined)}
+          onCreateAccount={() => {
+            setNewInvoiceFor(undefined);
+            void setParams({ tab: 'accounts' });
+            setCreatingAccount(true);
+          }}
+        />
       ) : null}
+      {creatingAccount ? <AccountDialog onClose={() => setCreatingAccount(false)} /> : null}
     </div>
   );
 }

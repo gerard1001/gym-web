@@ -1,6 +1,6 @@
 'use client';
 
-import { Info, MessageCircle, MessageSquare, Send } from 'lucide-react';
+import { Clock, Info, MessageCircle, MessageSquare, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -169,10 +169,13 @@ export function SendMessageDialog({
             </ToggleGroup>
           ) : null}
           {current === 'WHATSAPP' ? (
-            <p className="text-caption text-muted-foreground">
-              {t('whatsapp24h')}
-              {status.channels.WHATSAPP.sandbox ? ` ${t('sandbox')}` : ''}
-            </p>
+            <Alert variant={status.channels.WHATSAPP.sandbox ? 'warning' : 'info'}>
+              <Clock />
+              <AlertDescription>
+                {t('whatsapp24h')}
+                {status.channels.WHATSAPP.sandbox ? ` ${t('sandbox')}` : ''}
+              </AlertDescription>
+            </Alert>
           ) : null}
           {usable.length ? (
             <Field>
