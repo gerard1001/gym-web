@@ -111,7 +111,7 @@ export function RuleDialog({ rule, onClose }: { rule?: ReminderRule; onClose: ()
         </>
       }
     >
-      <div className="max-h-[65dvh] space-y-4 overflow-y-auto pb-1">
+      <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-x-hidden overflow-y-auto px-1 pb-1">
         {!rule ? (
           <Field>
             <FieldLabel htmlFor="r-trigger">{t('trigger')}</FieldLabel>

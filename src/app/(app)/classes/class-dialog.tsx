@@ -87,7 +87,11 @@ export function ClassDialog({ gymClass: c, onClose }: { gymClass?: GymClass; onC
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="max-h-[65dvh] overflow-y-auto pb-1">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="-mx-1 max-h-[65dvh] overflow-x-hidden overflow-y-auto px-1 pb-1"
+      >
         <FieldGroup>
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="c-name">{t('name')}</FieldLabel>

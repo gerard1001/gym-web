@@ -14,7 +14,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { getFeaturedGyms, getPublicCities, getPublicStats } from '@/features/public/server';
 
-import { GymCard } from './_components/gym-card';
+import { GymCard } from '../_components/gym-card';
 
 const FEATURES = [
   { key: 'members', icon: Users },
@@ -34,33 +34,34 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-brand-900 text-white">
-        <div className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-6 sm:py-24">
-          <div className="max-w-2xl space-y-4">
+      <section className="relative isolate overflow-hidden bg-linear-to-b from-brand-950 via-brand-900 to-brand-800 text-white">
+        <HeroBackdrop />
+        <div className="relative mx-auto max-w-6xl space-y-9 px-4 pt-36 pb-20 sm:px-6 sm:pt-44 sm:pb-28">
+          <div className="max-w-3xl space-y-5">
             <p className="overline text-pop-400">{t('eyebrow')}</p>
-            <h1 className="text-h1 text-balance sm:text-display">{t('title')}</h1>
-            <p className="text-title font-normal text-white/80">{t('body')}</p>
+            <h1 className="text-hero text-balance">{t('title')}</h1>
+            <p className="max-w-2xl text-h3 font-normal text-white/80">{t('body')}</p>
           </div>
           {/* a plain GET form: works before any JavaScript loads */}
-          <form action="/gyms" className="flex max-w-2xl flex-col gap-2 sm:flex-row">
-            <label className="flex h-12 flex-1 items-center gap-2 rounded-xl bg-white px-4 text-foreground">
+          <form action="/gyms" className="flex max-w-3xl flex-col gap-2 sm:flex-row">
+            <label className="flex h-14 flex-1 items-center gap-2 rounded-xl bg-white px-4 text-foreground">
               <Search className="size-5 shrink-0 text-muted-foreground" />
               <span className="sr-only">{t('searchLabel')}</span>
               <input
                 name="q"
                 type="search"
                 placeholder={t('searchPlaceholder')}
-                className="h-full w-full bg-transparent text-body outline-none placeholder:text-muted-foreground"
+                className="h-full w-full bg-transparent text-title font-normal outline-none placeholder:text-muted-foreground"
               />
             </label>
-            <Button type="submit" size="lg" variant="pop" className="h-12">
+            <Button type="submit" size="lg" variant="pop" className="h-14">
               {t('search')}
             </Button>
             <Button
               asChild
               size="lg"
               variant="outline"
-              className="h-12 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="h-14 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
             >
               <Link href="/gyms?near=me">
                 <LocateFixed data-icon="inline-start" /> {t('nearMe')}
@@ -68,7 +69,7 @@ export default async function HomePage() {
             </Button>
           </form>
           {stats && stats.listedGyms > 0 ? (
-            <p className="text-body text-white/70">
+            <p className="text-title font-semibold text-white/75">
               {t('stats', { gyms: stats.listedGyms, cities: stats.cities })}
             </p>
           ) : null}
@@ -141,5 +142,35 @@ export default async function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+/**
+ * Decoration only: a soft gold glow, a dot grid fading out of the top-right corner and faint
+ * grid lines in the bottom-left. Colours come from the palette tokens.
+ */
+function HeroBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute -top-40 right-[-10%] size-[36rem] rounded-full bg-pop-400/15 blur-3xl" />
+      <div className="absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-brand-500/20 blur-3xl" />
+      <div
+        className="absolute top-0 right-0 h-80 w-[28rem] max-w-full opacity-40"
+        style={{
+          backgroundImage: 'radial-gradient(var(--color-white) 1.2px, transparent 1.2px)',
+          backgroundSize: '18px 18px',
+          maskImage: 'radial-gradient(ellipse at top right, black 10%, transparent 70%)',
+        }}
+      />
+      <div
+        className="absolute bottom-0 left-0 h-72 w-[32rem] max-w-full opacity-20"
+        style={{
+          backgroundImage:
+            'linear-gradient(var(--color-white) 1px, transparent 1px), linear-gradient(90deg, var(--color-white) 1px, transparent 1px)',
+          backgroundSize: '40px 40px',
+          maskImage: 'radial-gradient(ellipse at bottom left, black 0%, transparent 70%)',
+        }}
+      />
+    </div>
   );
 }

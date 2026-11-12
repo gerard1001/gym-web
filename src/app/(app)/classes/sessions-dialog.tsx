@@ -114,7 +114,11 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="max-h-[65dvh] overflow-y-auto pb-1">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="-mx-1 max-h-[65dvh] overflow-x-hidden overflow-y-auto px-1 pb-1"
+      >
         <FieldGroup>
           <div className="grid grid-cols-2 gap-4">
             <Field data-invalid={!!errors.date}>

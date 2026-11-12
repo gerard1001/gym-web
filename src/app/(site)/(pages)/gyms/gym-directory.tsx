@@ -17,7 +17,7 @@ import { usePublicGyms } from '@/features/public/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { cn } from '@/lib/utils';
 
-import { GymCard } from '../_components/gym-card';
+import { GymCard } from '../../_components/gym-card';
 
 const VIEWS = ['list', 'map'] as const;
 const RADII = [5, 10, 25, 50, 100];

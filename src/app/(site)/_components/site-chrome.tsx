@@ -2,43 +2,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Logo } from '@/components/brand/logo';
-import { Button } from '@/components/ui/button';
 import { site } from '@/lib/site';
-
-export function SiteHeader() {
-  const t = useTranslations('site.nav');
-  return (
-    <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link href="/" aria-label={site.name}>
-          <Logo />
-        </Link>
-        <nav aria-label={t('label')} className="ml-2 hidden items-center gap-1 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/gyms">{t('findGym')}</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/#for-gyms">{t('forGyms')}</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/contact">{t('contact')}</Link>
-          </Button>
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="md:hidden">
-            <Link href="/gyms">{t('findGym')}</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/sign-in">{t('signIn')}</Link>
-          </Button>
-          <Button asChild variant="pop" size="sm" className="hidden sm:inline-flex">
-            <Link href="/register">{t('listGym')}</Link>
-          </Button>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 export function SiteFooter() {
   const t = useTranslations('site.footer');

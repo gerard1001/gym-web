@@ -87,7 +87,11 @@ export function AccountDialog({ account: a, onClose }: { account?: BillingAccoun
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="max-h-[65dvh] overflow-y-auto pb-1">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="-mx-1 max-h-[65dvh] overflow-x-hidden overflow-y-auto px-1 pb-1"
+      >
         <FieldGroup>
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="ba-name">{tf('name')}</FieldLabel>

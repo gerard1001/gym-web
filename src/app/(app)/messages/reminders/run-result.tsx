@@ -18,7 +18,7 @@ export function RunResultDialog({ result, onClose }: { result: ReminderRunResult
       title={result.dryRun ? t('previewTitle') : t('runTitle')}
       description={result.dryRun ? t('previewBody') : t('runBody')}
     >
-      <div className="max-h-[65dvh] space-y-4 overflow-y-auto pb-1">
+      <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-x-hidden overflow-y-auto px-1 pb-1">
         {!result.rules.length ? <p className="text-body text-muted-foreground">{t('noRules')}</p> : null}
         {result.rules.map((r) => {
           const counts = result.dryRun

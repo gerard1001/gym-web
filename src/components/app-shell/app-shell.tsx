@@ -27,6 +27,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
 import { initials } from '@/lib/format';
+import { onScrollActivity } from '@/lib/scroll-activity';
 import { cn } from '@/lib/utils';
 import type { MeResponse } from '@/shared';
 
@@ -55,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <GymSwitcher me={me} />
           <MemberFinder />
         </div>
-        <SidebarNav groups={groups} className="flex-1 overflow-y-auto px-3 py-2" />
+        <SidebarNav groups={groups} className="scroll-subtle flex-1 overflow-y-auto px-3 py-2" />
         <div className="border-t border-sidebar-border p-3">
           <UserMenu me={me} side="right" align="end" />
         </div>
@@ -92,7 +93,7 @@ function SidebarNav({
   const t = useTranslations('shell.nav');
   const isActive = useIsActive();
   return (
-    <nav aria-label={t('overview')} className={cn('space-y-6', className)}>
+    <nav aria-label={t('overview')} className={cn('space-y-6', className)} onScroll={onScrollActivity}>
       {groups.map((group) => (
         <div key={group.key} className="space-y-1">
           <p className="px-3 pb-1 text-overline text-sidebar-foreground/50 uppercase">{t(group.key)}</p>
@@ -212,7 +213,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
           </SheetHeader>
           <SidebarNav
             groups={groups}
-            className="overflow-y-auto px-3 pb-6"
+            className="scroll-subtle overflow-y-auto px-3 pb-6"
             onNavigate={() => setMoreOpen(false)}
           />
         </SheetContent>

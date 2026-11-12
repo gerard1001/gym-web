@@ -113,7 +113,7 @@ export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail;
         </>
       }
     >
-      <FieldGroup className="max-h-[60dvh] overflow-y-auto pb-1">
+      <FieldGroup className="-mx-1 max-h-[60dvh] overflow-x-hidden overflow-y-auto px-1 pb-1">
         <Field data-invalid={!!errors.amount}>
           <FieldLabel htmlFor="pay-amount">{t('amount')}</FieldLabel>
           <MoneyInput id="pay-amount" currency={currency} value={amount} onChange={setAmount} autoFocus />

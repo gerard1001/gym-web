@@ -142,6 +142,11 @@
   --color-black: #000000;
 
   /* Type scale (Nunito Sans). Use with responsive prefixes, e.g. `text-h1 md:text-display`. */
+  /* Marketing hero only (public home page): grows with the screen. */
+  --text-hero: clamp(2.5rem, 5.5vw, 4rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 800;
   --text-display: 2.5rem;
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.025em;
@@ -309,4 +314,54 @@
 
 @utility overline {
   @apply text-overline text-muted-foreground uppercase;
+}
+
+/*
+ * A quiet scrollbar for panels like the sidebar: invisible until the panel is hovered or being
+ * scrolled (add `data-scrolling` while scrolling, see `onScrollActivity`). Thin, square, no
+ * arrow buttons; drawn from the panel's own text colour so it suits light and dark surfaces.
+ */
+@utility scroll-subtle {
+  --scroll-thumb: color-mix(in oklab, currentColor 30%, transparent);
+  --scroll-thumb-active: color-mix(in oklab, currentColor 50%, transparent);
+
+  /* Chromium and Safari: full control (no buttons, square thumb) */
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 0;
+  }
+  &:hover::-webkit-scrollbar-thumb,
+  &[data-scrolling]::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-thumb);
+  }
+  &::-webkit-scrollbar-thumb:hover,
+  &::-webkit-scrollbar-thumb:active {
+    background-color: var(--scroll-thumb-active);
+  }
+
+  /* Firefox (no ::-webkit-scrollbar): the standard properties */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    &:hover,
+    &[data-scrolling] {
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
 }
