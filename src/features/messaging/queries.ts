@@ -2,9 +2,15 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { MessageTemplateList, TemplateKey } from '@/shared';
+
 import {
+  type BuiltinTemplateUpdate,
   type ConsentInput,
+  type CustomTemplateInput,
+  type CustomTemplateUpdate,
   type MessageListQuery,
+  type PreviewInput,
   type SendMessageInput,
   type TestMessageInput,
   messagingApi,
@@ -62,4 +68,55 @@ export function useTestMessage() {
     mutationFn: (body: TestMessageInput) => messagingApi.test(body),
     onSuccess: () => qc.invalidateQueries({ queryKey: messagingKeys.all }),
   });
+}
+
+export function useMessageTemplates(enabled = true) {
+  return useQuery({
+    queryKey: messagingKeys.templates(),
+    queryFn: messagingApi.templates,
+    staleTime: 60 * 1000,
+    enabled,
+  });
+}
+
+/** Server-side fill for one member (pass null to stay idle). */
+export function useTemplatePreview(input: PreviewInput | null) {
+  return useQuery({
+    queryKey: messagingKeys.preview(input ?? {}),
+    queryFn: ({ signal }) => messagingApi.preview(input!, signal),
+    enabled: !!input,
+    placeholderData: keepPreviousData,
+  });
+}
+
+type BuiltinKey = Exclude<TemplateKey, 'CUSTOM'>;
+
+export function useTemplateMutations() {
+  const qc = useQueryClient();
+  const setList = (list: MessageTemplateList) => qc.setQueryData(messagingKeys.templates(), list);
+  const refetch = () => qc.invalidateQueries({ queryKey: messagingKeys.templates() });
+  return {
+    updateBuiltin: useMutation({
+      mutationFn: ({ key, body }: { key: BuiltinKey; body: BuiltinTemplateUpdate }) =>
+        messagingApi.updateBuiltin(key, body),
+      onSuccess: setList,
+    }),
+    resetBuiltin: useMutation({
+      mutationFn: (key: BuiltinKey) => messagingApi.resetBuiltin(key),
+      onSuccess: setList,
+    }),
+    createCustom: useMutation({
+      mutationFn: (body: CustomTemplateInput) => messagingApi.createCustom(body),
+      onSuccess: refetch,
+    }),
+    updateCustom: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: CustomTemplateUpdate }) =>
+        messagingApi.updateCustom(id, body),
+      onSuccess: refetch,
+    }),
+    deleteCustom: useMutation({
+      mutationFn: (id: string) => messagingApi.deleteCustom(id),
+      onSuccess: refetch,
+    }),
+  };
 }

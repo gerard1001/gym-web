@@ -1,6 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleDashed, Send } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -63,6 +64,9 @@ export function MessagingCard() {
               {status.provider === 'log' ? t('logOnly') : t('provider', { provider: status.provider })} ·{' '}
               {t('usage', { sent: status.sentToday, limit: status.dailyLimit })}
             </p>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/messages/templates">{t('templates')}</Link>
+            </Button>
             <form
               className="space-y-3 rounded-xl bg-muted/50 p-3"
               onSubmit={(e) => {

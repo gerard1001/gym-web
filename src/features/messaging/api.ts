@@ -1,6 +1,10 @@
 import { api } from '@/lib/api/client';
 import type {
   MemberConsent,
+  MessageTemplateList,
+  OkResponse,
+  TemplateKey,
+  TemplatePreview,
   MessageList,
   MessageSent,
   MessagingStatus,
@@ -9,12 +13,20 @@ import type {
   messageListQuerySchema,
   sendMemberMessageSchema,
   testMessageSchema,
+  customTemplateSchema,
+  templatePreviewSchema,
+  updateBuiltinTemplateSchema,
+  updateCustomTemplateSchema,
 } from '@/shared';
 import type { z } from 'zod';
 
 export type SendMessageInput = z.input<typeof sendMemberMessageSchema>;
 export type TestMessageInput = z.input<typeof testMessageSchema>;
 export type ConsentInput = z.input<typeof memberConsentSchema>;
+export type BuiltinTemplateUpdate = z.input<typeof updateBuiltinTemplateSchema>;
+export type CustomTemplateInput = z.input<typeof customTemplateSchema>;
+export type CustomTemplateUpdate = z.input<typeof updateCustomTemplateSchema>;
+export type PreviewInput = z.input<typeof templatePreviewSchema>;
 export type MessageListQuery = Partial<z.input<typeof messageListQuerySchema>>;
 
 /** WhatsApp and SMS to members. A provider error comes back as a FAILED message, not an HTTP error. */
@@ -29,4 +41,19 @@ export const messagingApi = {
   consents: (memberId: string) => api.get<MemberConsent[]>(`/members/${memberId}/consents`),
   setConsent: (memberId: string, body: ConsentInput) =>
     api.put<MemberConsent[]>(`/members/${memberId}/consents`, body),
+
+  /** Built-ins (always all 8) and the gym's own. Editing needs settings.manage. */
+  templates: () => api.get<MessageTemplateList>('/message-templates'),
+  /** Fills a text or a saved template for a member (or with sample values). */
+  preview: (body: PreviewInput, signal?: AbortSignal) =>
+    api.post<TemplatePreview>('/message-templates/preview', body, { signal }),
+  updateBuiltin: (key: Exclude<TemplateKey, 'CUSTOM'>, body: BuiltinTemplateUpdate) =>
+    api.put<MessageTemplateList>(`/message-templates/${key}`, body),
+  /** Back to the built-in default text. */
+  resetBuiltin: (key: Exclude<TemplateKey, 'CUSTOM'>) =>
+    api.delete<MessageTemplateList>(`/message-templates/${key}`),
+  createCustom: (body: CustomTemplateInput) => api.post<OkResponse>('/message-templates', body),
+  updateCustom: (id: string, body: CustomTemplateUpdate) =>
+    api.patch<OkResponse>(`/message-templates/custom/${id}`, body),
+  deleteCustom: (id: string) => api.delete<OkResponse>(`/message-templates/custom/${id}`),
 };

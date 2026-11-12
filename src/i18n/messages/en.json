@@ -1876,7 +1876,8 @@
       "template": "Template {sid}",
       "by": "Sent by {name}",
       "qrCode": "QR card",
-      "image": "Picture attached"
+      "image": "Picture attached",
+      "template2": "Template"
     },
     "send": {
       "title": "Message {name}",
@@ -1898,7 +1899,13 @@
       "submit": "Send",
       "sent": "Message sent to {name}",
       "sentLog": "Saved to the log (messaging isn't connected yet)",
-      "failed": "Not sent: {reason}"
+      "failed": "Not sent: {reason}",
+      "template": "Use a template",
+      "ownText": "Write my own message",
+      "willSend": "Will be sent",
+      "emptyValues": "Missing for this member: {list}",
+      "approvedTemplate": "On WhatsApp, the approved template is sent.",
+      "editFirst": "Edit before sending"
     },
     "member": {
       "consentTitle": "What they agreed to receive",
@@ -1928,8 +1935,55 @@
       "defaultBody": "Test message from GymDesk",
       "sendTest": "Send test",
       "testSent": "Test message sent",
-      "testFailed": "Test failed: {reason}"
-    }
+      "testFailed": "Test failed: {reason}",
+      "templates": "Edit message templates"
+    },
+    "templates": {
+      "back": "Messages",
+      "title": "Message templates",
+      "subtitle": "The texts used for reminders and quick messages. Placeholders like '{{firstName}}' are filled in for each member.",
+      "new": "New template",
+      "builtinsTitle": "Built-in messages",
+      "builtinsBody": "Used by reminders and the front desk. Change the words to sound like your gym; you can always reset them.",
+      "customTitle": "Your own templates",
+      "customBody": "Messages your staff send often, e.g. class changes or holiday hours.",
+      "noCustom": "None yet.",
+      "off": "Off",
+      "edited": "Edited",
+      "offer": "Offer",
+      "approved": "WhatsApp approved",
+      "actions": "Actions",
+      "edit": "Edit",
+      "resetAction": "Reset to default",
+      "reset": "Back to the default text",
+      "delete": "Delete",
+      "deleted": "Template deleted",
+      "editor": {
+        "createTitle": "New template",
+        "editTitle": "Edit \"{name}\"",
+        "name": "Name",
+        "namePlaceholder": "e.g. Class cancelled",
+        "purpose": "This message is",
+        "utility": "About their membership",
+        "marketing": "An offer",
+        "body": "Message",
+        "useDefault": "Use the default text",
+        "placeholdersHint": "Tap a placeholder to insert it where the cursor is.",
+        "unknown": "Not a placeholder we know: {list}",
+        "preview": "Preview with example values",
+        "length": "{count} characters",
+        "on": "On: staff and reminders can use it",
+        "off": "Off: not sent",
+        "whatsappToggle": "Use an approved WhatsApp template",
+        "whatsappHint": "WhatsApp only delivers your own text if the member wrote in the last 24 hours. A template approved in Twilio is delivered any time; it's used on WhatsApp instead of the text above.",
+        "contentSid": "Content SID",
+        "variables": "Fills '{{1}}, {{2}}'… with",
+        "variablesHint": "Placeholder names in order, separated by commas, e.g. firstName, validUntil",
+        "save": "Save template",
+        "saved": "Template saved"
+      }
+    },
+    "templatesLink": "Templates"
   },
   "refunds": {
     "title": "Refunds",
@@ -2318,7 +2372,7 @@
       "reference": "Reference",
       "category": "Expense category",
       "defaultCategory": "Maintenance & repairs",
-      "expenseHint": "Saved as \"Repair: <machine>\" at the machine's branch, so it counts in profit.",
+      "expenseHint": "Saved as \"Repair: machine name\" at the machine’s branch, so it counts in profit.",
       "submit": "Mark as done",
       "submitWithExpense": "Mark as done and record expense",
       "done": "Work marked as done",

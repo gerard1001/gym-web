@@ -1,6 +1,7 @@
 'use client';
 
-import { Info } from 'lucide-react';
+import { FileText, Info } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
@@ -52,7 +53,17 @@ export function MessagesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('subtitle')} />
+      <PageHeader
+        title={t('title')}
+        description={t('subtitle')}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/messages/templates">
+              <FileText data-icon="inline-start" /> {t('templatesLink')}
+            </Link>
+          </Button>
+        }
+      />
       {status?.provider === 'log' ? (
         <Alert variant="info">
           <Info />

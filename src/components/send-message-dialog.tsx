@@ -10,14 +10,20 @@ import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCan } from '@/features/auth/queries';
-import { useMessagingStatus, useSendMessage } from '@/features/messaging/queries';
+import {
+  useMessageTemplates,
+  useMessagingStatus,
+  useSendMessage,
+  useTemplatePreview,
+} from '@/features/messaging/queries';
 import { errorMessage, idempotencyKey, isApiError } from '@/lib/api/errors';
 import { formatPhone } from '@/lib/format';
-import type { MessageChannel, MessagePurpose } from '@/shared';
+import type { MessageChannel, MessagePurpose, MessageTemplate } from '@/shared';
 
 const MAX = 1600;
 
@@ -41,6 +47,23 @@ export function SendMessageDialog({
   const [channel, setChannel] = useState<MessageChannel | null>(null);
   const [purpose, setPurpose] = useState<MessagePurpose>('UTILITY');
   const [body, setBody] = useState('');
+  // '' = own text; otherwise a template id: the built-in key, or "CUSTOM:<name>"
+  const [templateId, setTemplateId] = useState('');
+  const { data: templates } = useMessageTemplates(open);
+  const usable: MessageTemplate[] = [...(templates?.builtins ?? []), ...(templates?.custom ?? [])].filter(
+    (tpl) => tpl.isActive && tpl.key !== 'QR_CODE' && (tpl.purpose !== 'MARKETING' || canMarket),
+  );
+  const idOf = (tpl: MessageTemplate) => (tpl.key === 'CUSTOM' ? `CUSTOM:${tpl.name}` : tpl.key);
+  const chosen = usable.find((tpl) => idOf(tpl) === templateId) ?? null;
+  const { data: preview, isFetching: previewing } = useTemplatePreview(
+    open && chosen
+      ? {
+          templateKey: chosen.key,
+          templateName: chosen.key === 'CUSTOM' ? chosen.name : undefined,
+          memberId: member.id,
+        }
+      : null,
+  );
   const [key, setKey] = useState(idempotencyKey);
 
   const enabled = status
@@ -54,7 +77,16 @@ export function SendMessageDialog({
   const submit = () => {
     if (!current) return;
     send.mutate(
-      { body: { channel: current, body: body.trim(), purpose }, key },
+      {
+        body: chosen
+          ? {
+              channel: current,
+              templateKey: chosen.key,
+              templateName: chosen.key === 'CUSTOM' ? chosen.name : undefined,
+            }
+          : { channel: current, body: body.trim(), purpose },
+        key,
+      },
       {
         onSuccess: (m) => {
           if (m.status === 'FAILED' || m.status === 'UNDELIVERED') {
@@ -82,6 +114,7 @@ export function SendMessageDialog({
         setOpen(next);
         if (next) {
           setBody('');
+          setTemplateId('');
           setPurpose('UTILITY');
           setKey(idempotencyKey());
           send.reset();
@@ -96,7 +129,7 @@ export function SendMessageDialog({
             <Button variant="outline">{tc('cancel')}</Button>
           </ResponsiveDialogClose>
           <Button
-            disabled={!current || !body.trim() || limitReached}
+            disabled={!current || (chosen ? !preview?.text : !body.trim()) || limitReached}
             loading={send.isPending}
             onClick={submit}
           >
@@ -141,27 +174,78 @@ export function SendMessageDialog({
               {status.channels.WHATSAPP.sandbox ? ` ${t('sandbox')}` : ''}
             </p>
           ) : null}
-          <Field>
-            <FieldLabel htmlFor="msg-body">{t('message')}</FieldLabel>
-            <Textarea
-              id="msg-body"
-              autoFocus
-              rows={5}
-              maxLength={MAX}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder={t('placeholder')}
-            />
-            <FieldDescription className="flex justify-between gap-2">
-              <span>
-                {current === 'SMS' ? t('smsParts', { count: Math.max(1, Math.ceil(body.length / 160)) }) : ''}
-              </span>
-              <span className="tabular-nums">
-                {body.length}/{MAX}
-              </span>
-            </FieldDescription>
-          </Field>
-          {canMarket ? (
+          {usable.length ? (
+            <Field>
+              <FieldLabel htmlFor="msg-template">{t('template')}</FieldLabel>
+              <Select value={templateId || 'own'} onValueChange={(v) => setTemplateId(v === 'own' ? '' : v)}>
+                <SelectTrigger id="msg-template" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="own">{t('ownText')}</SelectItem>
+                  {usable.map((tpl) => (
+                    <SelectItem key={idOf(tpl)} value={idOf(tpl)}>
+                      {tpl.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          ) : null}
+          {chosen ? (
+            <div className="space-y-2 rounded-xl bg-muted/50 p-3">
+              <p className="overline">{t('willSend')}</p>
+              <p className={`text-body whitespace-pre-line ${previewing ? 'opacity-60' : ''}`}>
+                {preview?.text ?? '…'}
+              </p>
+              {preview?.empty.length ? (
+                <p className="text-caption text-warning-soft-foreground">
+                  {t('emptyValues', { list: preview.empty.join(', ') })}
+                </p>
+              ) : null}
+              {current === 'WHATSAPP' && chosen.whatsappContentSid ? (
+                <p className="text-caption text-muted-foreground">{t('approvedTemplate')}</p>
+              ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={!preview?.text}
+                onClick={() => {
+                  setBody(preview?.text ?? '');
+                  setPurpose(chosen.purpose);
+                  setTemplateId('');
+                }}
+              >
+                {t('editFirst')}
+              </Button>
+            </div>
+          ) : null}
+          {chosen ? null : (
+            <Field>
+              <FieldLabel htmlFor="msg-body">{t('message')}</FieldLabel>
+              <Textarea
+                id="msg-body"
+                autoFocus
+                rows={5}
+                maxLength={MAX}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder={t('placeholder')}
+              />
+              <FieldDescription className="flex justify-between gap-2">
+                <span>
+                  {current === 'SMS'
+                    ? t('smsParts', { count: Math.max(1, Math.ceil(body.length / 160)) })
+                    : ''}
+                </span>
+                <span className="tabular-nums">
+                  {body.length}/{MAX}
+                </span>
+              </FieldDescription>
+            </Field>
+          )}
+          {canMarket && !chosen ? (
             <Field>
               <FieldLabel>{t('purpose')}</FieldLabel>
               <ToggleGroup
