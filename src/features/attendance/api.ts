@@ -20,8 +20,9 @@ export type DoorLookup = { memberId: string } | { qr: string };
 
 export const attendanceApi = {
   /** What the door would say, without recording anything. */
-  status: (who: DoorLookup, signal?: AbortSignal) =>
-    api.get<DoorView>('/attendance/status', { query: who, signal }),
+  /** `branchId` = the desk's branch, so opening hours match the check-in. */
+  status: (who: DoorLookup, branchId?: string, signal?: AbortSignal) =>
+    api.get<DoorView>('/attendance/status', { query: { ...who, branchId }, signal }),
   /** Always 200: CHECKED_IN, ALREADY_IN or REFUSED (a refusal is recorded too). */
   checkIn: (body: CheckInInput) => api.post<CheckInResponse>('/attendance/check-in', body),
   list: (query: AttendanceListQuery) => api.get<AttendanceList>('/attendance', { query }),

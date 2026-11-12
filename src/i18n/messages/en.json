@@ -1178,7 +1178,14 @@
           "hint": "A manager can still let them in"
         }
       },
-      "save": "Save door rules"
+      "save": "Save door rules",
+      "checkInOutsideHours": {
+        "label": "Outside opening hours",
+        "hint": "Before opening, after closing, on a closed day, or during a branch closure. Uses the hours set on each branch."
+      },
+      "grace": "Early arrivals",
+      "minutes": "minutes",
+      "graceHint": "How many minutes before opening members can already check in."
     },
     "images": {
       "title": "Logo & cover",

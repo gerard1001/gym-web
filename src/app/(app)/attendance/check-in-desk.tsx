@@ -59,7 +59,7 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
   const q = useDebouncedValue(term, 250);
   const searching = !who && !looksLikeQr(q);
   const { data: results = [], isFetching: searchFetching } = useMemberSearch(searching ? q : '');
-  const door = useDoorStatus(who);
+  const door = useDoorStatus(who, branchId);
 
   const lookup = (next: DoorLookup) => {
     setWho(next);
@@ -118,7 +118,7 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
         </InputGroup>
 
         {searching && q.trim().length >= 2 ? (
-          <ul className="divide-y rounded-xl border overflow-hidden">
+          <ul className="divide-y overflow-hidden rounded-xl border">
             {results.length === 0 ? (
               <li className="p-4 text-center text-caption text-muted-foreground">
                 {searchFetching ? '…' : t('noMatch')}
@@ -374,7 +374,9 @@ function DoorPanel({
               <CircleCheck data-icon="inline-start" /> {t('checkIn')}
             </Button>
           )}
-          {canSell && (view.blocked || view.warning) && view.status !== 'OWING' ? (
+          {canSell &&
+          (view.blocked || view.warning) &&
+          !['OWING', 'OUTSIDE_HOURS', 'CLOSED'].includes(view.status) ? (
             <Button asChild size="lg" variant="outline" className="bg-background">
               <Link href={`/members/${view.member.id}/sell`}>
                 <CalendarClock data-icon="inline-start" /> {t('renew')}

@@ -237,7 +237,12 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
 
 /* ─── Check-in at the door ────────────────────────────────────────────────── */
 
-const doorSchema = updateTenantSchema.pick({ checkInWhenExpired: true, checkInWhenOwing: true });
+const doorSchema = updateTenantSchema.pick({
+  checkInWhenExpired: true,
+  checkInWhenOwing: true,
+  checkInOutsideHours: true,
+  checkInGraceMinutes: true,
+});
 type DoorIn = z.input<typeof doorSchema>;
 type DoorOut = z.output<typeof doorSchema>;
 
@@ -246,15 +251,21 @@ function DoorCard({ settings: s }: { settings: TenantSettings }) {
   const t = useTranslations('settings.door');
   const form = useForm<DoorIn, unknown, DoorOut>({
     resolver: zodResolver(doorSchema),
-    defaultValues: { checkInWhenExpired: s.checkInWhenExpired, checkInWhenOwing: s.checkInWhenOwing },
+    defaultValues: {
+      checkInWhenExpired: s.checkInWhenExpired,
+      checkInWhenOwing: s.checkInWhenOwing,
+      checkInOutsideHours: s.checkInOutsideHours,
+      checkInGraceMinutes: s.checkInGraceMinutes,
+    },
   });
   const {
     control,
+    register,
     formState: { errors, isSubmitting, isDirty },
   } = form;
   const save = useSaveChanged(form);
 
-  const policy = (name: 'checkInWhenExpired' | 'checkInWhenOwing') => (
+  const policy = (name: 'checkInWhenExpired' | 'checkInWhenOwing' | 'checkInOutsideHours') => (
     <Controller
       control={control}
       name={name}
@@ -298,6 +309,25 @@ function DoorCard({ settings: s }: { settings: TenantSettings }) {
           <FieldGroup>
             {policy('checkInWhenExpired')}
             {policy('checkInWhenOwing')}
+            {policy('checkInOutsideHours')}
+            <Field data-invalid={!!errors.checkInGraceMinutes}>
+              <FieldLabel htmlFor="d-grace">{t('grace')}</FieldLabel>
+              <InputGroup className="max-w-48">
+                <InputGroupInput
+                  id="d-grace"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={180}
+                  {...register('checkInGraceMinutes', { valueAsNumber: true })}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{t('minutes')}</InputGroupText>
+                </InputGroupAddon>
+              </InputGroup>
+              <FieldDescription>{t('graceHint')}</FieldDescription>
+              <FieldError errors={[errors.checkInGraceMinutes]} />
+            </Field>
             <FormError message={errors.root?.server?.message} />
             <div className="flex justify-end">
               <Button type="submit" loading={isSubmitting} disabled={!isDirty}>

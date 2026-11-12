@@ -21,10 +21,10 @@ export function useAttendance(query: AttendanceListQuery) {
 }
 
 /** The door's answer for one member (nothing is recorded). Pass null to stay idle. */
-export function useDoorStatus(who: DoorLookup | null) {
+export function useDoorStatus(who: DoorLookup | null, branchId?: string) {
   return useQuery({
-    queryKey: attendanceKeys.status(who),
-    queryFn: ({ signal }) => attendanceApi.status(who!, signal),
+    queryKey: attendanceKeys.status(who, branchId),
+    queryFn: ({ signal }) => attendanceApi.status(who!, branchId, signal),
     enabled: !!who,
     retry: false,
     staleTime: 0,

@@ -9,6 +9,7 @@ import {
   ListOrdered,
   UserX,
   Hourglass,
+  DoorClosed,
   CheckCheck,
   Eye,
   Send,
@@ -153,6 +154,8 @@ const DOOR: Record<DoorStatus, StatusStyle> = {
   FROZEN: { tone: 'neutral', icon: Snowflake, label: 'Frozen' },
   VISITS_USED_UP: { tone: 'destructive', icon: Ban, label: 'No visits left' },
   OWING: { tone: 'warning', icon: CircleDollarSign, label: 'Owes money' },
+  OUTSIDE_HOURS: { tone: 'warning', icon: Clock, label: 'Outside opening hours' },
+  CLOSED: { tone: 'destructive', icon: DoorClosed, label: 'Closed' },
 };
 
 export function DoorStatusBadge({ status, ...props }: BaseProps & { status: DoorStatus }) {
