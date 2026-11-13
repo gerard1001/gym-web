@@ -55,7 +55,7 @@ export function AdminBilling() {
         value={tab}
         onValueChange={(v) => void setTab(v === 'payments' ? null : (v as (typeof TABS)[number]))}
       >
-        <TabsList className="flex-wrap">
+        <TabsList>
           {TABS.map((k) => (
             <TabsTrigger key={k} value={k}>
               {t(`tabs.${k}`)}
