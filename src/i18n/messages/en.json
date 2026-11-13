@@ -27,7 +27,8 @@
     "optional": "optional",
     "actions": "Actions",
     "close": "Close",
-    "retry": "Try again"
+    "retry": "Try again",
+    "help": "What’s this?"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2934,14 +2935,30 @@
       "trialTitle": "{days, plural, one {Last day of your} other {# days left in your}} {plan} trial",
       "trialBody": "Choose a plan before {date} to keep everything working.",
       "dueTitle": "GymPin invoice of {amount} due {date}",
-      "askOwner": "Ask the gym owner to upgrade or pay."
+      "askOwner": "Ask the gym owner to upgrade or pay.",
+      "pausedTitle": "Paused until the GymPin invoice is paid: {areas}",
+      "pausedBody": "Everything else works as usual, and your data is safe.",
+      "pausedAskOwner": "Everything else works as usual. Ask the gym owner to pay the GymPin invoice."
     },
     "upgrade": {
       "title": "{feature} isn’t in your {plan} plan",
       "body": "Upgrade to use it. Your data stays as it is.",
       "askOwner": "Ask the gym owner if you need it.",
       "cta": "See plans"
-    }
+    },
+    "areas": {
+      "checkin": "Check-in at the door",
+      "members": "Adding and editing members",
+      "sales": "Selling memberships",
+      "payments": "Recording payments and refunds",
+      "classes": "Classes and bookings",
+      "messaging": "Sending messages and reminders",
+      "operations": "Expenses, equipment and tasks",
+      "settings": "Gym settings, branches and staff",
+      "member_page": "Members paying from their page"
+    },
+    "pausedHere": "{area} is paused until the GymPin invoice is paid. You can still see everything here.",
+    "pausedShort": "Paused until GymPin is paid"
   },
   "billing": {
     "back": "Settings",
@@ -2952,8 +2969,8 @@
     "status": {
       "TRIALING": "Trial",
       "ACTIVE": "Active",
-      "PAST_DUE": "Payment overdue",
-      "SUSPENDED": "Read-only",
+      "PAST_DUE": "Overdue",
+      "SUSPENDED": "Unpaid after grace days",
       "CANCELLED": "Ended"
     },
     "perMonth": "{price} a month",
@@ -2964,7 +2981,7 @@
     "endsOn": "Ends on {date}. After that the gym becomes read-only.",
     "scheduled": "Changes to {plan} ({interval}) from {date}.",
     "credit": "GymPin credit: {amount} (used on your next invoices).",
-    "readOnly": "The gym is read-only until the open invoice is paid. Your data is safe.",
+    "readOnly": "Changes are paused until the open invoice is paid. Your data is safe.",
     "resume": "Keep my plan",
     "resumed": "Your plan continues",
     "cancel": "Cancel plan",
@@ -3100,7 +3117,10 @@
     },
     "discount": "{percent}% discount on every invoice",
     "plansLater": "Plans (coming later)",
-    "plansLaterBody": "What GymPin will cost once paid plans start. You’ll be told well in advance."
+    "plansLaterBody": "What GymPin will cost once paid plans start. You’ll be told well in advance.",
+    "pausedNow": "Paused now: {areas}.",
+    "pausedIfUnpaid": "Pay by {date}. After that these pause until it’s paid: {areas}.",
+    "endsIfUnpaid": "If still unpaid, your subscription ends on {date}. Your data is kept."
   },
   "pricing": {
     "title": "Simple plans for every gym",
@@ -3210,7 +3230,9 @@
       "payTo": "How gyms pay GymPin",
       "payToBody": "Shown on every GymPin invoice and the billing page.",
       "save": "Save settings",
-      "saved": "Settings saved"
+      "saved": "Settings saved",
+      "autoEnd": "End unpaid gyms after (days)",
+      "autoEndHint": "Past the due date. 0 = never."
     },
     "mode": {
       "title": "Billing mode",
@@ -3246,6 +3268,51 @@
       "announce": "Email the gym owners",
       "doneOn": "Billing is on: {gyms, plural, one {# gym} other {# gyms}} started a trial",
       "done": "Billing mode: {mode}"
+    },
+    "restrictions": {
+      "title": "What pauses when a gym doesn’t pay",
+      "body": "Ticked areas pause for gyms in that state. Changes apply to every gym immediately.",
+      "area": "Area",
+      "always": "Seeing data, signing in, paying GymPin and accepting invitations never pause.",
+      "columns": {
+        "PAST_DUE": "Overdue (within grace days)",
+        "SUSPENDED": "Unpaid after grace days",
+        "CANCELLED": "Ended"
+      },
+      "columnHelp": {
+        "PAST_DUE": "An invoice is past its due date, but the gym is still within its grace days. Usually nothing is paused here; the gym only gets reminders.",
+        "SUSPENDED": "The grace days are over and the invoice is still unpaid. Ticked areas pause until it’s paid. By default everything but check-in, so the door keeps working.",
+        "CANCELLED": "The plan has ended (cancelled, or ended automatically after staying unpaid). Ticked areas stay paused until the gym chooses a plan. Its data is kept."
+      }
+    }
+  },
+  "help": {
+    "admin": {
+      "mode": "Off: gyms see nothing about plans and nothing is limited.\nPreview: gyms see the plans as “coming later”, still free.\nOn: trials, invoices and limits apply. Switching On gives every gym a fresh free trial from that day, so nobody gets a surprise invoice.",
+      "autoEnd": "Days after the due date before an unpaid gym is ended: its unpaid invoice is cancelled and it keeps its data. Never happens while a payment is waiting for your confirmation. 0 = never.",
+      "credit": "Money GymPin owes the gym (goodwill, overpayment). Used automatically on its next invoices.",
+      "extendTrial": "Adds days to a trial. Only while the gym has never paid."
+    },
+    "gym": {
+      "renewalMode": "After current: a renewal starts the day after the current membership ends, so no days are lost.\nImmediately: it starts today."
+    },
+    "staff": {
+      "roles": "Owner: everything, including the GymPin plan.\nAdmin: everything except changing the GymPin plan.\nReceptionist: members, selling, recording payments, check-in, class bookings, sending messages, recording expenses and reporting broken equipment.\nTrainer: sees members, books classes, reports broken equipment.\nExtra permissions can be added or removed per person."
+    },
+    "plans": {
+      "pricingKind": "Period: e.g. 1 month.\nDay pass: one day.\nVisit pack: a number of visits within a validity window.",
+      "public": "Shown on your gym page and member page. Turn off for staff or partner deals."
+    },
+    "discounts": {
+      "intro": "A discount is the rule (e.g. 10% for 6 months or more). A promotion makes a discount available for a while, optionally with a code.\nCombinable: can be used together with other discounts."
+    },
+    "payments": {
+      "credit": "Money paid but not yet used for a membership (e.g. after a cancellation). Use “Apply credit” to put it towards what the member owes.",
+      "refunds": "Staff who can reverse payments refund straight away. Others create a refund request, which an owner or admin approves when the money is handed back, or rejects.",
+      "payer": "Who pays: e.g. a company that pays for its staff. Its memberships are billed to it, not the member."
+    },
+    "billing": {
+      "status": "Trial: free until the date shown.\nActive: paid.\nOverdue: an invoice is late.\nUnpaid after grace days: some features are paused until you pay.\nEnded: pick a plan to continue.\nYour data is always kept."
     }
   }
 }

@@ -20,6 +20,7 @@ import { useInviteStaff } from '@/features/staff/queries';
 import { applyServerErrors } from '@/lib/forms';
 import { ASSIGNABLE_ROLES, type InvitationCreated, inviteStaffSchema } from '@/shared';
 import { formatDate } from '@/lib/format';
+import { HelpTip } from '@/components/help-tip';
 
 type FormIn = z.input<typeof inviteStaffSchema>;
 type FormOut = z.output<typeof inviteStaffSchema>;
@@ -27,6 +28,7 @@ type FormOut = z.output<typeof inviteStaffSchema>;
 /** Create an invitation, then show its link once (emails aren't sent yet). */
 export function InviteDialog({ trigger }: { trigger: React.ReactNode }) {
   const t = useTranslations('staff.inviteForm');
+  const th = useTranslations('help');
   const ts = useTranslations('staff');
   const tr = useTranslations('roles');
   const tc = useTranslations('common');
@@ -144,7 +146,9 @@ export function InviteDialog({ trigger }: { trigger: React.ReactNode }) {
               name="role"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel htmlFor="inv-role">{t('role')}</FieldLabel>
+                  <FieldLabel htmlFor="inv-role" className="flex items-center gap-1">
+                    {t('role')} <HelpTip>{th('staff.roles')}</HelpTip>
+                  </FieldLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="inv-role" className="w-full">
                       <SelectValue />
@@ -167,7 +171,9 @@ export function InviteDialog({ trigger }: { trigger: React.ReactNode }) {
                 name="branchId"
                 render={({ field }) => (
                   <Field data-invalid={!!errors.branchId}>
-                    <FieldLabel htmlFor="inv-branch">{t('branch')}</FieldLabel>
+                    <FieldLabel htmlFor="inv-branch" className="flex items-center gap-1">
+                      {t('branch')}
+                    </FieldLabel>
                     <Select
                       value={field.value ?? (role === 'RECEPTIONIST' ? '' : 'all')}
                       onValueChange={(v) => field.onChange(v === 'all' ? null : v)}

@@ -39,7 +39,7 @@ export function MemberMessages({ memberId }: { memberId: string }) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>{t('consentTitle')}</CardTitle>
+          <CardTitle className="flex items-center gap-1">{t('consentTitle')}</CardTitle>
           <CardDescription>{t('consentBody')}</CardDescription>
         </CardHeader>
         <CardContent>

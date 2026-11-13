@@ -40,6 +40,7 @@ import {
   type TenantSettings,
   updateTenantSchema,
 } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 import { BillingLinkCard } from './billing-link-card';
 import { MessagingCard } from './messaging-card';
@@ -105,6 +106,7 @@ type GeneralOut = z.output<typeof generalSchema>;
 
 function GeneralCard({ settings: s }: { settings: TenantSettings }) {
   const t = useTranslations('settings.general');
+  const th = useTranslations('help');
   const form = useForm<GeneralIn, unknown, GeneralOut>({
     resolver: zodResolver(generalSchema),
     defaultValues: {
@@ -180,7 +182,9 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
                 )}
               />
               <Field data-invalid={!!errors.expiringSoonDays}>
-                <FieldLabel htmlFor="g-expiring">{t('expiringSoonDays')}</FieldLabel>
+                <FieldLabel htmlFor="g-expiring" className="flex items-center gap-1">
+                  {t('expiringSoonDays')}
+                </FieldLabel>
                 <InputGroup>
                   <InputGroupInput
                     id="g-expiring"
@@ -203,7 +207,9 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
               name="renewalMode"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel>{t('renewalMode')}</FieldLabel>
+                  <FieldLabel className="flex items-center gap-1">
+                    {t('renewalMode')} <HelpTip>{th('gym.renewalMode')}</HelpTip>
+                  </FieldLabel>
                   <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
                     {RENEWAL_MODES.map((m) => (
                       <button
@@ -275,7 +281,7 @@ function DoorCard({ settings: s }: { settings: TenantSettings }) {
       name={name}
       render={({ field }) => (
         <Field>
-          <FieldLabel>{t(`${name}.label`)}</FieldLabel>
+          <FieldLabel className="flex items-center gap-1">{t(`${name}.label`)}</FieldLabel>
           <FieldDescription>{t(`${name}.hint`)}</FieldDescription>
           <div role="radiogroup" aria-label={t(`${name}.label`)} className="grid gap-2 sm:grid-cols-3">
             {DOOR_POLICIES.map((p) => (
@@ -315,7 +321,9 @@ function DoorCard({ settings: s }: { settings: TenantSettings }) {
             {policy('checkInWhenOwing')}
             {policy('checkInOutsideHours')}
             <Field data-invalid={!!errors.checkInGraceMinutes}>
-              <FieldLabel htmlFor="d-grace">{t('grace')}</FieldLabel>
+              <FieldLabel htmlFor="d-grace" className="flex items-center gap-1">
+                {t('grace')}
+              </FieldLabel>
               <InputGroup className="max-w-48">
                 <InputGroupInput
                   id="d-grace"

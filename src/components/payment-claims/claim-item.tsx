@@ -15,12 +15,12 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { useCan } from '@/features/auth/queries';
 import { useClaimDecisions } from '@/features/claims/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDateTime, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, type PaymentClaim } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 /**
  * One "I paid" claim from a member's page: what, how much, how to find it on the statement, and
@@ -44,8 +44,8 @@ export function ClaimItem({
   className?: string;
 }) {
   const t = useTranslations('claims');
-  const canRecord = useCan('payments.record');
-  const canSell = useCan('subscriptions.manage');
+  const canRecord = useCanAct('payments', 'payments.record');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
   const [confirming, setConfirming] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const needsSell = c.kind === 'RENEW' && !canSell;

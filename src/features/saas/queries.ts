@@ -3,8 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { authKeys } from '@/features/auth/keys';
-import { useMe } from '@/features/auth/queries';
-import type { SaasFeature } from '@/shared';
+import { useCan, useMe } from '@/features/auth/queries';
+import type { Permission, SaasArea, SaasFeature } from '@/shared';
 
 import { type SaasChangePlanInput, type SaasReportPaymentInput, saasApi } from './api';
 import { saasKeys } from './keys';
@@ -55,4 +55,20 @@ export function useGymPlan() {
 export function useHasFeature(feature: SaasFeature) {
   const plan = useGymPlan();
   return !plan || plan.features.includes(feature);
+}
+
+/** True while this area is paused because GymPin isn't paid (changes there answer 402 GYM_RESTRICTED). */
+export function usePaused(area: SaasArea) {
+  return useGymPlan()?.paused.includes(area) ?? false;
+}
+
+/**
+ * Permission + plan: the user may do this and its area isn't paused. Use for the buttons that
+ * change things (sell, record a payment, check in…); a paused area hides them, and the banner
+ * says why.
+ */
+export function useCanAct(area: SaasArea, ...required: Permission[]) {
+  const allowed = useCan(...required);
+  const paused = usePaused(area);
+  return allowed && !paused;
 }

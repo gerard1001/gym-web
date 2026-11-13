@@ -26,11 +26,13 @@ import { useDecideRefund, useRefunds } from '@/features/payments/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod, REFUND_STATUSES, type Refund } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 const TONE = { REQUESTED: 'warning', COMPLETED: 'success', REJECTED: 'neutral' } as const;
 
 export function RefundsList() {
   const t = useTranslations('refunds');
+  const th = useTranslations('help');
   const tp = useTranslations('payments');
   const canDecide = useCan('payments.reverse');
   const timezone = useMe().data?.tenant?.timezone ?? 'Africa/Kigali';
@@ -47,7 +49,14 @@ export function RefundsList() {
           <ArrowLeft data-icon="inline-start" /> {tp('title')}
         </Link>
       </Button>
-      <PageHeader title={t('title')} description={t('subtitle')} />
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-1.5">
+            {t('title')} <HelpTip>{th('payments.refunds')}</HelpTip>
+          </span>
+        }
+        description={t('subtitle')}
+      />
       <ToggleGroup
         type="single"
         variant="outline"

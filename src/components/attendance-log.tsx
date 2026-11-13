@@ -22,11 +22,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import type { AttendanceListQuery } from '@/features/attendance/api';
 import { useAttendance, useCheckOut, useVoidVisit } from '@/features/attendance/queries';
-import { useCan, useMe } from '@/features/auth/queries';
+import { useMe } from '@/features/auth/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDayShort, formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AttendanceItem } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 /**
  * The check-in log for a filter (a day on the Attendance page, or one member's visits on their
@@ -49,7 +50,7 @@ export function AttendanceLog({
   const t = useTranslations('attendance.log');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
-  const canAct = useCan('attendance.checkin');
+  const canAct = useCanAct('checkin', 'attendance.checkin');
   const { data, isPending, isFetching } = useAttendance(query);
   const [voiding, setVoiding] = useState<AttendanceItem | null>(null);
   const checkOut = useCheckOut();

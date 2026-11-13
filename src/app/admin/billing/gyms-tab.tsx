@@ -326,6 +326,7 @@ function TenantActionDialog({
   const t = useTranslations('admin.gyms');
   const tb = useTranslations('billing');
   const tc = useTranslations('common');
+  const th = useTranslations('help.admin');
   const m = useAdminSaasMutations();
   const plans = useAdminSaasPlans();
   const [amount, setAmount] = useState<number | null>(null);
@@ -356,7 +357,13 @@ function TenantActionDialog({
       open
       onOpenChange={(o) => !o && onClose()}
       title={action === 'credit' ? t('addCredit') : action === 'trial' ? t('extendTrial') : t('changePlan')}
-      description={detail.gym.name}
+      description={
+        action === 'credit'
+          ? `${detail.gym.name}. ${th('credit')}`
+          : action === 'trial'
+            ? `${detail.gym.name}. ${th('extendTrial')}`
+            : detail.gym.name
+      }
       footer={
         <>
           <ResponsiveDialogClose>
@@ -571,12 +578,14 @@ function DealDialog({
         <label className="flex items-start gap-3">
           <Switch checked={freeForever} onCheckedChange={setFreeForever} className="mt-0.5" />
           <span>
-            <span className="block font-semibold">{t('freeForever')}</span>
+            <span className="flex items-center gap-1 font-semibold">{t('freeForever')}</span>
             <span className="block text-caption text-muted-foreground">{t('freeForeverHint')}</span>
           </span>
         </label>
         <Field>
-          <FieldLabel htmlFor="d-percent">{t('discountPercent')}</FieldLabel>
+          <FieldLabel htmlFor="d-percent" className="flex items-center gap-1">
+            {t('discountPercent')}
+          </FieldLabel>
           <Input
             id="d-percent"
             type="number"

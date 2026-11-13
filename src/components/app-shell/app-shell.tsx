@@ -19,7 +19,7 @@ import { useTheme } from 'next-themes';
 import { useState } from 'react';
 
 import { Logo } from '@/components/brand/logo';
-import { BILLING_HREF, PlanBanner, usePlanErrorToasts } from '@/components/plan/plan-banner';
+import { BILLING_HREF, PausedHere, PlanBanner, usePlanErrorToasts } from '@/components/plan/plan-banner';
 import { ComingSoonBadge } from '@/components/status-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -85,6 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
           <div className="mx-auto w-full max-w-6xl">
             <PlanBanner />
+            <PausedHere />
             {children}
           </div>
         </main>

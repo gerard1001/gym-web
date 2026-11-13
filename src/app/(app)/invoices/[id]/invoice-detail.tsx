@@ -27,6 +27,7 @@ import { useInvoice, useInvoiceMutations } from '@/features/invoices/queries';
 import { errorMessage, idempotencyKey } from '@/lib/api/errors';
 import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import type { InvoiceDetail, PaymentMethod } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 export function InvoiceDetailPage() {
   const t = useTranslations('invoices');
@@ -35,7 +36,7 @@ export function InvoiceDetailPage() {
   const router = useRouter();
   const { data: inv, isPending } = useInvoice(id);
   const canManage = useCan('billing.manage');
-  const canPay = useCan('payments.record');
+  const canPay = useCanAct('payments', 'payments.record');
   const m = useInvoiceMutations();
 
   if (isPending || !inv) return <Skeleton className="h-[32rem] rounded-2xl" />;

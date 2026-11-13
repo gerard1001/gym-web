@@ -25,6 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { useAddPriceOption, useUpdatePriceOption } from '@/features/plans/queries';
 import { applyServerErrors } from '@/lib/forms';
 import { DURATION_UNITS, PRICING_KINDS, type Plan, type PriceOption, priceOptionSchema } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 type FormIn = z.input<typeof priceOptionSchema>;
 type FormOut = z.output<typeof priceOptionSchema>;
@@ -44,6 +45,7 @@ export function OptionDialog({
   onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations('plans');
+  const th = useTranslations('help');
   const tc = useTranslations('common');
   const add = useAddPriceOption();
   const update = useUpdatePriceOption();
@@ -144,7 +146,9 @@ export function OptionDialog({
               <FieldError errors={[errors.label]} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="opt-kind">{t('optionForm.kind')}</FieldLabel>
+              <FieldLabel htmlFor="opt-kind" className="flex items-center gap-1">
+                {t('optionForm.kind')} <HelpTip>{th('plans.pricingKind')}</HelpTip>
+              </FieldLabel>
               <Controller
                 control={control}
                 name="pricingKind"
@@ -218,7 +222,9 @@ export function OptionDialog({
               <FieldError errors={[errors.basePrice]} />
             </Field>
             <Field data-invalid={!!errors.salePrice}>
-              <FieldLabel htmlFor="opt-sale">{t('optionForm.salePrice')}</FieldLabel>
+              <FieldLabel htmlFor="opt-sale" className="flex items-center gap-1">
+                {t('optionForm.salePrice')}
+              </FieldLabel>
               <Controller
                 control={control}
                 name="salePrice"

@@ -64,7 +64,8 @@ import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
-import { useHasFeature } from '@/features/saas/queries';
+import { useHasFeature, useCanAct } from '@/features/saas/queries';
+import { HelpTip } from '@/components/help-tip';
 
 import { MemberClasses } from './member-classes';
 import { MemberMessages } from './member-messages';
@@ -105,13 +106,14 @@ export function MemberProfile() {
 function Profile({ member }: { member: MemberDetail }) {
   const t = useTranslations('member');
   const tf = useTranslations('memberForm');
+  const th = useTranslations('help');
   const restore = useRestoreMember(member.id);
-  const canEdit = useCan('members.edit');
+  const canEdit = useCanAct('members', 'members.edit');
   const canArchive = useCan('members.archive');
-  const canSell = useCan('subscriptions.manage');
-  const canPay = useCan('payments.record');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
+  const canPay = useCanAct('payments', 'payments.record');
   const canMerge = useCan('members.merge');
-  const canMessage = useCan('messages.send');
+  const canMessage = useCanAct('messaging', 'messages.send');
   const hasMemberPage = useHasFeature('member_page');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
@@ -299,7 +301,11 @@ function Profile({ member }: { member: MemberDetail }) {
           value={<Money amount={Math.max(member.balance, 0)} currency={currency} />}
           tone={member.balance > 0 ? 'destructive' : undefined}
         />
-        <Stat label={t('stats.credit')} value={<Money amount={member.credit} currency={currency} />} />
+        <Stat
+          label={t('stats.credit')}
+          value={<Money amount={member.credit} currency={currency} />}
+          help={th('payments.credit')}
+        />
       </div>
 
       <Tabs defaultValue="memberships">
@@ -357,10 +363,23 @@ function Profile({ member }: { member: MemberDetail }) {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: React.ReactNode; tone?: 'destructive' }) {
+function Stat({
+  label,
+  value,
+  tone,
+  help,
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: 'destructive';
+  help?: string;
+}) {
   return (
     <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/8">
-      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1 text-caption text-muted-foreground">
+        {label}
+        {help ? <HelpTip>{help}</HelpTip> : null}
+      </p>
       <p
         className={cn(
           'mt-1 truncate text-title',
@@ -418,7 +437,7 @@ function PhotoButton({ member, editable }: { member: MemberDetail; editable: boo
 function Memberships({ member }: { member: MemberDetail }) {
   const t = useTranslations('member');
   const tm = useTranslations('membership');
-  const canSell = useCan('subscriptions.manage');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
   const canAdjust = useCan('subscriptions.adjust');
   const today = todayInTimezone(useMe().data?.tenant?.timezone ?? 'Africa/Kigali');
   if (!member.subscriptions.length) {

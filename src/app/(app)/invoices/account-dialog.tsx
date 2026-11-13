@@ -21,6 +21,7 @@ import { useGroups } from '@/features/groups/queries';
 import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
 import { type BillingAccount, PAYER_TYPES, billingAccountSchema } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 type FormIn = z.input<typeof billingAccountSchema>;
 type FormOut = z.output<typeof billingAccountSchema>;
@@ -30,6 +31,7 @@ export function AccountDialog({ account: a, onClose }: { account?: BillingAccoun
   const t = useTranslations('invoices.accounts');
   const tf = useTranslations('invoices.accounts.form');
   const tc = useTranslations('common');
+  const th = useTranslations('help');
   const save = useSaveBillingAccount();
   const { data: groups } = useGroups({ status: 'ACTIVE' });
   const [active, setActive] = useState(a?.isActive ?? true);
@@ -75,7 +77,12 @@ export function AccountDialog({ account: a, onClose }: { account?: BillingAccoun
     <ResponsiveDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={a ? tf('editTitle', { name: a.name }) : tf('createTitle')}
+      title={
+        <span className="inline-flex items-center gap-1.5">
+          {a ? tf('editTitle', { name: a.name }) : tf('createTitle')}{' '}
+          <HelpTip>{th('payments.payer')}</HelpTip>
+        </span>
+      }
       footer={
         <>
           <ResponsiveDialogClose>

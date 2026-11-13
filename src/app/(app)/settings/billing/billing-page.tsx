@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
+import { HelpTip } from '@/components/help-tip';
 import { PageHeader } from '@/components/page-header';
 import { PayDetails } from '@/components/pay-details';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
@@ -25,7 +26,9 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
   SAAS_FEATURES,
+  addDays,
   SAAS_LIMITS,
+  type SaasArea,
   type SaasFeature,
   type SaasInterval,
   type SaasInvoiceInfo,
@@ -110,12 +113,69 @@ function charging(data: SaasOverview) {
   return data.billing === 'ON' && !data.freeAccess;
 }
 
+/** What is paused now, or (while an invoice is late) what pauses after the grace days and when. */
+function PausedInfo({ data }: { data: SaasOverview }) {
+  return (
+    <>
+      <PausedNow data={data} />
+      {data.endsIfUnpaidOn ? (
+        <p className="text-caption font-semibold text-destructive-soft-foreground">
+          <EndsIfUnpaid date={data.endsIfUnpaidOn} />
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function EndsIfUnpaid({ date }: { date: string }) {
+  const t = useTranslations('billing');
+  return <>{t('endsIfUnpaid', { date: formatDate(date) })}</>;
+}
+
+function PausedNow({ data }: { data: SaasOverview }) {
+  const t = useTranslations('billing');
+  const ta = useTranslations('plan.areas');
+  const list = (areas: SaasArea[]) => areas.map((a) => ta(a)).join(', ');
+  if (data.readOnly)
+    return (
+      <Alert variant="destructive">
+        <Lock />
+        <AlertDescription>{t('readOnly')}</AlertDescription>
+      </Alert>
+    );
+  if (data.paused.length)
+    return (
+      <Alert variant="warning">
+        <Lock />
+        <AlertDescription>{t('pausedNow', { areas: list(data.paused) })}</AlertDescription>
+      </Alert>
+    );
+  const firstDue = data.invoices
+    .filter((i) => i.status === 'OPEN' && i.overdue)
+    .map((i) => i.dueOn)
+    .sort()[0];
+  if (data.status === 'PAST_DUE' && firstDue && data.pausedIfUnpaid.length)
+    return (
+      <Alert variant="warning">
+        <CircleAlert />
+        <AlertDescription>
+          {t('pausedIfUnpaid', {
+            date: formatDate(addDays(firstDue, data.graceDays)),
+            areas: list(data.pausedIfUnpaid),
+          })}
+        </AlertDescription>
+      </Alert>
+    );
+  return null;
+}
+
 function useIsOwner() {
   return useMe().data?.role === 'OWNER';
 }
 
 function CurrentPlan({ data }: { data: SaasOverview }) {
   const t = useTranslations('billing');
+  const th = useTranslations('help.billing');
   const owner = useIsOwner();
   const { cancel, resume } = useSaasMutations();
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -125,7 +185,12 @@ function CurrentPlan({ data }: { data: SaasOverview }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          {data.plan.name} {data.freeAccess ? null : <SaasStatusBadge status={data.status} />}
+          {data.plan.name}{' '}
+          {data.freeAccess ? null : (
+            <>
+              <SaasStatusBadge status={data.status} /> <HelpTip>{th('status')}</HelpTip>
+            </>
+          )}
         </CardTitle>
         {charging(data) ? (
           <CardDescription>
@@ -161,12 +226,7 @@ function CurrentPlan({ data }: { data: SaasOverview }) {
         {data.creditBalance > 0 ? (
           <p>{t('credit', { amount: formatMoney(data.creditBalance, RWF) })}</p>
         ) : null}
-        {data.readOnly ? (
-          <Alert variant="destructive">
-            <Lock />
-            <AlertDescription>{t('readOnly')}</AlertDescription>
-          </Alert>
-        ) : null}
+        <PausedInfo data={data} />
         {owner && charging(data) && data.status !== 'TRIALING' ? (
           <div className="pt-1">
             {data.cancelAtPeriodEnd ? (

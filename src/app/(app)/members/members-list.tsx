@@ -43,7 +43,7 @@ import { usePlans } from '@/features/plans/queries';
 import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { MEMBER_LIST_FILTERS, type MemberListItem } from '@/shared';
-import { useHasFeature } from '@/features/saas/queries';
+import { useHasFeature, useCanAct } from '@/features/saas/queries';
 
 const PAGE_SIZE = 25;
 
@@ -57,7 +57,7 @@ const listParams = {
 export function MembersList() {
   const t = useTranslations('members');
   const tc = useTranslations('common');
-  const canCreate = useCan('members.create');
+  const canCreate = useCanAct('members', 'members.create');
   const canImport = useCan('members.import');
   const hasImports = useHasFeature('imports');
   const canExport = useCan('members.view', 'members.export');

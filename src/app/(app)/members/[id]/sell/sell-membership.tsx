@@ -52,6 +52,7 @@ import {
   type Plan,
   type SubscriptionPreview,
 } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 type StartMode = 'DEFAULT' | 'IMMEDIATE' | 'AFTER_CURRENT' | 'CUSTOM';
 
@@ -137,7 +138,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const canOverride = useCan('subscriptions.override_price');
   const canAdjust = useCan('subscriptions.adjust');
   const canManagePlans = useCan('plans.manage');
-  const canPay = useCan('payments.record');
+  const canPay = useCanAct('payments', 'payments.record');
   const sell = useSellMembership(member.id);
   const [state, setState] = useState<SaleState>(INITIAL);
   const [errors, setErrors] = useState<Record<string, string>>({});

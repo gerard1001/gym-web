@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useCan, useMe } from '@/features/auth/queries';
+import { useMe } from '@/features/auth/queries';
 import { usePaymentClaims } from '@/features/claims/queries';
 import { usePayments, useRefunds } from '@/features/payments/queries';
 import { formatDateTime } from '@/lib/format';
@@ -33,6 +33,7 @@ import {
   addDays,
   todayInTimezone,
 } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 import { PaymentSheet } from './payment-sheet';
 
@@ -68,7 +69,7 @@ export function PaymentsList() {
   // managers see how many refund requests wait for them
   const canDecide = me?.permissions.includes('payments.reverse') ?? false;
   const tc = useTranslations('claims');
-  const canRecord = useCan('payments.record');
+  const canRecord = useCanAct('payments', 'payments.record');
   const toConfirm = usePaymentClaims({ status: 'PENDING', pageSize: 1 }, canRecord).data?.pending ?? 0;
   const waiting = useRefunds({ status: 'REQUESTED', pageSize: 1 }, canDecide).data?.total ?? 0;
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';

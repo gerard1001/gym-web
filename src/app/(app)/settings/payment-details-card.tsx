@@ -82,7 +82,7 @@ export function PaymentDetailsCard({ settings: s }: { settings: TenantSettings }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-1">{t('title')}</CardTitle>
         <CardDescription>{t('body')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

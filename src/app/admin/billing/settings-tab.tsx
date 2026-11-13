@@ -2,13 +2,15 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { Controller, useForm } from 'react-hook-form';
+import { type Control, Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
+import { HelpTip } from '@/components/help-tip';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -22,7 +24,13 @@ import {
 } from '@/features/saas-admin/queries';
 import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
-import { type SaasSettingsInfo, saasSettingsSchema } from '@/shared';
+import {
+  SAAS_AREAS,
+  SAAS_RESTRICTED_STATUSES,
+  type SaasArea,
+  type SaasSettingsInfo,
+  saasSettingsSchema,
+} from '@/shared';
 
 import { ModeCard } from './mode-card';
 
@@ -42,6 +50,7 @@ export function SettingsTab() {
 function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
   const t = useTranslations('admin.settings');
   const tp = useTranslations('settings.payTo');
+  const th = useTranslations('help.admin');
   const plans = useAdminSaasPlans();
   const { saveSettings } = useAdminSaasMutations();
   const p = settings.payTo;
@@ -53,6 +62,8 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
       graceDays: settings.graceDays,
       invoiceDaysBefore: settings.invoiceDaysBefore,
       vatRate: settings.vatRate,
+      autoEndAfterDays: settings.autoEndAfterDays,
+      restrictions: settings.restrictions,
       payTo: {
         momoPayCode: p.momoPayCode ?? '',
         momoNumber: p.momoNumber ? formatPhone(p.momoNumber) : '',
@@ -76,12 +87,16 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
     }
   });
   const num = (
-    name: 'trialDays' | 'graceDays' | 'invoiceDaysBefore' | 'vatRate',
+    name: 'trialDays' | 'graceDays' | 'invoiceDaysBefore' | 'vatRate' | 'autoEndAfterDays',
     label: string,
     hint: string,
+    help?: string,
   ) => (
     <Field data-invalid={!!errors[name]}>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+      <FieldLabel htmlFor={name} className="flex items-center gap-1">
+        {label}
+        {help ? <HelpTip>{help}</HelpTip> : null}
+      </FieldLabel>
       <Input
         id={name}
         type="number"
@@ -109,7 +124,7 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
               name="trialPlanCode"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel>{t('trialPlan')}</FieldLabel>
+                  <FieldLabel className="flex items-center gap-1">{t('trialPlan')}</FieldLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger className="w-48">
                       <SelectValue />
@@ -126,14 +141,16 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
               )}
             />
             {num('graceDays', t('graceDays'), t('graceDaysHint'))}
+            {num('autoEndAfterDays', t('autoEnd'), t('autoEndHint'), th('autoEnd'))}
             {num('invoiceDaysBefore', t('invoiceDaysBefore'), t('invoiceDaysBeforeHint'))}
             {num('vatRate', t('vatRate'), t('vatRateHint'))}
           </FieldGroup>
         </CardContent>
       </Card>
+      <RestrictionsCard control={control} />
       <Card>
         <CardHeader>
-          <CardTitle>{t('payTo')}</CardTitle>
+          <CardTitle className="flex items-center gap-1">{t('payTo')}</CardTitle>
           <CardDescription>{t('payToBody')}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -180,5 +197,65 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
         {t('save')}
       </Button>
     </form>
+  );
+}
+
+/** Which areas pause for late, unpaid and ended gyms: areas as rows, statuses as checkbox columns. */
+function RestrictionsCard({ control }: { control: Control<Values> }) {
+  const t = useTranslations('admin.restrictions');
+  const ta = useTranslations('plan.areas');
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-1">{t('title')}</CardTitle>
+        <CardDescription>{t('body')}</CardDescription>
+      </CardHeader>
+      <CardContent className="overflow-x-auto">
+        <table className="w-full text-body">
+          <thead>
+            <tr className="text-left text-caption text-muted-foreground">
+              <th className="py-2 pr-4 font-semibold">{t('area')}</th>
+              {SAAS_RESTRICTED_STATUSES.map((st) => (
+                <th key={st} className="px-2 py-2 text-center font-semibold">
+                  <span className="inline-flex items-center gap-1">
+                    {t(`columns.${st}`)} <HelpTip>{t(`columnHelp.${st}`)}</HelpTip>
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {SAAS_AREAS.map((area) => (
+              <tr key={area}>
+                <td className="py-2 pr-4">
+                  <span className="inline-flex items-center gap-1">{ta(area)}</span>
+                </td>
+                {SAAS_RESTRICTED_STATUSES.map((st) => (
+                  <td key={st} className="px-2 py-2 text-center">
+                    <Controller
+                      control={control}
+                      name={`restrictions.${st}`}
+                      render={({ field }) => {
+                        const list = (field.value ?? []) as SaasArea[];
+                        return (
+                          <Checkbox
+                            aria-label={`${ta(area)} · ${t(`columns.${st}`)}`}
+                            checked={list.includes(area)}
+                            onCheckedChange={(c) =>
+                              field.onChange(c ? [...list, area] : list.filter((a) => a !== area))
+                            }
+                          />
+                        );
+                      }}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-3 text-caption text-muted-foreground">{t('always')}</p>
+      </CardContent>
+    </Card>
   );
 }

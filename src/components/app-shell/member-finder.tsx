@@ -25,13 +25,14 @@ import { useMemberSearch } from '@/features/members/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { useCanAct } from '@/features/saas/queries';
 
 /** ⌘K / Ctrl+K from anywhere: the front desk's fastest way to a member. */
 export function MemberFinder({ variant = 'sidebar' }: { variant?: 'sidebar' | 'icon' }) {
   const t = useTranslations('shell.find');
   const router = useRouter();
   const canView = useCan('members.view');
-  const canCreate = useCan('members.create');
+  const canCreate = useCanAct('members', 'members.create');
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term, 200);

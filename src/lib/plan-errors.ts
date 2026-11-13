@@ -2,12 +2,12 @@ import { type ApiError, isApiError } from '@/lib/api/errors';
 
 /**
  * 402s from the GymPin plan: FEATURE_NOT_IN_PLAN { feature, upgradeTo }, PLAN_LIMIT { limit, max,
- * used }, GYM_READ_ONLY { status }. Extra fields are top-level on the error body.
+ * used }, GYM_RESTRICTED { status, area } (that area is paused until GymPin is paid). Extra fields are top-level on the error body.
  *
  * The query client (outside React) reports them here; the app shell registers the handler that
  * shows a toast with "Upgrade" / "Pay now" (it has translations and the router).
  */
-export const PLAN_ERROR_CODES = ['FEATURE_NOT_IN_PLAN', 'PLAN_LIMIT', 'GYM_READ_ONLY'] as const;
+export const PLAN_ERROR_CODES = ['FEATURE_NOT_IN_PLAN', 'PLAN_LIMIT', 'GYM_RESTRICTED'] as const;
 export type PlanErrorCode = (typeof PLAN_ERROR_CODES)[number];
 
 export function isPlanError(err: unknown): err is ApiError & { code: PlanErrorCode } {

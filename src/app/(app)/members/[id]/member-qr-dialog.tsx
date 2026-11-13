@@ -16,6 +16,7 @@ import { useMessagingStatus } from '@/features/messaging/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime, formatPhone } from '@/lib/format';
 import type { MemberDetail, MemberQrIssued, OutboundMessage } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 /**
  * The member's check-in QR code. The backend only returns the code text when it is issued, so
@@ -31,7 +32,7 @@ export function MemberQrDialog({ member, trigger }: { member: MemberDetail; trig
   const { issue, revoke, send } = useQrMutations(member.id);
   const [issued, setIssued] = useState<MemberQrIssued | null>(null);
   // sending on WhatsApp: confirm first (it replaces the card), then show what happened
-  const canMessage = useCan('messages.send');
+  const canMessage = useCanAct('messaging', 'messages.send');
   const { data: messaging } = useMessagingStatus(open && canEdit && canMessage);
   const canSend = canEdit && canMessage && !!messaging?.images && !member.archivedAt;
   const [confirming, setConfirming] = useState(false);

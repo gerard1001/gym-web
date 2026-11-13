@@ -235,7 +235,7 @@ function HoursForm({ branch }: { branch: BranchDetail }) {
 
   return (
     <div className="space-y-4">
-      <ul className="divide-y rounded-xl border overflow-hidden">
+      <ul className="divide-y overflow-hidden rounded-xl border">
         {rows.map((r, i) => {
           // backend field errors are keyed by the position sent: days.<i>.closesAt
           const error = errors[`days.${i}.closesAt`] ?? errors[`days.${i}.opensAt`];
@@ -337,7 +337,7 @@ function Closures({ branch }: { branch: BranchDetail }) {
   return (
     <div className="space-y-6">
       {branch.upcomingClosures.length ? (
-        <ul className="divide-y rounded-xl border overflow-hidden">
+        <ul className="divide-y overflow-hidden rounded-xl border">
           {branch.upcomingClosures.map((c) => (
             <li key={c.id} className="flex items-start gap-3 px-3 py-2.5">
               <CalendarX2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

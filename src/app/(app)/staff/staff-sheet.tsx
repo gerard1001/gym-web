@@ -47,6 +47,7 @@ import {
   type StaffRole,
   staffProfileSchema,
 } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 export function StaffSheet({
   member,
@@ -96,6 +97,7 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
   const t = useTranslations('staff.edit');
   const ts = useTranslations('staff');
   const tr = useTranslations('roles');
+  const th = useTranslations('help');
   const mine = useMe().data?.permissions ?? [];
   const update = useUpdateStaff();
   const locked = member.role === 'OWNER' || member.isYou;
@@ -167,7 +169,9 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
-          <FieldLabel htmlFor="staff-role">{t('role')}</FieldLabel>
+          <FieldLabel htmlFor="staff-role" className="flex items-center gap-1">
+            {t('role')} <HelpTip>{th('staff.roles')}</HelpTip>
+          </FieldLabel>
           <Select value={role} onValueChange={(v) => changeRole(v as StaffRole)} disabled={locked}>
             <SelectTrigger id="staff-role" className="w-full">
               <SelectValue />
@@ -182,7 +186,9 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
           </Select>
         </Field>
         <Field data-invalid={missingBranch}>
-          <FieldLabel htmlFor="staff-branch">{t('branch')}</FieldLabel>
+          <FieldLabel htmlFor="staff-branch" className="flex items-center gap-1">
+            {t('branch')}
+          </FieldLabel>
           <Select
             value={branchId ?? (needsBranch ? '' : 'all')}
             onValueChange={(v) => setBranchId(v === 'all' ? null : v)}
@@ -219,7 +225,7 @@ function AccessForm({ member, branches }: { member: StaffMember; branches: Branc
       </Field>
 
       <div className="space-y-2">
-        <p className="font-bold">{t('permissions')}</p>
+        <p className="flex items-center gap-1 font-bold">{t('permissions')}</p>
         <p className="text-caption text-muted-foreground">{t('permissionsHint')}</p>
         <ul className="divide-y overflow-hidden rounded-xl border">
           {PERMISSIONS.map((p) => {

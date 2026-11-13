@@ -10,11 +10,12 @@ import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useCan, useMe } from '@/features/auth/queries';
+import { useMe } from '@/features/auth/queries';
 import { useBranches } from '@/features/branches/queries';
 import { useDeviceSetting } from '@/hooks/use-device-setting';
 import { formatDate } from '@/lib/format';
 import { addDays, todayInTimezone } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 import { BranchBanner } from './branch-banner';
 import { CheckInDesk } from './check-in-desk';
@@ -24,7 +25,7 @@ const RESULTS = ['all', 'allowed', 'refused', 'voided'] as const;
 /** Front desk check-in plus the day's log. Staff without attendance.checkin see the log only. */
 export function AttendancePage() {
   const t = useTranslations('attendance');
-  const canCheckIn = useCan('attendance.checkin');
+  const canCheckIn = useCanAct('checkin', 'attendance.checkin');
   const { data: me } = useMe();
   const today = todayInTimezone(me?.tenant?.timezone ?? 'Africa/Kigali');
   const { data: branches = [] } = useBranches();

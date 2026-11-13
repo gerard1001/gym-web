@@ -33,13 +33,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import type { DoorLookup } from '@/features/attendance/api';
 import { useCheckIn, useDoorStatus } from '@/features/attendance/queries';
-import { useCan, useMe } from '@/features/auth/queries';
+import { useMe } from '@/features/auth/queries';
 import { useMemberSearch } from '@/features/members/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 import { formatDate, formatDateTime, formatPhone, formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CheckInResponse, DoorView } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 /** QR codes look like "GP1-…" (older cards: "GD1-…", "GF1-…"); scanners type them and press Enter. */
 const looksLikeQr = (text: string) => /^G[A-Z]\d-\S{6,}$/i.test(text.trim());
@@ -240,8 +241,8 @@ function DoorPanel({
   onCancel: () => void;
 }) {
   const t = useTranslations('attendance.desk');
-  const canSell = useCan('subscriptions.manage');
-  const canPay = useCan('payments.record');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
+  const canPay = useCanAct('payments', 'payments.record');
   const checkIn = useCheckIn();
   const [overriding, setOverriding] = useState(false);
   const [reason, setReason] = useState('');

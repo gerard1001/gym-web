@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
+import { HelpTip } from '@/components/help-tip';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,12 +26,13 @@ import { SAAS_BILLING_MODES, type SaasBillingMode, type SaasSettingsInfo } from 
  */
 export function ModeCard({ settings }: { settings: SaasSettingsInfo }) {
   const t = useTranslations('admin.mode');
+  const th = useTranslations('help.admin');
   const [target, setTarget] = useState<SaasBillingMode | null>(null);
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          <Power className="size-4" /> {t('title')}
+          <Power className="size-4" /> {t('title')} <HelpTip>{th('mode')}</HelpTip>
           <Badge
             variant={settings.mode === 'ON' ? 'success' : settings.mode === 'PREVIEW' ? 'info' : 'neutral'}
           >

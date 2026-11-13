@@ -14,6 +14,7 @@ import { useMessagingStatus } from '@/features/messaging/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDate } from '@/lib/format';
 import type { MemberDetail, MemberPageLink, MessageChannel } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 /**
  * The member's personal page (/m/…): status, renew, pay the gym and send "I paid". Staff make
@@ -21,7 +22,7 @@ import type { MemberDetail, MemberPageLink, MessageChannel } from '@/shared';
  */
 export function MemberLinkDialog({ member, trigger }: { member: MemberDetail; trigger: React.ReactNode }) {
   const t = useTranslations('member.pageLink');
-  const canSend = useCan('messages.send');
+  const canSend = useCanAct('messaging', 'messages.send');
   const canRevoke = useCan('members.edit');
   const [open, setOpen] = useState(false);
   const links = useMemberPageLinks(member.id);

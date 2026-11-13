@@ -23,6 +23,7 @@ import { useDiscounts, usePromotions } from '@/features/discounts/queries';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Discount, Promotion } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 import { DiscountDialog } from './discount-dialog';
 import { PromotionDialog } from './promotion-dialog';
@@ -40,6 +41,7 @@ const TONE: Record<string, 'success' | 'info' | 'neutral' | 'warning' | 'destruc
 
 export function DiscountsPage() {
   const t = useTranslations('discounts');
+  const th = useTranslations('help');
   const [showAll, setShowAll] = useState(false);
   const discounts = useDiscounts({ status: showAll ? 'all' : 'ACTIVE' });
   const promotions = usePromotions({ state: 'all' });
@@ -49,7 +51,14 @@ export function DiscountsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('subtitle')} />
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-1.5">
+            {t('title')} <HelpTip>{th('discounts.intro')}</HelpTip>
+          </span>
+        }
+        description={t('subtitle')}
+      />
       <Tabs defaultValue="discounts">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList>
