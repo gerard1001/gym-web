@@ -50,7 +50,7 @@ export function ResponsiveDialog({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="gap-5 p-6 sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}
@@ -66,11 +66,23 @@ export function ResponsiveDialog({
     <Drawer open={open} onOpenChange={onOpenChange}>
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
       <DrawerContent>
-        <DrawerHeader className="text-left">
+        <DrawerHeader className="shrink-0 text-left">
           <DrawerTitle>{title}</DrawerTitle>
           {description ? <DrawerDescription>{description}</DrawerDescription> : null}
         </DrawerHeader>
-        {children ? <div className="px-4">{children}</div> : null}
+        {/* the middle scrolls, header and buttons stay put; extra room at the bottom when
+            there are no buttons (and for the phone's home indicator) */}
+        {children ? (
+          <div
+            className={
+              footer
+                ? 'min-h-0 flex-1 overflow-y-auto px-4'
+                : 'min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))]'
+            }
+          >
+            {children}
+          </div>
+        ) : null}
         {footer ? <DrawerFooter className="flex-col-reverse">{footer}</DrawerFooter> : null}
       </DrawerContent>
     </Drawer>

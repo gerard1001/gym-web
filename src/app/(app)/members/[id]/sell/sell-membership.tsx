@@ -31,6 +31,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { PrerequisiteAlert } from '@/components/prerequisite-alert';
+
+import { PaymentWaitingWarning } from '../payment-waiting';
 import { useCan } from '@/features/auth/queries';
 import { useSaleDiscounts } from '@/features/discounts/queries';
 import { useMember } from '@/features/members/queries';
@@ -49,6 +52,7 @@ import {
   type Plan,
   type SubscriptionPreview,
 } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 type StartMode = 'DEFAULT' | 'IMMEDIATE' | 'AFTER_CURRENT' | 'CUSTOM';
 
@@ -133,7 +137,8 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const router = useRouter();
   const canOverride = useCan('subscriptions.override_price');
   const canAdjust = useCan('subscriptions.adjust');
-  const canPay = useCan('payments.record');
+  const canManagePlans = useCan('plans.manage');
+  const canPay = useCanAct('payments', 'payments.record');
   const sell = useSellMembership(member.id);
   const [state, setState] = useState<SaleState>(INITIAL);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -199,6 +204,11 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
         </Link>
       </Button>
       <PageHeader title={t('title')} description={t('subtitle', { name: member.fullName })} />
+      <PaymentWaitingWarning
+        member={member}
+        currency={member.subscriptions[0]?.currency ?? 'RWF'}
+        linkToProfile
+      />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
@@ -209,15 +219,18 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
             </CardHeader>
             <CardContent>
               {plans.length === 0 ? (
-                <Alert variant="info">
-                  <Info />
-                  <AlertDescription>
-                    {t('noPlans')}{' '}
-                    <Link href="/plans" className="font-bold underline">
-                      {t('managePlans')}
-                    </Link>
-                  </AlertDescription>
-                </Alert>
+                <PrerequisiteAlert
+                  title={t('noPlansTitle')}
+                  action={
+                    canManagePlans ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/plans">{t('managePlans')}</Link>
+                      </Button>
+                    ) : null
+                  }
+                >
+                  {canManagePlans ? t('noPlans') : t('noPlansAsk')}
+                </PrerequisiteAlert>
               ) : (
                 <div role="radiogroup" className="space-y-4">
                   {plans.map((plan) => (

@@ -28,9 +28,12 @@ export const subscriptionsApi = {
   create: (memberId: string, body: SaleInput) =>
     api.post<SubscriptionCreated>(`/members/${memberId}/subscriptions`, body),
 
-  extend: (id: string, body: ExtendInput) => api.post<SubscriptionChanged>(`/subscriptions/${id}/extend`, body),
-  adjust: (id: string, body: AdjustInput) => api.post<SubscriptionChanged>(`/subscriptions/${id}/adjust`, body),
-  cancel: (id: string, reason: string) => api.post<SubscriptionCancelled>(`/subscriptions/${id}/cancel`, { reason }),
+  extend: (id: string, body: ExtendInput) =>
+    api.post<SubscriptionChanged>(`/subscriptions/${id}/extend`, body),
+  adjust: (id: string, body: AdjustInput) =>
+    api.post<SubscriptionChanged>(`/subscriptions/${id}/adjust`, body),
+  cancel: (id: string, reason: string) =>
+    api.post<SubscriptionCancelled>(`/subscriptions/${id}/cancel`, { reason }),
   suspend: (id: string, reason: string) => api.post<FreezeChange>(`/subscriptions/${id}/suspend`, { reason }),
   resume: (id: string) => api.post<FreezeChange>(`/subscriptions/${id}/resume`),
   freeze: (id: string, body: FreezeInput) => api.post<FreezeChange>(`/subscriptions/${id}/freezes`, body),
@@ -40,7 +43,10 @@ export const subscriptionsApi = {
   /** Members whose live memberships overlap (read-only report for clean-up). */
   overlaps: (query: { currentOnly?: boolean; includeStacked?: boolean }) =>
     api.get<MembershipOverlapReport>('/subscriptions/overlaps', {
-      query: { currentOnly: query.currentOnly || undefined, includeStacked: query.includeStacked || undefined },
+      query: {
+        currentOnly: query.currentOnly || undefined,
+        includeStacked: query.includeStacked || undefined,
+      },
     }),
   cancelFreeze: (id: string, freezeId: string, reason: string) =>
     api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/cancel`, { reason }),

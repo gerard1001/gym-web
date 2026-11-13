@@ -34,6 +34,7 @@ import { useGroup, useRemoveGroupMember, useSaveGroup } from '@/features/groups/
 import { errorMessage } from '@/lib/api/errors';
 import { formatDate, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { useCanAct } from '@/features/saas/queries';
 
 import { GroupDialog } from '../group-dialog';
 import { AddMembersDialog } from './add-members-dialog';
@@ -45,7 +46,7 @@ export function GroupProfile() {
   const [includeFormer, setIncludeFormer] = useState(false);
   const { data: group, isPending } = useGroup(id, includeFormer);
   const canManage = useCan('groups.manage');
-  const canSell = useCan('subscriptions.manage');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
   const save = useSaveGroup();
   const remove = useRemoveGroupMember(id);
   const [editing, setEditing] = useState(false);

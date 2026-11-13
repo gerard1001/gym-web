@@ -1,40 +1,84 @@
-import { Activity } from 'lucide-react';
+import localFont from 'next/font/local';
 
+import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
+import { LogoMark, type LogoMarkVariant } from './logo-mark';
+import styles from './wordmark.module.css';
+
+const agrave = localFont({
+  src: './fonts/AgravePro-Wordmark.woff2',
+  weight: '400',
+  style: 'normal',
+  display: 'swap',
+});
+
+const SIZES = {
+  sm: { mark: 'h-8', text: 'text-[1.7rem]', gap: 'gap-1.5' },
+  md: {
+    mark: 'h-8 min-[360px]:h-10',
+    text: 'text-[1.7rem] min-[360px]:text-[2.125rem]',
+    gap: 'gap-1.5 min-[360px]:gap-2',
+  },
+  lg: { mark: 'h-14', text: 'text-[3rem]', gap: 'gap-2.5' },
+} as const;
+
+/** Real Agrave Pro text: one ink colour for every letter; only the native i dot is accented. */
+export function Wordmark({ inverse = false, className }: { inverse?: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        agrave.className,
+        styles.wordmark,
+        'inline-block leading-none font-normal whitespace-nowrap lowercase',
+        inverse ? 'text-white' : 'text-brand-950 dark:text-white',
+        className,
+      )}
+    >
+      gymp<span className={styles.dottedI}>i</span>n
+    </span>
+  );
+}
+
+/** Wordmark plus its readable name (the styled lowercase text is hidden from screen readers). */
+function NamedWordmark(props: { inverse?: boolean; className?: string }) {
+  return (
+    <>
+      <Wordmark {...props} />
+      <span className="sr-only">{site.name}</span>
+    </>
+  );
+}
+
 /**
- * Placeholder mark until the real logo exists.
- * `inverse` is for dark brand surfaces (auth panel, sidebar).
+ * Logo lockup: smooth mark + live text. `inverse` is for dark brand surfaces;
+ * `compact` shows the mark only. Variants of the mark itself: <LogoMark>.
  */
 export function Logo({
   className,
   variant = 'default',
   compact = false,
+  size = 'md',
+  mark,
 }: {
   className?: string;
   variant?: 'default' | 'inverse';
   /** Mark only, no wordmark. */
   compact?: boolean;
+  size?: keyof typeof SIZES;
+  /** Override the mark variant (default: colour). */
+  mark?: LogoMarkVariant;
 }) {
-  const inverse = variant === 'inverse';
+  const s = SIZES[size];
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <span
-        className={cn(
-          'grid size-9 shrink-0 place-items-center rounded-xl',
-          inverse
-            ? 'bg-pop-400 text-brand-950'
-            : 'bg-brand-800 text-pop-400 dark:bg-pop-400 dark:text-brand-950',
-        )}
-      >
-        <Activity className="size-5" strokeWidth={2.5} />
-      </span>
-      {compact ? null : (
-        <span className={cn('text-h3 font-extrabold tracking-tight', inverse && 'text-white')}>
-          Gym
-          <span className={inverse ? 'text-pop-400' : 'text-brand-600 dark:text-pop-400'}>Desk</span>
-        </span>
-      )}
+    <span className={cn('inline-flex items-center', s.gap, className)}>
+      <LogoMark
+        variant={mark ?? (variant === 'inverse' ? 'inverse' : 'color')}
+        className={s.mark}
+        title={compact ? site.name : undefined}
+      />
+      {compact ? null : <NamedWordmark inverse={variant === 'inverse'} className={s.text} />}
     </span>
   );
 }

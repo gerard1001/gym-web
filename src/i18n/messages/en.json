@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "GymDesk",
+    "appName": "GymPin",
     "notFound": {
       "title": "Page not found",
       "body": "The page you're looking for doesn't exist or was moved.",
@@ -27,7 +27,8 @@
     "optional": "optional",
     "actions": "Actions",
     "close": "Close",
-    "retry": "Try again"
+    "retry": "Try again",
+    "help": "What’s this?"
   },
   "roles": {
     "OWNER": "Owner",
@@ -35,13 +36,135 @@
     "RECEPTIONIST": "Receptionist",
     "TRAINER": "Trainer"
   },
-  "home": {
-    "eyebrow": "Gym management for Rwanda",
-    "title": "One calm system for every gym in Rwanda.",
-    "body": "Members, memberships and payments, built for a busy front desk.",
-    "signIn": "Sign in",
-    "register": "Register your gym",
-    "uiKit": "UI kit"
+  "site": {
+    "nav": {
+      "label": "Site",
+      "findGym": "Find a gym",
+      "forGyms": "For gym owners",
+      "contact": "Contact",
+      "signIn": "Sign in",
+      "listGym": "List your gym",
+      "pricing": "Pricing"
+    },
+    "footer": {
+      "about": "GymPin helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
+      "members": "Find a gym",
+      "findGym": "All gyms",
+      "nearMe": "Gyms near me",
+      "gyms": "For gyms",
+      "listGym": "Register your gym",
+      "signIn": "Staff sign in",
+      "contact": "Contact us",
+      "rights": "© {year} {name}"
+    },
+    "home": {
+      "eyebrow": "Gyms in Rwanda",
+      "title": "Find a gym near you.",
+      "body": "Compare gyms, their plans and prices, and see how to get there.",
+      "searchLabel": "Search gyms",
+      "searchPlaceholder": "Gym name, area or city",
+      "search": "Search",
+      "nearMe": "Near me",
+      "stats": "{gyms, plural, one {# gym} other {# gyms}} in {cities, plural, one {# city} other {# cities}}",
+      "citiesTitle": "Browse by city",
+      "featuredTitle": "Gyms on GymPin",
+      "seeAll": "See all gyms",
+      "owners": {
+        "eyebrow": "For gym owners",
+        "title": "One calm system for your front desk.",
+        "body": "Members, memberships and payments in one place, with a free listing in this directory so new members can find you.",
+        "cta": "Register your gym",
+        "talk": "Talk to us",
+        "phones": "Works on the phone and computer you already have.",
+        "features": {
+          "members": {
+            "title": "Members & renewals",
+            "body": "Who's active, who's expiring, and who to call this week."
+          },
+          "payments": {
+            "title": "Cash, MoMo & Airtel",
+            "body": "Record every payment, print receipts, see what's owed."
+          },
+          "checkin": {
+            "title": "Check-in at the door",
+            "body": "Search or scan a QR card; the door rules do the rest."
+          },
+          "reports": {
+            "title": "Revenue & profit",
+            "body": "Money in, expenses out, by month, branch and plan."
+          }
+        }
+      }
+    },
+    "card": {
+      "from": "From {price}",
+      "plans": "{count, plural, =0 {Ask for prices} one {# plan} other {# plans}}",
+      "distance": "{km} km"
+    },
+    "directory": {
+      "title": "Find a gym",
+      "titleNear": "Gyms near you",
+      "titleCity": "Gyms in {city}",
+      "count": "{count, plural, =0 {No gyms} one {# gym} other {# gyms}}",
+      "loading": "Looking for gyms…",
+      "within": "within {km} km",
+      "withinShort": "Within {km} km",
+      "radius": "Distance",
+      "clearNear": "Anywhere",
+      "search": "Gym name, area or city",
+      "nearMe": "Near me",
+      "city": "City",
+      "allCities": "All cities",
+      "list": "List",
+      "map": "Map",
+      "openGym": "See the gym",
+      "geoUnsupported": "This browser can't share your location. Search by area instead.",
+      "geoDenied": "We couldn't get your location. Allow it in the browser, or search by area.",
+      "emptyTitle": "No gyms found",
+      "emptyBody": "Try another name or area.",
+      "emptyNear": "No gyms nearby. Try a larger distance.",
+      "noLocation": "{count, plural, one {# gym isn't} other {# gyms aren't}} on the map because no location was given.",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "gym": {
+      "back": "All gyms",
+      "logoAlt": "{name} logo",
+      "call": "Call",
+      "directions": "Directions",
+      "about": "About",
+      "offers": "Current offers",
+      "offerOn": "On {plans}",
+      "offerCode": "Code {code}",
+      "offerUntil": "Until {date}",
+      "plans": "Plans & prices",
+      "pricesHidden": "This gym shares its prices at the front desk. Call them to ask.",
+      "noPlans": "No plans listed yet.",
+      "sale": "Sale",
+      "contact": "Contact",
+      "where": "Where to find us",
+      "branches": "{count} branches"
+    },
+    "contact": {
+      "title": "Contact us",
+      "subtitle": "Questions about GymPin, getting your gym online, or help with your account. We usually answer within a working day.",
+      "name": "Your name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "gymName": "Gym name (optional)",
+      "topic": "About",
+      "topics": {
+        "GENERAL": "A general question",
+        "GYM_SIGNUP": "Putting my gym on GymPin",
+        "SUPPORT": "Help with my account",
+        "PARTNERSHIP": "Working together"
+      },
+      "message": "Message",
+      "send": "Send message",
+      "sentTitle": "Message sent",
+      "sentBody": "Thank you. We'll reply to the email you gave."
+    }
   },
   "authLayout": {
     "headline": "The front desk, sorted.",
@@ -57,7 +180,7 @@
     "subtitle": "Sign in to your gym.",
     "submit": "Sign in",
     "forgot": "Forgot password?",
-    "noAccount": "New to GymDesk?",
+    "noAccount": "New to GymPin?",
     "register": "Register your gym",
     "sessionEnded": "Your session ended. Sign in again to continue."
   },
@@ -111,19 +234,31 @@
     "failedTitle": "This link didn't work",
     "failedBody": "It may have expired or already been used. Sign in and request a new verification email from your account page.",
     "missingToken": "This verification link is incomplete. Open the link from the email again.",
-    "continue": "Continue to GymDesk"
+    "continue": "Continue to GymPin"
   },
   "invite": {
     "loading": "Opening your invitation…",
     "title": "Join {gym}",
     "subtitle": "You've been invited as {role}.",
-    "existingAccount": "{email} already has a GymDesk account. Enter its password to join this gym.",
+    "existingAccount": "{email} already has a GymPin account. Enter its password to join this gym.",
     "newAccount": "Create your account for {email}.",
     "submit": "Join {gym}",
     "invalidTitle": "This invitation can't be used",
-    "invalidBody": "It may have expired, been revoked or already accepted. Ask the gym to send a new one.",
+    "invalidBody": "It may have expired (invitations last 3 days), been revoked or already used. Ask the gym to send a new one.",
     "signIn": "Go to sign in",
-    "forgot": "Forgot your password?"
+    "forgot": "Forgot your password?",
+    "continue": "Continue",
+    "codeTitle": "Check your email",
+    "codeBody": "We emailed a 6-digit code to {email}. It works for 15 minutes.",
+    "code": "Code",
+    "codeHint": "Not there? Check spam or promotions.",
+    "back": "Change details",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {seconds}s",
+    "errors": {
+      "TOO_MANY_CODES": "Too many codes were sent for this invitation. Ask the gym to send you a new invitation.",
+      "EMAIL_FAILED": "We couldn’t send the email just now. Try again in a minute, or ask the gym for help."
+    }
   },
   "selectGym": {
     "title": "Choose a gym",
@@ -131,7 +266,8 @@
     "none": "You don't have access to any gym right now.",
     "noneBody": "Ask the gym's owner to invite you again, or contact support.",
     "admin": "You're signed in as a platform administrator. The admin console is coming soon.",
-    "switching": "Opening…"
+    "switching": "Opening…",
+    "openAdmin": "Open GymPin admin"
   },
   "shell": {
     "nav": {
@@ -143,15 +279,21 @@
       "payments": "Payments",
       "groups": "Groups",
       "attendance": "Attendance",
+      "classes": "Classes",
+      "tasks": "Tasks",
+      "messages": "Messages",
       "plans": "Plans",
       "discounts": "Discounts & promotions",
       "invoices": "Invoices & billing",
+      "expenses": "Expenses",
+      "equipment": "Equipment",
       "reports": "Reports",
       "staff": "Staff",
       "branches": "Branches",
       "settings": "Gym settings",
       "audit": "Activity log",
-      "more": "More"
+      "more": "More",
+      "locked": "Not in your plan"
     },
     "switchGym": "Switch gym",
     "account": "My account",
@@ -171,7 +313,9 @@
       "members": "Members",
       "actions": "Actions",
       "addMember": "Add member"
-    }
+    },
+    "waiting": "{count, plural, one {# waiting} other {# waiting}}",
+    "admin": "GymPin admin"
   },
   "dashboard": {
     "greetingMorning": "Good morning, {name}",
@@ -208,7 +352,8 @@
       "outstanding": "Owed to the gym",
       "outstandingMembers": "{count, plural, one {# member} other {# members}}",
       "revenue": "Net revenue",
-      "revenueSub": "{received} in · {refunded} refunded"
+      "revenueSub": "{received} in · {refunded} refunded",
+      "profitSub": "Profit {profit} after {expenses} expenses"
     },
     "expiringTitle": "Expiring soon",
     "expiringEmpty": "No memberships end in the next few days.",
@@ -241,10 +386,24 @@
     "noData": "No data for this period yet.",
     "tableView": "Show as table",
     "daysLeft": "{count, plural, =0 {today} one {in # day} other {in # days}}",
-    "expiredAgo": "{count, plural, one {# day ago} other {# days ago}}"
+    "expiredAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "equipment": {
+      "title": "Equipment needs attention",
+      "outOfOrder": "{count} out of order",
+      "openRepairs": "{count, plural, one {# open repair} other {# open repairs}}",
+      "serviceDue": "{count} due a service",
+      "open": "See equipment"
+    },
+    "tasks": {
+      "title": "{count, plural, one {You have # open task} other {You have # open tasks}}",
+      "overdue": "{count} overdue",
+      "today": "{count} due today",
+      "open": "See my tasks"
+    },
+    "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})"
   },
   "onboarding": {
-    "eyebrow": "Welcome to GymDesk",
+    "eyebrow": "Welcome to GymPin",
     "title": "Where is {gym}?",
     "subtitle": "Drop a pin on your entrance so members can find you. You can change it any time in settings.",
     "city": "City",
@@ -321,7 +480,155 @@
     "next": "Next page",
     "page": "Page {page} of {pages}",
     "export": "Export CSV",
-    "overlaps": "Overlaps"
+    "overlaps": "Overlaps",
+    "import": "Import"
+  },
+  "imports": {
+    "title": "Import members",
+    "subtitle": "Bring your members, memberships and payments over from Excel or a CSV file.",
+    "back": "Members",
+    "noAccess": "Only owners and admins can import members.",
+    "template": "Download template",
+    "drop": "Drop a spreadsheet here, or click to choose",
+    "dropHint": ".xlsx or .csv, up to 10 MB and 20,000 rows. Column names in English, Kinyarwanda or French are recognised.",
+    "uploading": "Reading your file…",
+    "history": "Earlier imports",
+    "noHistory": "No imports yet.",
+    "rowsCount": "{count, plural, one {# row} other {# rows}}",
+    "importedCount": "{count} imported",
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "gender": "Gender",
+      "dateOfBirth": "Date of birth",
+      "address": "Address",
+      "emergencyContactName": "Emergency contact",
+      "emergencyContactPhone": "Emergency contact phone",
+      "registrationDate": "Joined on",
+      "branch": "Branch",
+      "notes": "Notes",
+      "plan": "Plan",
+      "startDate": "Membership start",
+      "endDate": "Membership end",
+      "price": "Membership price",
+      "amountPaid": "Amount paid",
+      "paymentMethod": "Payment method",
+      "paymentDate": "Payment date",
+      "paymentReference": "Payment reference"
+    },
+    "units": {
+      "DAY": "Days",
+      "WEEK": "Weeks",
+      "MONTH": "Months",
+      "YEAR": "Years"
+    },
+    "mapping": {
+      "title": "Match your columns",
+      "subtitle": "We guessed from the {count} column names. Check each field and pick \"Not in the file\" for what you don't have.",
+      "groups": {
+        "member": "Member",
+        "membership": "Membership",
+        "payment": "Payment"
+      },
+      "notInFile": "Not in the file",
+      "example": "e.g. {value}",
+      "optionsTitle": "How to read the file",
+      "dateOrder": "Dates like 05/03/2025 mean",
+      "dateOrders": {
+        "DMY": "5 March (day first)",
+        "MDY": "May 3 (month first)",
+        "YMD": "2025-03-05 (year first)"
+      },
+      "dateOrderHint": "Real date cells in Excel are read correctly either way.",
+      "duplicates": "When a phone number already belongs to a member",
+      "duplicatesSkip": "Skip the row",
+      "duplicatesImport": "Import anyway",
+      "duplicatesHint": "This also covers the same phone appearing twice in the file.",
+      "branch": "Branch for rows without one",
+      "noBranch": "No branch",
+      "branchHint": "Used when the sheet has no branch column, or the cell is empty.",
+      "missing": "Choose a column for: {fields}",
+      "check": "Check {count, plural, one {# row} other {# rows}}"
+    },
+    "plans": {
+      "title": "Plans in your file",
+      "subtitle": "Names that match one of your plans are used automatically. Choose what to do with the others.",
+      "rows": "{count, plural, one {# row} other {# rows}}",
+      "now": "now: {plan}",
+      "action": "What to do",
+      "actions": {
+        "EXISTING": "Use one of my plans",
+        "CREATE": "Create a new plan",
+        "IMPORTED": "Keep as imported"
+      },
+      "plan": "Plan",
+      "pickPlan": "Pick a plan",
+      "price": "Price",
+      "length": "Length",
+      "unit": "Unit",
+      "importedHint": "Saved under a hidden \"Imported membership\" plan, with the dates and price from the sheet.",
+      "apply": "Apply plan choices",
+      "saved": "Plan choices applied; rows checked again"
+    },
+    "counts": {
+      "valid": "{count} ready",
+      "invalid": "{count} need fixing",
+      "duplicate": "{count, plural, one {# duplicate} other {# duplicates}}",
+      "skipped": "{count} skipped",
+      "imported": "{count} imported",
+      "failed": "{count} failed"
+    },
+    "rows": {
+      "title": "Rows",
+      "filters": {
+        "PROBLEMS": "Problems",
+        "VALID": "Ready",
+        "DUPLICATE": "Duplicates",
+        "SKIPPED": "Skipped",
+        "IMPORTED": "Imported",
+        "all": "All"
+      },
+      "empty": "No rows here.",
+      "paid": "paid",
+      "duplicateOf": "Same phone as {of}",
+      "problem": "{field}: {message}",
+      "fix": "Fix this row",
+      "skip": "Skip this row",
+      "include": "Include this row again",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "fix": {
+      "title": "Fix row {row}",
+      "save": "Check again",
+      "fixed": "Row {row} is ready",
+      "duplicateOf": "Same phone as {of}"
+    },
+    "job": {
+      "back": "Imports",
+      "rows": "{count, plural, one {# row} other {# rows}} · {columns} columns",
+      "changeColumns": "Change columns",
+      "cancel": "Cancel import",
+      "cancelled": "Import cancelled",
+      "cancelledTitle": "This import was cancelled.",
+      "failedTitle": "This import failed",
+      "tryAgain": "Try again",
+      "started": "Importing in the background. You can leave this page.",
+      "running": "Imported {done} of {total}…",
+      "runningHint": "This page updates by itself. You can keep working elsewhere.",
+      "doneToast": "{count, plural, one {# member imported} other {# members imported}}",
+      "doneTitle": "{count, plural, one {# member imported} other {# members imported}}",
+      "doneBody": "They're in your members list, with their memberships and payments.",
+      "doneWithErrors": "{failed, plural, one {# row} other {# rows}} couldn't be imported. Fix them below and run again; rows already imported are never imported twice.",
+      "seeMembers": "See members",
+      "problemsCsv": "Download problem rows",
+      "invalidLeft": "{count, plural, one {# row needs} other {# rows need}} fixing and won't be imported",
+      "allChecked": "Every row checked",
+      "run": "{count, plural, one {Import # member} other {Import # members}}",
+      "runAgain": "{count, plural, one {Import # more} other {Import # more}}"
+    }
   },
   "memberForm": {
     "newTitle": "Add a member",
@@ -377,8 +684,11 @@
     "tabs": {
       "memberships": "Memberships",
       "payments": "Payments",
-      "details": "Details",
-      "notes": "Notes"
+      "visits": "Visits",
+      "classes": "Classes",
+      "messages": "Messages",
+      "notes": "Notes",
+      "details": "Details"
     },
     "membershipsEmpty": "No memberships yet",
     "membershipsEmptyBody": "Sell this member their first membership.",
@@ -430,7 +740,61 @@
     "photoUpdated": "Photo updated",
     "notFound": "This member doesn't exist or was merged into another.",
     "owes": "Owes",
-    "stacked": "Runs alongside another membership"
+    "stacked": "Runs alongside another membership",
+    "lastVisit": "Last visit {date}",
+    "noVisits": "No visits yet",
+    "visitsTitle": "Last 90 days",
+    "qr": {
+      "button": "QR code",
+      "title": "{name}’s QR code",
+      "subtitle": "Members show this at the door to check in.",
+      "onceNote": "Save or print it now. For safety the code can’t be shown again; you can only make a new one.",
+      "download": "Download",
+      "print": "Print",
+      "activeSince": "Active since {date}",
+      "lastUsed": "Last used {date}",
+      "neverUsed": "Not used yet",
+      "none": "This member has no QR code.",
+      "issue": "Make a QR code",
+      "replace": "Make a new code",
+      "revoke": "Turn off",
+      "revoked": "QR code turned off",
+      "replaceHint": "Making a new code stops the old one from working (e.g. a lost card).",
+      "send": "Send on WhatsApp",
+      "sendConfirm": "This makes a new code and sends it as a picture to {phone} on WhatsApp.",
+      "sendReplaces": "It replaces their current card: the old one stops working.",
+      "sendSandbox": "Test mode: it only arrives if that phone joined the WhatsApp sandbox.",
+      "sendNow": "Send it",
+      "back": "Back",
+      "sentOk": "Sent to {phone} on WhatsApp.",
+      "sendFailed": "WhatsApp didn’t take it: {reason} The new code is below; print or download it instead."
+    },
+    "addTask": "Add a task about this member",
+    "message": "Message",
+    "pageLink": {
+      "button": "Member page link",
+      "title": "Member’s personal page",
+      "subtitle": "A private link where {name} sees their membership, how to pay, and can tell you they paid. No login needed.",
+      "link": "Link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "create": "Create link",
+      "expires": "Works until {date}",
+      "sendTitle": "Send it to them",
+      "sendHint": "Uses the Member page message template.",
+      "sent": "Link sent to {name}",
+      "sendFailed": "Couldn’t send the link",
+      "revoke": "Turn off old links",
+      "revokeHint": "Every link sent before stops working. Use it if a link went to the wrong person.",
+      "revoked": "{count, plural, =0 {No links were active} one {# link turned off} other {# links turned off}}"
+    },
+    "paymentWaiting": {
+      "title": "{count, plural, one {Payment} other {# payments}} waiting for confirmation: {amount}",
+      "body": "Sent from the member’s page and not counted yet. Find it on your MoMo or bank statement, then confirm or reject it before selling or taking money at the desk.",
+      "warning": "This member says they already paid {amount} from their page{count, plural, one {} other { (# payments)}}. Confirm or reject that first so they aren’t charged twice.",
+      "review": "Review it",
+      "badge": "{count, plural, one {Payment waiting} other {# payments waiting}}"
+    }
   },
   "plans": {
     "title": "Plans",
@@ -553,7 +917,7 @@
     "title": "Sell a membership",
     "subtitle": "to {name}",
     "choosePlan": "Choose a plan",
-    "noPlans": "No plans yet. Create one first.",
+    "noPlans": "Add at least one plan, like Monthly or Day pass, with its price.",
     "managePlans": "Manage plans",
     "start": "Starts",
     "startModes": {
@@ -620,7 +984,9 @@
     "unused": "{days, plural, one {# unused day} other {# unused days}} worth about {value}. Consider a discount or special price.",
     "stackReason": "Why both?",
     "stackReasonPlaceholder": "Gym membership plus the dance class pass",
-    "chooseOverlap": "Choose how to handle the overlap first."
+    "chooseOverlap": "Choose how to handle the overlap first.",
+    "noPlansTitle": "There are no plans to sell yet",
+    "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass."
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -765,12 +1131,15 @@
       "branch": "Branch",
       "submit": "Create invitation",
       "createdTitle": "Invitation ready",
-      "createdBody": "Emails aren't sent yet, so share this link with {email}. It's shown only once.",
+      "createdBody": "We couldn’t email the invitation, so share this link with {email}. It’s shown only once.",
       "copy": "Copy link",
       "copied": "Link copied",
       "whatsapp": "Send on WhatsApp",
-      "whatsappText": "You're invited to join {gym} on GymDesk: {url}",
-      "done": "Done"
+      "whatsappText": "You're invited to join {gym} on GymPin: {url}",
+      "done": "Done",
+      "sentTitle": "Invitation sent",
+      "sentBody": "We emailed {email} a link to create their account. It works until {date}.",
+      "sentFallback": "Not in their inbox? Ask them to check spam, or share the link another way."
     },
     "roleHints": {
       "ADMIN": "Everything except changing the owner.",
@@ -794,7 +1163,9 @@
       "saved": "Access updated",
       "ownerLocked": "The owner always has full access.",
       "selfLocked": "You can't change your own access. Ask another manager.",
-      "cantGrant": "You don't have this permission yourself"
+      "cantGrant": "You don't have this permission yourself",
+      "needsBranchTitle": "This receptionist needs a branch",
+      "needsBranchBody": "Your gym has several branches. Choose the one they work at, then save."
     },
     "profile": {
       "jobTitle": "Job title",
@@ -806,7 +1177,10 @@
       "notes": "Notes",
       "save": "Save details",
       "saved": "Details saved"
-    }
+    },
+    "assignBranch": "Assign a branch",
+    "chooseBranch": "Choose a branch",
+    "receptionistBranch": "Receptionists work at one branch: they check members in there."
   },
   "settings": {
     "title": "Gym settings",
@@ -830,6 +1204,40 @@
       "days": "days",
       "save": "Save details"
     },
+    "door": {
+      "title": "Check-in at the door",
+      "body": "What the check-in desk does when a member isn’t fully in order. Staff with permission can always let someone in with a reason.",
+      "checkInWhenExpired": {
+        "label": "Membership not valid",
+        "hint": "Expired, frozen, not started yet, no visits left, or no membership."
+      },
+      "checkInWhenOwing": {
+        "label": "Owes money",
+        "hint": "The member has an unpaid balance on their memberships."
+      },
+      "policies": {
+        "ALLOW": {
+          "label": "Let in",
+          "hint": "No warning"
+        },
+        "WARN": {
+          "label": "Let in with a warning",
+          "hint": "Shown in amber at the desk"
+        },
+        "BLOCK": {
+          "label": "Don’t let in",
+          "hint": "A manager can still let them in"
+        }
+      },
+      "save": "Save door rules",
+      "checkInOutsideHours": {
+        "label": "Outside opening hours",
+        "hint": "Before opening, after closing, on a closed day, or during a branch closure. Uses the hours set on each branch."
+      },
+      "grace": "Early arrivals",
+      "minutes": "minutes",
+      "graceHint": "How many minutes before opening members can already check in."
+    },
     "images": {
       "title": "Logo & cover",
       "logo": "Logo",
@@ -844,7 +1252,7 @@
     },
     "public": {
       "title": "Public page",
-      "body": "What visitors see in the GymDesk directory. Members and payments are never shown.",
+      "body": "What visitors see in the GymPin directory. Members and payments are never shown.",
       "isListed": "List my gym in the directory",
       "tagline": "Tagline",
       "taglinePlaceholder": "Strength and cardio in the heart of Kimihurura",
@@ -857,6 +1265,15 @@
       "sector": "Sector",
       "location": "Location",
       "save": "Save public page"
+    },
+    "payTo": {
+      "title": "How members pay you",
+      "body": "Shown on each member’s personal page, so they can pay by MoMo, Airtel Money or bank and tell you the transaction ID.",
+      "enabled": "Members can send “I paid”",
+      "enabledHint": "Their claims land in Payments to confirm. Nothing is recorded until staff confirm it.",
+      "needOne": "Add at least one way to pay.",
+      "save": "Save payment details",
+      "saved": "Payment details saved"
     }
   },
   "branches": {
@@ -1008,7 +1425,10 @@
       "save": "Save promotion",
       "createTitle": "New promotion",
       "editTitle": "Edit {name}",
-      "noDiscounts": "Create a discount first."
+      "noDiscounts": "A promotion gives one of your discounts, e.g. a code for 10% off. Create the discount, then set up the promotion.",
+      "noDiscountsTitle": "You need a discount first",
+      "noDiscountsShort": "No active discount to choose.",
+      "createDiscount": "Create a discount"
     }
   },
   "audit": {
@@ -1126,8 +1546,647 @@
       "stacked": "runs alongside",
       "invoice": "Bill the paying account on one invoice",
       "invoiceHint": "Creates and issues an invoice to {account}.",
-      "noPlans": "No plans yet."
+      "noPlans": "No plans yet.",
+      "noPlansTitle": "There are no plans to sell yet",
+      "noPlansBody": "Add at least one plan, like Monthly or Day pass, with its price.",
+      "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
+      "managePlans": "Go to plans"
     }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "subtitle": "Check members in at the door and see who came.",
+    "inactiveLink": "Not coming in",
+    "branch": "Show check-ins for",
+    "allBranches": "All branches",
+    "day": "Day",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today",
+    "todayTitle": "Today",
+    "result": "Show",
+    "results": {
+      "all": "All check-ins",
+      "allowed": "Let in",
+      "refused": "Turned away",
+      "voided": "Undone"
+    },
+    "desk": {
+      "title": "Check in",
+      "search": "Name, phone, member number or scan a QR code",
+      "scan": "Camera",
+      "noMatch": "No member matches",
+      "hint": "Type a name or phone. A QR scanner can type the code here too; press Enter.",
+      "qrInvalid": "This QR code isn't valid any more. Look the member up by name.",
+      "again": "Try another",
+      "clear": "Clear",
+      "scanTitle": "Scan a member's QR code",
+      "scanBody": "Hold the code inside the frame.",
+      "close": "Close",
+      "cameraStarting": "Starting the camera…",
+      "cameraDenied": "Camera access is blocked. Allow it in the browser, or type the member's name.",
+      "cameraUnsupported": "This browser can't use the camera. Type the member's name instead.",
+      "allowed": "Good to go",
+      "warning": "Can come in, but check this",
+      "blocked": "Not allowed in",
+      "plan": "Plan",
+      "validUntil": "Valid until",
+      "visitsLeft": "Visits left",
+      "balance": "Balance",
+      "paidUp": "Paid up",
+      "lastVisit": "Last visit",
+      "never": "Never",
+      "archived": "This member is archived. Restore them on their profile first.",
+      "checkIn": "Check in",
+      "override": "Let in anyway",
+      "overrideReason": "Why are you letting them in?",
+      "overridePlaceholder": "e.g. Paying tomorrow, manager agreed",
+      "letIn": "Let in",
+      "back": "Back",
+      "askManager": "Ask a manager to let them in.",
+      "turnAway": "Turn away",
+      "renew": "Renew",
+      "openProfile": "Open profile",
+      "checkedIn": "{name} checked in",
+      "alreadyIn": "{name} is already checked in",
+      "refused": "{name} was turned away",
+      "checkedInAt": "{name} checked in at {time}",
+      "alreadyInAt": "{name} already checked in at {time}; nothing new recorded",
+      "overrideNote": "Let in anyway: {reason}",
+      "visitsLeftAfter": "{count, plural, one {# visit left} other {# visits left}}",
+      "deskBranch": "Branch this desk is at",
+      "myBranch": "My branch",
+      "recordPayment": "Record payment",
+      "atBranch": "At {branch}"
+    },
+    "log": {
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "refusedCount": "{count} turned away",
+      "emptyTitle": "No check-ins",
+      "emptyBody": "Check-ins for this day will show here.",
+      "voided": "Undone: {reason}",
+      "override": "Let in anyway: {reason}",
+      "left": "left {time}",
+      "byQr": "Checked in with QR code",
+      "overridden": "Let in although blocked",
+      "refused": "Turned away",
+      "actions": "Actions",
+      "checkOut": "Check out",
+      "checkedOut": "{name} checked out",
+      "undo": "Undo check-in",
+      "undoTitle": "Undo {name}'s check-in?",
+      "undoBody": "It no longer counts as a visit. The record stays in the log, marked as undone.",
+      "undoBodyPack": "It no longer counts as a visit and the visit goes back on their pack. The record stays in the log, marked as undone.",
+      "undoReason": "Why? e.g. Checked in the wrong member",
+      "undone": "Check-in undone",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "inactive": {
+      "back": "Attendance",
+      "title": "Members not coming in",
+      "subtitle": "{count, plural, one {# member has} other {# members have}} a valid membership but no visit in {days} days. Call them before they stop renewing.",
+      "subtitleLoading": "Members with a valid membership who haven't come in.",
+      "days": "{count} days",
+      "emptyTitle": "Everyone is coming in",
+      "emptyBody": "Every member with a valid membership visited in the last {days} days.",
+      "lastVisit": "Last came {when} · {count, plural, one {# day ago} other {# days ago}}",
+      "neverCame": "Never checked in"
+    },
+    "banner": {
+      "checkingInAt": "Checking in at",
+      "chooseBranch": "Choose a branch",
+      "open": "Open",
+      "closed": "Closed",
+      "openUntil": "until {time}",
+      "opensAt": "opens {time}",
+      "closedAt": "closed at {time}",
+      "closedToday": "closed today",
+      "closedNow": "closed now",
+      "noHours": "No opening hours set for today",
+      "change": "Change",
+      "pickHint": "Which branch is this desk at? Remembered on this device."
+    }
+  },
+  "classes": {
+    "title": "Classes",
+    "subtitle": "Group classes, the weekly timetable and who's booked.",
+    "new": "New class",
+    "tabs": {
+      "timetable": "Timetable",
+      "classes": "Classes"
+    },
+    "showArchived": "Show archived",
+    "emptyTitle": "No classes yet",
+    "emptyBody": "Create a class like Aerobics or Spinning, then plan its sessions on the timetable.",
+    "minutes": "{count} min",
+    "places": "{count, plural, one {# place} other {# places}}",
+    "noLimit": "No limit",
+    "upcoming": "{count, plural, =0 {No upcoming sessions} one {# upcoming session} other {# upcoming sessions}}",
+    "addSessions": "Add sessions",
+    "actions": "Actions",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archivedToast": "{name} archived",
+    "restoredToast": "{name} restored",
+    "weekdays": {
+      "short": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "long": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      }
+    },
+    "form": {
+      "createTitle": "New class",
+      "editTitle": "Edit {name}",
+      "name": "Name",
+      "namePlaceholder": "e.g. Aerobics",
+      "duration": "Length (minutes)",
+      "capacity": "Places per session",
+      "noLimit": "No limit",
+      "capacityHint": "Leave empty for no limit. Once full, members go on a waitlist.",
+      "branch": "Branch",
+      "anyBranch": "Any branch",
+      "color": "Colour on the timetable",
+      "description": "Description",
+      "descriptionPlaceholder": "What to expect, what to bring",
+      "save": "Save class",
+      "saved": "{name} saved"
+    },
+    "sessionsForm": {
+      "title": "Add {name} sessions",
+      "subtitle": "{duration} min, {capacity, plural, =0 {no place limit} one {# place} other {# places}} unless you change it here.",
+      "date": "Date",
+      "firstDate": "First date",
+      "startTime": "Starts at",
+      "duration": "Length (minutes)",
+      "capacity": "Places",
+      "noLimit": "No limit",
+      "capacityEditHint": "Can't go below the number already booked.",
+      "trainer": "Trainer",
+      "noTrainer": "No trainer",
+      "branch": "Branch",
+      "anyBranch": "Any branch",
+      "repeat": "Repeat every week",
+      "weekdays": "On",
+      "until": "Until",
+      "willCreate": "{count, plural, =0 {No sessions on those days} one {Creates # session} other {Creates # sessions}}",
+      "tooMany": "That's more than {max} sessions. Pick an earlier end date.",
+      "notes": "Notes",
+      "submit": "{count, plural, one {Add session} other {Add # sessions}}",
+      "created": "{count, plural, one {# {name} session added} other {# {name} sessions added}}",
+      "editTitle": "Edit {name} session",
+      "updated": "Session updated"
+    },
+    "timetable": {
+      "prevWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today",
+      "class": "Class",
+      "allClasses": "All classes",
+      "plan": "Add sessions",
+      "planWhich": "Which class?",
+      "mine": "Only my sessions",
+      "showCancelled": "Show cancelled",
+      "noClassesTitle": "Nothing on the timetable",
+      "noClassesBody": "Create a class first, then add its sessions.",
+      "createClass": "Create a class",
+      "nothing": "No classes",
+      "cancelled": "Cancelled",
+      "full": "Full",
+      "booked": "{booked}/{capacity}",
+      "bookedNoLimit": "{booked} booked",
+      "waitlisted": "{count} waiting"
+    },
+    "session": {
+      "back": "Classes",
+      "cancelled": "Cancelled",
+      "book": "Book a member",
+      "edit": "Edit session",
+      "cancelSession": "Cancel session",
+      "cancelledTitle": "This session was cancelled",
+      "refusedTitle": "{name} wasn't let in at the door",
+      "openDesk": "Open check-in",
+      "places": "Places",
+      "placesValue": "{booked} of {capacity} booked",
+      "placesNoLimit": "{booked} booked · no limit",
+      "attendedLabel": "Came",
+      "waitlisted": "{count} waiting",
+      "trainer": "Trainer",
+      "branch": "Branch",
+      "length": "Length",
+      "minutes": "{count} min",
+      "bookings": "Booked ({count})",
+      "noBookings": "Nobody booked yet.",
+      "waitlist": "Waitlist ({count})",
+      "waitlistHint": "When a place frees up, the first person here moves in automatically.",
+      "showCancelled": "Show cancelled bookings ({count})",
+      "hideCancelled": "Hide cancelled bookings",
+      "position": "#{n} on the waitlist",
+      "actions": "Actions",
+      "attend": "Came",
+      "attended": "{name} marked as attended",
+      "attendedCheckedIn": "{name} marked as attended and checked in",
+      "attendRefused": "{name} can't be let in",
+      "noShow": "Didn't come",
+      "noShowDone": "{name} marked as a no-show",
+      "cancelBooking": "Cancel booking",
+      "bookingCancelled": "{name}'s booking cancelled",
+      "cancelTitle": "Cancel this {name} session?",
+      "cancelBody": "{count, plural, =0 {Nobody is booked.} one {# person is booked or waiting; let them know.} other {# people are booked or waiting; let them know.}}",
+      "cancelReason": "Reason, e.g. Trainer is sick",
+      "sessionCancelled": "Session cancelled"
+    },
+    "book": {
+      "title": "Book a member",
+      "search": "Search by name, phone or member number",
+      "typeMore": "Type at least 2 letters",
+      "fullNote": "This session is full. New bookings go on the waitlist.",
+      "submit": "Book",
+      "waitlist": "Waitlist",
+      "already": "Booked",
+      "booked": "{name} booked",
+      "waitlisted": "{name} is on the waitlist",
+      "notCovered": "Their membership doesn't cover that day, so the door may stop them"
+    },
+    "member": {
+      "title": "Classes",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "empty": "No class bookings.",
+      "cancelledSession": "Session cancelled"
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "Your to-dos: assigned to you or created by you.",
+    "subtitleManager": "Everyone's to-dos: assign, follow up, and see what's overdue.",
+    "new": "New task",
+    "counts": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "today": "Due today"
+    },
+    "search": "Search tasks",
+    "status": "Status",
+    "assignee": "Assigned to",
+    "due": "Due",
+    "priority": "Priority",
+    "filters": {
+      "open": "Open",
+      "all": "Everything",
+      "everyone": "Everyone",
+      "me": "Me",
+      "unassigned": "Nobody yet",
+      "anyDate": "Any date",
+      "anyPriority": "Any priority",
+      "due": {
+        "overdue": "Overdue",
+        "today": "Today",
+        "week": "Next 7 days",
+        "none": "No date"
+      }
+    },
+    "statuses": {
+      "TODO": "To do",
+      "IN_PROGRESS": "In progress",
+      "BLOCKED": "Blocked",
+      "COMPLETED": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "priorities": {
+      "LOW": "Low",
+      "NORMAL": "Normal",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    },
+    "repeats": {
+      "NONE": "Doesn't repeat",
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month"
+    },
+    "emptyTitle": "Nothing to do here",
+    "emptyBody": "Add tasks like calling a member back, restocking water, or cleaning the showers.",
+    "unassigned": "Nobody yet",
+    "overdueSince": "Overdue since {date}",
+    "dueToday": "Today",
+    "markDone": "Mark \"{title}\" done",
+    "done": "\"{title}\" done",
+    "doneNext": "Done. Next one is due {date}",
+    "form": {
+      "createTitle": "New task",
+      "editTitle": "Edit task",
+      "title": "What needs doing?",
+      "titlePlaceholder": "e.g. Call Jane about renewing",
+      "description": "Details",
+      "due": "Due",
+      "priority": "Priority",
+      "repeat": "Repeats",
+      "assignee": "Assigned to",
+      "me": "Me",
+      "nobody": "Nobody yet",
+      "member": "About a member",
+      "memberSearch": "Search a member",
+      "unlink": "Remove member",
+      "equipment": "About equipment",
+      "noEquipment": "None",
+      "submit": "Add task",
+      "created": "Task added",
+      "updated": "Task updated"
+    },
+    "detail": {
+      "due": "Due {date}",
+      "noDue": "No due date",
+      "assigned": "Assigned to {name}",
+      "unassigned": "Not assigned yet",
+      "blockedBecause": "Blocked: {reason}",
+      "completed": "Done by {name}, {date}",
+      "cancelledBecause": "Cancelled: {reason}",
+      "createdBy": "Added by {name}, {date}",
+      "blockedPlaceholder": "What's in the way? (optional)",
+      "notePlaceholder": "Note (optional), e.g. She'll renew on Friday",
+      "cancelPlaceholder": "Why cancel it?",
+      "back": "Back",
+      "markBlocked": "Mark blocked",
+      "complete": "Mark done",
+      "done": "Task done",
+      "doneNext": "Done. Next one is due {date}",
+      "reopen": "Reopen",
+      "edit": "Edit",
+      "cancel": "Cancel task",
+      "cancelSeries": "Stop repeating",
+      "cancelled": "Task cancelled"
+    }
+  },
+  "messaging": {
+    "title": "Messages",
+    "subtitle": "WhatsApp and SMS sent to members. Write to someone from their profile.",
+    "logOnly": "Messaging isn't connected yet: messages are only written to the server log, not sent to phones. Add the Twilio settings to start sending.",
+    "from": "From",
+    "to": "To",
+    "channel": "Channel",
+    "allChannels": "All channels",
+    "kind": "Type",
+    "kinds": {
+      "all": "All messages",
+      "manual": "Written by staff",
+      "test": "Tests"
+    },
+    "statuses": {
+      "QUEUED": "Queued",
+      "SENT": "Sent",
+      "DELIVERED": "Delivered",
+      "READ": "Read",
+      "FAILED": "Failed",
+      "UNDELIVERED": "Not delivered",
+      "SKIPPED": "Not sent"
+    },
+    "page": "Page {page} of {pages}",
+    "previous": "Previous",
+    "next": "Next",
+    "log": {
+      "emptyTitle": "No messages yet",
+      "emptyBody": "Messages sent to members show here with what happened to them.",
+      "marketing": "Offer",
+      "test": "Test",
+      "automatic": "Reminder",
+      "template": "Template {sid}",
+      "by": "Sent by {name}",
+      "qrCode": "QR card",
+      "image": "Picture attached",
+      "template2": "Template"
+    },
+    "send": {
+      "title": "Message {name}",
+      "logOnly": "Messaging isn't connected yet: this message will only be written to the server log.",
+      "noChannels": "WhatsApp and SMS aren't set up for this gym yet. An owner can check this in Gym settings.",
+      "whatsapp24h": "WhatsApp only delivers a free message if the member wrote to you in the last 24 hours.",
+      "sandbox": "Test mode: only phones that joined the WhatsApp sandbox receive it.",
+      "message": "Message",
+      "placeholder": "e.g. Hi Jane, your membership ends on Friday. Renew at the front desk to keep training.",
+      "smsParts": "{count, plural, one {# SMS} other {# SMS parts}}",
+      "purpose": "This message is",
+      "utility": "About their membership",
+      "marketing": "An offer",
+      "utilityHint": "Renewals, payments, schedule changes. Sent unless the member opted out.",
+      "marketingHint": "Promotions. Only sent if the member agreed to receive offers.",
+      "usage": "{sent} of {limit} messages sent today",
+      "limitReached": "The gym reached today's message limit. Try again tomorrow.",
+      "noConsent": "This member doesn't want these messages on this channel. Their choice is on the Messages tab.",
+      "submit": "Send",
+      "sent": "Message sent to {name}",
+      "sentLog": "Saved to the log (messaging isn't connected yet)",
+      "failed": "Not sent: {reason}",
+      "template": "Use a template",
+      "ownText": "Write my own message",
+      "willSend": "Will be sent",
+      "emptyValues": "Missing for this member: {list}",
+      "approvedTemplate": "On WhatsApp, the approved template is sent.",
+      "editFirst": "Edit before sending"
+    },
+    "member": {
+      "consentTitle": "What they agreed to receive",
+      "consentBody": "Members can also reply STOP to stop messages and START to get them again.",
+      "utility": "About their membership",
+      "marketing": "Offers",
+      "default": "Default (never changed)",
+      "byReply": "Changed by the member's reply, {date}",
+      "byStaff": "Changed by staff, {date}",
+      "saved": "Saved",
+      "logTitle": "Messages sent (last 12 months)"
+    },
+    "settings": {
+      "title": "WhatsApp & SMS",
+      "body": "Send members reminders and messages from their profile.",
+      "on": "on",
+      "off": "off",
+      "sandbox": "test mode (sandbox)",
+      "callbacks": "Delivery reports",
+      "callbacksOff": "messages show as sent but not delivered or read",
+      "logOnly": "Not connected: messages are only written to the server log",
+      "provider": "Sending through {provider}",
+      "usage": "{sent} of {limit} sent today",
+      "testTitle": "Send a test message",
+      "to": "To",
+      "message": "Message",
+      "defaultBody": "Test message from GymPin",
+      "sendTest": "Send test",
+      "testSent": "Test message sent",
+      "testFailed": "Test failed: {reason}",
+      "templates": "Edit message templates",
+      "reminders": "Automatic reminders"
+    },
+    "templates": {
+      "back": "Messages",
+      "title": "Message templates",
+      "subtitle": "The texts used for reminders and quick messages. Placeholders like '{{firstName}}' are filled in for each member.",
+      "new": "New template",
+      "builtinsTitle": "Built-in messages",
+      "builtinsBody": "Used by reminders and the front desk. Change the words to sound like your gym; you can always reset them.",
+      "customTitle": "Your own templates",
+      "customBody": "Messages your staff send often, e.g. class changes or holiday hours.",
+      "noCustom": "None yet.",
+      "off": "Off",
+      "edited": "Edited",
+      "offer": "Offer",
+      "approved": "WhatsApp approved",
+      "actions": "Actions",
+      "edit": "Edit",
+      "resetAction": "Reset to default",
+      "reset": "Back to the default text",
+      "delete": "Delete",
+      "deleted": "Template deleted",
+      "editor": {
+        "createTitle": "New template",
+        "editTitle": "Edit \"{name}\"",
+        "name": "Name",
+        "namePlaceholder": "e.g. Class cancelled",
+        "purpose": "This message is",
+        "utility": "About their membership",
+        "marketing": "An offer",
+        "body": "Message",
+        "useDefault": "Use the default text",
+        "placeholdersHint": "Tap a placeholder to insert it where the cursor is.",
+        "unknown": "Not a placeholder we know: {list}",
+        "preview": "Preview with example values",
+        "length": "{count} characters",
+        "on": "On: staff and reminders can use it",
+        "off": "Off: not sent",
+        "whatsappToggle": "Use an approved WhatsApp template",
+        "whatsappHint": "WhatsApp only delivers your own text if the member wrote in the last 24 hours. A template approved in Twilio is delivered any time; it's used on WhatsApp instead of the text above.",
+        "contentSid": "Content SID",
+        "variables": "Fills '{{1}}, {{2}}'… with",
+        "variablesHint": "Placeholder names in order, separated by commas, e.g. firstName, validUntil",
+        "save": "Save template",
+        "saved": "Template saved"
+      }
+    },
+    "templatesLink": "Templates",
+    "reminders": {
+      "back": "Messages",
+      "title": "Automatic reminders",
+      "subtitle": "Messages that go out by themselves: before a membership ends, when money is owed, on birthdays, after a payment.",
+      "logOnly": "Messaging isn't connected yet, so reminders are only written to the server log.",
+      "rulesOfThumb": "Each member gets each reminder once, and at most one renewal or payment nudge a day. Members who opted out are skipped; WhatsApp falls back to SMS where you allow it.",
+      "new": "Add reminder",
+      "previewAll": "Preview what's due",
+      "emptyTitle": "No automatic reminders yet",
+      "emptyBody": "Start with the recommended set: 7 and 1 days before a membership ends, the day after it ends, every 7 days while money is owed, after 14 days without a visit, receipts and welcome messages.",
+      "starter": "Add the recommended reminders",
+      "starterAdded": "Reminders added",
+      "starterNote": "They're switched on and start at 09:00 gym time. Preview them first if you like.",
+      "orSms": "(or SMS)",
+      "rightAway": "Right after it happens",
+      "at": "Daily from {time}",
+      "lastRun": "Last run {date}: {count, plural, =0 {nothing sent} one {# sent} other {# sent}}",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "turnedOn": "Reminder on",
+      "turnedOff": "Reminder off",
+      "actions": "Actions",
+      "edit": "Edit",
+      "preview": "Preview",
+      "runNow": "Send now",
+      "runAll": "Send everything that's due now",
+      "delete": "Delete",
+      "deleted": "Reminder deleted",
+      "confirmTitle": "Send reminders now?",
+      "confirmAll": "Every reminder that's switched on goes out now to the members it's due for, without waiting for its time. Members who already got it are skipped.",
+      "confirmOne": "\"{rule}\" goes out now to the members it's due for. Members who already got it are skipped.",
+      "sendNow": "Send now",
+      "triggers": {
+        "EXPIRING": {
+          "name": "Membership ending soon",
+          "when": "{days, plural, =0 {On the last day of a membership} one {# day before a membership ends} other {# days before a membership ends}}"
+        },
+        "EXPIRED": {
+          "name": "Membership ended",
+          "when": "{days, plural, =0 {The day a membership ends} one {# day after a membership ended} other {# days after a membership ended}}"
+        },
+        "BALANCE_DUE": {
+          "name": "Balance owed",
+          "when": "{days, plural, one {Every day while money is owed} other {Every # days while money is owed}}"
+        },
+        "INACTIVE": {
+          "name": "Not coming in",
+          "when": "{days, plural, one {After # day without a visit} other {After # days without a visit}}"
+        },
+        "BIRTHDAY": {
+          "name": "Birthday",
+          "when": "On the member's birthday"
+        },
+        "RECEIPT": {
+          "name": "Payment receipt",
+          "when": "After a payment is recorded"
+        },
+        "WELCOME": {
+          "name": "Welcome",
+          "when": "After a new member registers"
+        }
+      },
+      "form": {
+        "createTitle": "Add a reminder",
+        "editTitle": "Edit \"{trigger}\" reminder",
+        "trigger": "When",
+        "days": {
+          "EXPIRING": "Days before the end",
+          "EXPIRED": "Days after the end",
+          "INACTIVE": "Days without a visit",
+          "BALANCE_DUE": "Repeat every (days)"
+        },
+        "daysHint": {
+          "EXPIRING": "0 = on the last day.",
+          "EXPIRED": "1 = the day after it ended.",
+          "INACTIVE": "Only members whose membership is still valid.",
+          "BALANCE_DUE": "Sent again every this many days until it's paid."
+        },
+        "channel": "Send by",
+        "smsFallback": "Use SMS when WhatsApp isn't possible",
+        "template": "Message",
+        "defaultTemplate": "The usual message for this reminder",
+        "templateHint": "Edit the words on the Templates page.",
+        "off": "off",
+        "sendHour": "Send from (gym time)",
+        "on": "On",
+        "offLabel": "Off: saved but not sent",
+        "save": "Save reminder",
+        "saved": "Reminder saved"
+      },
+      "result": {
+        "previewTitle": "What would go out now",
+        "previewBody": "Nothing was sent. Up to 50 members are shown per reminder.",
+        "runTitle": "Reminders sent",
+        "runBody": "Here's what happened.",
+        "noRules": "No reminders are switched on.",
+        "due": "Due",
+        "sent": "Sent",
+        "failed": "Failed",
+        "skipped": "Skipped (opted out)",
+        "retryLater": "Will retry",
+        "alreadySent": "Already sent",
+        "waiting": "Waiting (another reminder today)",
+        "unreachable": "Can't be reached"
+      }
+    },
+    "remindersLink": "Reminders"
   },
   "refunds": {
     "title": "Refunds",
@@ -1246,7 +2305,7 @@
     "form": {
       "title": "New invoice",
       "account": "Billing account",
-      "noAccounts": "Create a billing account first.",
+      "noAccounts": "Invoices are sent to a billing account: a company or group organiser who pays for members. Create one, add its members, then come back to bill it.",
       "periodStart": "Period from",
       "periodEnd": "Period to",
       "periodHint": "Optional. Bills memberships starting in this period.",
@@ -1254,7 +2313,9 @@
       "notes": "Notes",
       "issueNow": "Issue right away (skip the draft)",
       "submit": "Create invoice",
-      "created": "Invoice created"
+      "created": "Invoice created",
+      "noAccountsTitle": "You need a billing account first",
+      "createAccount": "Create a billing account"
     },
     "accounts": {
       "new": "New billing account",
@@ -1310,6 +2371,283 @@
       "void": "VOID"
     }
   },
+  "expenses": {
+    "title": "Expenses",
+    "subtitle": "Money going out of the gym.",
+    "subtitleMine": "Expenses you recorded.",
+    "new": "Record expense",
+    "categoriesButton": "Categories",
+    "periods": {
+      "month": "This month",
+      "lastMonth": "Last month",
+      "custom": "Custom"
+    },
+    "from": "From",
+    "to": "To",
+    "totals": {
+      "paid": "Paid ({count})",
+      "approved": "Approved, not paid ({count})",
+      "waiting": "Waiting for approval ({count})",
+      "voided": "Void ({count})"
+    },
+    "search": "Search description or supplier",
+    "status": "Status",
+    "statuses": {
+      "all": "Every status",
+      "DRAFT": "Waiting for approval",
+      "APPROVED": "Approved, not paid",
+      "PAID": "Paid",
+      "VOID": "Void"
+    },
+    "category": "Category",
+    "allCategories": "All categories",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "emptyTitle": "No expenses here",
+    "emptyBody": "Record rent, salaries, repairs, water and electricity, or any other cost, to see your real profit.",
+    "hasReceipt": "Receipt attached",
+    "page": "Page {page} of {pages}",
+    "previous": "Previous",
+    "next": "Next",
+    "form": {
+      "createTitle": "Record an expense",
+      "editTitle": "Edit expense",
+      "approvalNote": "A manager approves it before it counts as spent.",
+      "description": "What was it for?",
+      "descriptionPlaceholder": "e.g. Electricity for October",
+      "amount": "Amount",
+      "date": "Date",
+      "category": "Category",
+      "noCategory": "No category",
+      "vendor": "Paid to",
+      "vendorPlaceholder": "Supplier or person",
+      "branch": "Branch",
+      "myBranch": "My branch",
+      "noBranch": "No branch",
+      "notes": "Notes",
+      "alreadyPaid": "Already paid",
+      "pettyCash": "I paid it already (petty cash)",
+      "method": "Paid with",
+      "reference": "Reference",
+      "paidOn": "Paid on",
+      "submit": "Save expense",
+      "saved": "Expense saved, not paid yet",
+      "savedPaid": "Expense saved as paid",
+      "sentForApproval": "Expense sent for approval",
+      "updated": "Expense updated"
+    },
+    "detail": {
+      "date": "Date",
+      "category": "Category",
+      "vendor": "Paid to",
+      "branch": "Branch",
+      "recordedBy": "Recorded by",
+      "approvedBy": "Approved by",
+      "paid": "Paid",
+      "paidByRecorder": "Paid by the recorder",
+      "voided": "Voided",
+      "receipt": "Receipt",
+      "noReceipt": "No receipt",
+      "addReceipt": "Add receipt photo",
+      "replaceReceipt": "Replace receipt",
+      "receiptSaved": "Receipt saved",
+      "method": "Paid with",
+      "reference": "Reference",
+      "paidOn": "Paid on",
+      "back": "Back",
+      "confirmPay": "Mark as paid",
+      "paidToast": "Marked as paid",
+      "approve": "Approve",
+      "approvePaid": "Approve (already paid)",
+      "approvedToast": "Approved",
+      "approvedPaidToast": "Approved and counted as paid",
+      "pay": "Mark as paid",
+      "edit": "Edit",
+      "void": "Void",
+      "voidReason": "Why? e.g. Recorded twice",
+      "voidedToast": "Expense voided"
+    },
+    "categories": {
+      "title": "Expense categories",
+      "subtitle": "Group your costs to see where the money goes.",
+      "new": "New category",
+      "newPlaceholder": "e.g. Cleaning supplies",
+      "add": "Add",
+      "added": "{name} added",
+      "empty": "No categories yet.",
+      "starter": "Add common categories",
+      "starterAdded": "Common categories added",
+      "rename": "Category name",
+      "renamed": "Category renamed",
+      "active": "On",
+      "off": "Off"
+    }
+  },
+  "equipment": {
+    "title": "Equipment",
+    "subtitle": "Machines and other things worth looking after: what's working, what's broken, what's due a service.",
+    "new": "Add equipment",
+    "tabs": {
+      "register": "Equipment",
+      "maintenance": "Maintenance"
+    },
+    "counts": {
+      "active": "In use",
+      "outOfOrder": "Out of order",
+      "serviceDue": "Service due",
+      "openRepairs": "Open repairs"
+    },
+    "search": "Name, brand, model or serial",
+    "status": "Status",
+    "statuses": {
+      "in_use": "In the gym",
+      "ACTIVE": "In use",
+      "OUT_OF_ORDER": "Out of order",
+      "RETIRED": "Retired",
+      "all": "Everything"
+    },
+    "category": "Category",
+    "allCategories": "All categories",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "emptyTitle": "No equipment here",
+    "emptyBody": "Add your treadmills, bikes, racks and air conditioners to track faults and services.",
+    "types": {
+      "ROUTINE": "Service",
+      "REPAIR": "Repair",
+      "INSPECTION": "Inspection",
+      "CLEANING": "Cleaning"
+    },
+    "form": {
+      "createTitle": "Add equipment",
+      "editTitle": "Edit {name}",
+      "name": "Name",
+      "namePlaceholder": "e.g. Treadmill 1",
+      "category": "Category",
+      "categoryPlaceholder": "e.g. Cardio",
+      "brand": "Brand",
+      "model": "Model",
+      "serial": "Serial number",
+      "branch": "Branch",
+      "defaultBranch": "My branch",
+      "noBranch": "No branch",
+      "serviceTitle": "Routine service",
+      "interval": "Service every",
+      "noSchedule": "No schedule",
+      "days": "days",
+      "intervalHint": "e.g. 90 for every three months. Leave empty if it doesn't need regular service.",
+      "nextDue": "Next service due",
+      "nextDueHint": "Leave empty to count from today.",
+      "purchaseTitle": "Purchase",
+      "purchaseDate": "Bought on",
+      "purchaseCost": "Price",
+      "warranty": "Warranty until",
+      "notes": "Notes",
+      "save": "Save",
+      "saved": "{name} saved"
+    },
+    "fault": {
+      "title": "Report a problem with {name}",
+      "description": "What's wrong?",
+      "placeholder": "e.g. Belt slips when running fast",
+      "outOfOrder": "Take it out of use until it's fixed",
+      "submit": "Report problem",
+      "done": "Problem reported"
+    },
+    "schedule": {
+      "title": "Plan work on {name}",
+      "type": "Type",
+      "date": "Planned for",
+      "description": "What needs doing?",
+      "placeholder": "e.g. Lubricate the belt, check the motor",
+      "submit": "Plan it",
+      "done": "Work planned"
+    },
+    "complete": {
+      "title": "Finish work on {name}",
+      "completedOn": "Done on",
+      "cost": "Cost",
+      "vendor": "Company",
+      "performedBy": "Done by",
+      "resolution": "What was done",
+      "resolutionPlaceholder": "e.g. Replaced the belt",
+      "backInService": "Back in use",
+      "asExpense": "Record the cost as an expense",
+      "method": "Paid with",
+      "reference": "Reference",
+      "category": "Expense category",
+      "defaultCategory": "Maintenance & repairs",
+      "expenseHint": "Saved as \"Repair: machine name\" at the machine’s branch, so it counts in profit.",
+      "submit": "Mark as done",
+      "submitWithExpense": "Mark as done and record expense",
+      "done": "Work marked as done",
+      "doneWithExpense": "Done; expense recorded"
+    },
+    "cancel": {
+      "title": "Cancel this work?",
+      "placeholder": "Why? e.g. False alarm, it works",
+      "submit": "Cancel work",
+      "done": "Work cancelled"
+    },
+    "maintenance": {
+      "status": "Status",
+      "statuses": {
+        "OPEN": "Open",
+        "DONE": "Done",
+        "CANCELLED": "Cancelled",
+        "all": "Everything"
+      },
+      "type": "Type",
+      "allTypes": "All types",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "emptyTitle": "Nothing here",
+      "emptyBody": "Reported problems and planned services show here.",
+      "planned": "Planned for {date}",
+      "reported": "Reported {date}",
+      "doneOn": "Done {date}",
+      "cancelled": "Cancelled",
+      "by": "by {name}",
+      "overdue": "Overdue",
+      "expensed": "in expenses",
+      "complete": "Done",
+      "actions": "Actions",
+      "cancel": "Cancel work"
+    },
+    "detail": {
+      "back": "Equipment",
+      "photo": "Change photo",
+      "photoSaved": "Photo saved",
+      "daysLate": "{count, plural, one {# day late} other {# days late}}",
+      "inDays": "{count, plural, =0 {today} one {in # day} other {in # days}}",
+      "schedule": "Service every {days} days",
+      "nextDue": "next due {date}",
+      "reportFault": "Report a problem",
+      "plan": "Plan work",
+      "more": "More",
+      "edit": "Edit",
+      "markOutOfOrder": "Mark out of order",
+      "nowOutOfOrder": "Marked out of order",
+      "markInUse": "Back in use",
+      "backInUse": "Back in use",
+      "retire": "Retire",
+      "retiredToast": "Retired; its history is kept",
+      "unretire": "Put back in use",
+      "retiredNote": "Retired on {date}. Its history is kept.",
+      "details": "Details",
+      "category": "Category",
+      "makeModel": "Make & model",
+      "serial": "Serial",
+      "branch": "Branch",
+      "bought": "Bought",
+      "price": "Price",
+      "warranty": "Warranty",
+      "warrantyUntil": "Until {date}",
+      "warrantyEnded": "Ended {date}",
+      "maintenanceCost": "Spent on upkeep",
+      "history": "Maintenance ({count})",
+      "addTask": "Add a task"
+    }
+  },
   "reports": {
     "title": "Reports",
     "subtitle": "Revenue and membership figures for any period.",
@@ -1327,7 +2665,9 @@
       "net": "Net revenue",
       "renewals": "Renewals",
       "newMembers": "New members",
-      "active": "Active members now"
+      "active": "Active members now",
+      "expenses": "Expenses paid",
+      "profit": "Profit"
     },
     "owed": "Money owed to the gym",
     "outstanding": "{amount} owed by {count, plural, one {# member} other {# members}}",
@@ -1394,6 +2734,628 @@
       "call": "Call",
       "renew": "Renew",
       "empty": "No memberships ended in this period."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "subtitle": "Check-ins that let members in during this period.",
+      "inactive": "Members not coming in",
+      "tooLong": "Attendance covers up to a year at a time. Pick a shorter period.",
+      "empty": "No check-ins in this period.",
+      "visits": "Visits",
+      "members": "Different members",
+      "perDay": "Visits per day",
+      "busiest": "Busiest hour",
+      "refused": "{count, plural, one {# check-in was} other {# check-ins were}} refused at the door.",
+      "byDay": "Visits by day",
+      "byHour": "By time of day",
+      "byWeekday": "By day of the week"
+    },
+    "profit": {
+      "title": "Profit",
+      "subtitle": "Money in (payments less refunds) minus expenses paid, by the day the money moved.",
+      "groupBy": {
+        "month": "Month",
+        "category": "Category",
+        "branch": "Branch"
+      },
+      "seeExpenses": "See expenses",
+      "revenue": "Revenue",
+      "expenses": "Expenses",
+      "profit": "Profit",
+      "empty": "Nothing in this period.",
+      "column": {
+        "month": "Month",
+        "category": "Category",
+        "branch": "Branch"
+      },
+      "noBranch": "No branch",
+      "noCategory": "No category"
+    }
+  },
+  "portal": {
+    "hello": "Hi {name}",
+    "noPlan": "No membership yet",
+    "noMembership": "No active membership",
+    "validUntil": "Valid until {date}",
+    "owe": "You owe {amount}",
+    "payBalance": "Pay what I owe",
+    "getMembership": "Get a membership",
+    "payAtDesk": "Your gym takes payments at the front desk. Questions? Call {phone}.",
+    "tooManyPending": "You have payments waiting for the gym to confirm. You can send another once they're checked.",
+    "claimsTitle": "Payments you sent",
+    "paymentsTitle": "Recent receipts",
+    "linkValid": "This personal link works until {date}. Don't share it.",
+    "poweredBy": "Powered by {name}",
+    "deadTitle": "This link doesn't work any more",
+    "deadBody": "Links expire after 30 days or when the gym replaces them. Ask your gym for a new one.",
+    "errorTitle": "Something went wrong",
+    "retry": "Try again",
+    "methods": {
+      "MTN_MOMO": "MTN MoMo",
+      "AIRTEL_MONEY": "Airtel Money",
+      "BANK_TRANSFER": "Bank"
+    },
+    "pay": {
+      "back": "Back",
+      "title": "Pay the gym",
+      "claimTitle": "Tell the gym you paid",
+      "send": "Send {amount} to the gym with one of these:",
+      "momoCode": "MoMo pay code",
+      "dial": "Dial {code}",
+      "name": "Name: {name}",
+      "momoNumber": "MTN MoMo number",
+      "airtelNumber": "Airtel Money number",
+      "bank": "Bank account",
+      "copy": "Copy {what}",
+      "iPaid": "I paid"
+    },
+    "claim": {
+      "amount": "Amount you paid",
+      "method": "How you paid",
+      "reference": "Transaction ID (if your message has one)",
+      "referencePlaceholder": "e.g. 31895774143",
+      "referenceHint": "Paid with a MoMo Pay code? Your message shows TxId. Sent to a phone number? There is no ID, so leave this empty.",
+      "when": "When you paid",
+      "note": "Note for the gym (optional)",
+      "submit": "Send to the gym",
+      "afterNote": "You'll get a message when the gym confirms it.",
+      "sent": "Sent. The gym will confirm it soon.",
+      "cancelled": "Cancelled",
+      "renewal": "Membership",
+      "balance": "Balance",
+      "waiting": "Waiting for the gym to check it",
+      "cancel": "Cancel",
+      "rejectedBecause": "Not accepted: {reason}",
+      "status": {
+        "PENDING": "Waiting",
+        "CONFIRMED": "Confirmed",
+        "REJECTED": "Not accepted",
+        "CANCELLED": "Cancelled"
+      },
+      "errors": {
+        "CLAIMS_OFF": "Your gym isn't taking payments here right now. Please pay at the desk.",
+        "DUPLICATE_REFERENCE": "This transaction ID was already sent. Check the ID in your payment message.",
+        "TOO_MANY_PENDING": "You already have 3 payments waiting. Wait for the gym to check them.",
+        "NOTHING_OWED": "You don't owe anything right now.",
+        "MEMBER_ARCHIVED": "Your membership is closed. Please contact the gym.",
+        "DUPLICATE_CLAIM": "You already sent this payment. Check your payments above."
+      },
+      "whenHint": "The time in your payment message. The gym uses it to find your payment.",
+      "referencePlaceholderBank": "Transaction ID or slip number",
+      "referenceHintBank": "From your bank message or deposit slip.",
+      "payerPhone": "Number you paid from",
+      "payerName": "Name on that number (optional)",
+      "payerNameHint": "If the account isn’t in your name."
+    },
+    "renewLabel": "Renew my membership",
+    "renew": {
+      "back": "Back",
+      "title": "Choose your membership",
+      "noPlans": "No plans to choose here yet. Call the gym on {phone}.",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "promo": "Promo code (optional)",
+      "apply": "Apply",
+      "dates": "From {from} to {to}",
+      "saved": "You save {amount}",
+      "continue": "Continue to pay"
+    }
+  },
+  "claims": {
+    "back": "Payments",
+    "title": "Payments to confirm",
+    "subtitle": "Members who say they paid by MoMo, Airtel Money or bank from their personal page.",
+    "checkFirst": "Find each payment on your MoMo or bank statement before confirming. Confirming records the payment.",
+    "link": "Payments to confirm",
+    "statuses": {
+      "PENDING": "Waiting",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "all": "All"
+    },
+    "empty": "Nothing here",
+    "emptyPending": "Nothing waiting",
+    "emptyBody": "When a member sends “I paid” from their page, it shows up here.",
+    "renewal": "Renewal",
+    "balance": "Balance",
+    "paidAt": "Paid {when}",
+    "mismatch": "Plan price is {expected}",
+    "rejectedBecause": "Reason: {reason}",
+    "decided": "By {name}, {when}",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "needsSell": "Renewals need permission to sell memberships.",
+    "confirmTitle": "Confirm payment from {name}",
+    "confirmRenew": "This sells {plan} and records the payment.",
+    "confirmBalance": "This records the payment against what they owe.",
+    "checkRef": "Check that {method} transaction {ref} is on your statement.",
+    "amountReceived": "Amount received",
+    "expected": "Expected {amount}. Change the amount if they paid a different sum.",
+    "amountHint": "Change the amount if they paid a different sum.",
+    "notify": "Tell the member it’s confirmed",
+    "notifyReject": "Tell the member why",
+    "confirmed": "Payment from {name} confirmed",
+    "rejectTitle": "Reject claim from {name}",
+    "rejectPlaceholder": "Why? e.g. No such transaction on our statement",
+    "rejected": "Claim rejected",
+    "errors": {
+      "CLAIM_DECIDED": "Someone already handled this claim.",
+      "CLAIM_BUSY": "Someone else is handling this claim right now. Try again in a moment."
+    },
+    "owes": "Owed {amount} when they sent it",
+    "noReference": "No transaction ID (transfer to your number)",
+    "similar": "Maybe the same payment as {count, plural, one {another claim} other {# other claims}}. Check before confirming.",
+    "checkTransfer": "Find this {method} transfer in your messages: same amount, around this time, from a number ending in these 3 digits.",
+    "gymReference": "Your transaction ID (optional)",
+    "gymReferencePlaceholder": "FT Id from your \"You have received\" message",
+    "gymReferenceHint": "Saved as the payment reference, so the same transfer can’t be confirmed twice.",
+    "gymReferenceHintHas": "Leave empty to use the member’s ID.",
+    "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming."
+  },
+  "plan": {
+    "banner": {
+      "payNow": "Pay now",
+      "choosePlan": "Choose a plan",
+      "upgrade": "Upgrade",
+      "readOnlyTitle": "Read-only until the GymPin invoice is paid",
+      "endedTitle": "Your GymPin plan has ended",
+      "readOnlyBody": "You can still look at everything, and your data is safe. Pay the open invoice (or choose a plan) to make changes again.",
+      "readOnlyAskOwner": "You can still look at everything. Ask the gym owner to pay the GymPin invoice so you can make changes again.",
+      "overdueTitle": "GymPin invoice overdue: {amount}, due {date}",
+      "overdueBody": "Pay it soon: after a few grace days the gym becomes read-only until it is paid.",
+      "trialTitle": "{days, plural, one {Last day of your} other {# days left in your}} {plan} trial",
+      "trialBody": "Choose a plan before {date} to keep everything working.",
+      "dueTitle": "GymPin invoice of {amount} due {date}",
+      "askOwner": "Ask the gym owner to upgrade or pay.",
+      "pausedTitle": "Paused until the GymPin invoice is paid: {areas}",
+      "pausedBody": "Everything else works as usual, and your data is safe.",
+      "pausedAskOwner": "Everything else works as usual. Ask the gym owner to pay the GymPin invoice."
+    },
+    "upgrade": {
+      "title": "{feature} isn’t in your {plan} plan",
+      "body": "Upgrade to use it. Your data stays as it is.",
+      "askOwner": "Ask the gym owner if you need it.",
+      "cta": "See plans"
+    },
+    "areas": {
+      "checkin": "Check-in at the door",
+      "members": "Adding and editing members",
+      "sales": "Selling memberships",
+      "payments": "Recording payments and refunds",
+      "classes": "Classes and bookings",
+      "messaging": "Sending messages and reminders",
+      "operations": "Expenses, equipment and tasks",
+      "settings": "Gym settings, branches and staff",
+      "member_page": "Members paying from their page"
+    },
+    "pausedHere": "{area} is paused until the GymPin invoice is paid. You can still see everything here.",
+    "pausedShort": "Paused until GymPin is paid"
+  },
+  "billing": {
+    "back": "Settings",
+    "title": "GymPin plan & billing",
+    "subtitle": "Your GymPin plan, what you use, and invoices from GymPin.",
+    "upgradeFor": "{feature} isn’t in your {plan} plan",
+    "upgradeForBody": "Plans that include it are highlighted below.",
+    "status": {
+      "TRIALING": "Trial",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Overdue",
+      "SUSPENDED": "Unpaid after grace days",
+      "CANCELLED": "Ended"
+    },
+    "perMonth": "{price} a month",
+    "perYear": "{price} a year",
+    "plusVat": "plus {rate}% VAT",
+    "trialEnds": "Free trial until {date} ({days, plural, one {# day} other {# days}} left). Choose a plan before then to keep everything working.",
+    "renewsOn": "Renews on {date}.",
+    "endsOn": "Ends on {date}. After that the gym becomes read-only.",
+    "scheduled": "Changes to {plan} ({interval}) from {date}.",
+    "credit": "GymPin credit: {amount} (used on your next invoices).",
+    "readOnly": "Changes are paused until the open invoice is paid. Your data is safe.",
+    "resume": "Keep my plan",
+    "resumed": "Your plan continues",
+    "cancel": "Cancel plan",
+    "cancelTitle": "Cancel your GymPin plan?",
+    "cancelBody": "It keeps working until {date}. After that the gym becomes read-only (your data is kept). You can undo this until then.",
+    "keep": "Keep plan",
+    "cancelConfirm": "Cancel at period end",
+    "cancelled": "Your plan ends at the end of the period",
+    "invoices": "Invoices",
+    "amountDue": "{amount} to pay",
+    "nothingDue": "Nothing to pay right now.",
+    "howToPay": "How to pay GymPin",
+    "dueOn": "Due {date}",
+    "paidOn": "Paid {date}",
+    "left": "{amount} left",
+    "rejectedBecause": "Not accepted: {reason}",
+    "view": "View",
+    "reportPaid": "We paid",
+    "noInvoices": "No invoices yet.",
+    "invoiceStatus": {
+      "PAID": "Paid",
+      "OPEN": "To pay",
+      "OVERDUE": "Overdue",
+      "VOID": "Void"
+    },
+    "paymentStatus": {
+      "PENDING": "Waiting for GymPin",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Not accepted"
+    },
+    "usage": "What you use",
+    "usageBody": "Compared with your plan’s limits.",
+    "limits": {
+      "members": "Members",
+      "branches": "Branches",
+      "staff": "Staff",
+      "messages": "WhatsApp & SMS this month"
+    },
+    "usedOf": "{used} of {max}",
+    "usedUnlimited": "{used} · unlimited",
+    "overLimit": "Above your plan’s limit: you can’t add more until you upgrade or remove some.",
+    "plans": "Plans",
+    "plansBody": "Upgrades start now; downgrades start at your next period.",
+    "ownerOnly": "Only the gym owner can change the plan.",
+    "interval": {
+      "MONTH": "Monthly",
+      "YEAR": "Yearly"
+    },
+    "current": "Your plan",
+    "currentPlan": "Current plan",
+    "choose": "Choose {plan}",
+    "slashMonth": "/ month",
+    "slashYear": "/ year",
+    "save": "Save {amount} a year",
+    "notIncluded": "Not included",
+    "limitMax": {
+      "members": "Up to {max} members",
+      "branches": "{max, plural, one {# branch} other {Up to # branches}}",
+      "staff": "{max, plural, one {# staff account} other {Up to # staff}}",
+      "messages": "{max} WhatsApp/SMS a month"
+    },
+    "limitUnlimited": {
+      "members": "Unlimited members",
+      "branches": "Unlimited branches",
+      "staff": "Unlimited staff",
+      "messages": "Unlimited WhatsApp/SMS"
+    },
+    "features": {
+      "classes": "Classes & bookings",
+      "member_page": "Member page & online “I paid”",
+      "reminders": "Automatic reminders",
+      "imports": "Spreadsheet import",
+      "expenses": "Expenses & profit",
+      "equipment": "Equipment & maintenance",
+      "advanced_reports": "Advanced reports (retention, attendance, profit)"
+    },
+    "changeTitle": "Switch to {plan} ({interval})",
+    "changeTrial": "You’re on a trial: this switches now, with nothing to pay until the trial ends.",
+    "changeUpgrade": "Starts now. You’ll get an invoice for the rest of this period, due in 7 days.",
+    "changeLater": "Starts at your next period ({date}). Until then nothing changes.",
+    "confirmChange": "Confirm",
+    "changedNow": "You’re now on {plan}",
+    "changedLater": "{plan} starts on {date}",
+    "overTitle": "You use more than this plan allows",
+    "overItem": "{limit}: {used} in use, the plan allows {max}",
+    "report": {
+      "title": "We paid {number}",
+      "subtitle": "Tell us about your payment of {amount}. GymPin checks it, then marks the invoice paid.",
+      "amount": "Amount paid",
+      "method": "How you paid",
+      "when": "When you paid",
+      "reference": "Transaction ID (if your message has one)",
+      "referenceHint": "MoMo Pay and bank payments have one. For a transfer to a number, leave it empty and give the number you paid from.",
+      "payerPhone": "Number you paid from",
+      "note": "Note (optional)",
+      "submit": "Send",
+      "sent": "Thanks. GymPin will confirm it soon."
+    },
+    "document": {
+      "back": "Billing",
+      "print": "Print / PDF",
+      "invoice": "Invoice",
+      "billedTo": "Billed to",
+      "issued": "Issued",
+      "due": "Due",
+      "from": "From",
+      "description": "Description",
+      "amount": "Amount",
+      "subtotal": "Subtotal",
+      "credit": "GymPin credit",
+      "vat": "VAT ({rate}%)",
+      "total": "Total",
+      "paid": "Paid",
+      "amountDue": "Amount due",
+      "payments": "Payments",
+      "howToPay": "How to pay",
+      "void": "Voided: {reason}",
+      "paymentStatus": {
+        "PENDING": "waiting for confirmation",
+        "CONFIRMED": "confirmed",
+        "REJECTED": "not accepted"
+      },
+      "discount": "Discount"
+    },
+    "off": "GymPin billing isn’t switched on yet. There’s nothing to pay.",
+    "free": {
+      "EARLY_ACCESS": "Free during early access",
+      "FOUNDING_GYM": "Free forever"
+    },
+    "freeBody": {
+      "EARLY_ACCESS": "Paid plans are coming later. Until then everything is included, at no cost. Below are the plans, so you know what to expect.",
+      "FOUNDING_GYM": "Thanks for being a founding gym. You’ll never be charged for GymPin."
+    },
+    "discount": "{percent}% discount on every invoice",
+    "plansLater": "Plans (coming later)",
+    "plansLaterBody": "What GymPin will cost once paid plans start. You’ll be told well in advance.",
+    "pausedNow": "Paused now: {areas}.",
+    "pausedIfUnpaid": "Pay by {date}. After that these pause until it’s paid: {areas}.",
+    "endsIfUnpaid": "If still unpaid, your subscription ends on {date}. Your data is kept."
+  },
+  "pricing": {
+    "title": "Simple plans for every gym",
+    "subtitle": "Run your front desk, memberships and payments in one place. Every plan starts with a free trial: no card needed.",
+    "footnote": "Prices in RWF, before VAT. Pay by MoMo, Airtel Money or bank transfer. Change or cancel any time.",
+    "start": "Start your free trial",
+    "talk": "Talk to us",
+    "popular": "Most popular"
+  },
+  "admin": {
+    "home": "GymPin admin",
+    "badge": "Admin",
+    "toGyms": "← Gyms",
+    "title": "GymPin billing",
+    "subtitle": "Plans, gyms and the payments they report to GymPin.",
+    "run": "Run billing now",
+    "ran": "Billing job ran",
+    "reason": "Reason (kept in the audit log)",
+    "tabs": {
+      "payments": "Payments to confirm",
+      "gyms": "Gyms",
+      "plans": "Plans",
+      "settings": "Settings"
+    },
+    "payments": {
+      "empty": "No payments waiting",
+      "invoiceDue": "invoice still due {amount}",
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "confirmed": "Payment from {gym} confirmed",
+      "rejectTitle": "Reject the payment from {gym}?"
+    },
+    "gyms": {
+      "search": "Gym, owner or email",
+      "all": "All",
+      "gym": "Gym",
+      "plan": "Plan",
+      "status": "Status",
+      "until": "Trial / period ends",
+      "due": "Due",
+      "members": "Members",
+      "pending": "{count} to confirm",
+      "cancelling": "Cancelling",
+      "trialEnds": "Trial ends",
+      "periodEnds": "Period ends",
+      "credit": "Credit",
+      "addCredit": "Add credit",
+      "extendTrial": "Extend trial",
+      "changePlan": "Change plan",
+      "refresh": "Recalculate",
+      "refreshed": "Recalculated",
+      "recordPayment": "Record payment",
+      "void": "Void",
+      "voidTitle": "Void {number}?",
+      "voidBody": "The gym no longer owes it. This can’t be undone.",
+      "creditAmount": "Credit amount",
+      "days": "Extra days",
+      "archived": "archived",
+      "reasonLabel": "Reason",
+      "saved": "Saved",
+      "recordTitle": "Payment for {number}",
+      "amount": "Amount",
+      "method": "Method",
+      "reference": "Reference",
+      "paidAt": "Paid at",
+      "note": "Note",
+      "freeForever": "Free forever",
+      "discountBadge": "−{percent}%",
+      "deal": "Deal",
+      "dealTitle": "Deal for {gym}",
+      "dealBody": "For founding gyms and special prices. Kept on the gym and shown on its invoices.",
+      "freeForeverHint": "A founding gym: never charged, nothing limited, no billing banners.",
+      "discountPercent": "Lasting discount (%)",
+      "dealNote": "Note (why)",
+      "removeCredit": "Remove credit",
+      "removeMax": "At most {amount}."
+    },
+    "plans": {
+      "new": "New plan",
+      "archived": "Archived",
+      "hidden": "Hidden from pricing",
+      "prices": "{month} / month · {year} / year",
+      "gyms": "{count, plural, one {# gym} other {# gyms}}",
+      "edit": "Edit",
+      "editTitle": "Edit {name}",
+      "saved": "Plan saved",
+      "code": "Code",
+      "name": "Name",
+      "description": "Description",
+      "monthly": "Monthly price",
+      "annual": "Yearly price (paid once)",
+      "unlimited": "Unlimited",
+      "features": "Features",
+      "public": "On the pricing page",
+      "active": "Available",
+      "order": "Order"
+    },
+    "settings": {
+      "rules": "Rules",
+      "trialDays": "Trial length (days)",
+      "trialDaysHint": "For trials that start from now on: new gyms, and every gym when billing is turned On. Trials already running keep their date; use “Extend trial” on a gym to change one. 0 = no trial.",
+      "trialPlan": "Trial plan",
+      "graceDays": "Grace days",
+      "graceDaysHint": "After the due date, before the gym becomes read-only.",
+      "invoiceDaysBefore": "Invoice ahead (days)",
+      "invoiceDaysBeforeHint": "Renewal invoices are issued this many days before the period ends.",
+      "vatRate": "VAT %",
+      "vatRateHint": "Added to invoices. 0 = not charged.",
+      "payTo": "How gyms pay GymPin",
+      "payToBody": "Shown on every GymPin invoice and the billing page.",
+      "save": "Save settings",
+      "saved": "Settings saved",
+      "autoEnd": "End unpaid gyms after (days)",
+      "autoEndHint": "Past the due date. 0 = never."
+    },
+    "mode": {
+      "title": "Billing mode",
+      "body": "What gyms see about GymPin plans, and whether they are charged.",
+      "modes": {
+        "OFF": "Off",
+        "PREVIEW": "Preview",
+        "ON": "On"
+      },
+      "hints": {
+        "OFF": "Gyms see nothing about plans or billing.",
+        "PREVIEW": "Plans shown as “coming later”. Nothing charged or limited.",
+        "ON": "Plans, trials, invoices and limits apply."
+      },
+      "confirmTitle": {
+        "OFF": "Turn billing off?",
+        "PREVIEW": "Show plans as “coming later”?",
+        "ON": "Start charging?"
+      },
+      "confirmBody": {
+        "OFF": "Gyms stop seeing plans, banners and the pricing page. Nothing is charged or limited.",
+        "PREVIEW": "Gyms see the plans and a “free during early access” note. Nothing is charged or limited."
+      },
+      "confirmOn": "{gyms, plural, one {# gym gets} other {# gyms get}} {days, plural, one {# free day} other {# free days}} from today, then are charged. Founding gyms are left out.",
+      "counting": "Counting gyms…",
+      "confirm": {
+        "OFF": "Turn off",
+        "PREVIEW": "Show preview",
+        "ON": "Start charging"
+      },
+      "trialDays": "Free days before the first invoice",
+      "trialDaysHint": "Every gym starts a fresh trial of this length today.",
+      "announce": "Email the gym owners",
+      "doneOn": "Billing is on: {gyms, plural, one {# gym} other {# gyms}} started a trial",
+      "done": "Billing mode: {mode}"
+    },
+    "restrictions": {
+      "title": "What pauses when a gym doesn’t pay",
+      "body": "Ticked areas pause for gyms in that state. Changes apply to every gym immediately.",
+      "area": "Area",
+      "always": "Seeing data, signing in, paying GymPin and accepting invitations never pause.",
+      "columns": {
+        "PAST_DUE": "Overdue (within grace days)",
+        "SUSPENDED": "Unpaid after grace days",
+        "CANCELLED": "Ended"
+      },
+      "columnHelp": {
+        "PAST_DUE": "An invoice is past its due date, but the gym is still within its grace days. Usually nothing is paused here; the gym only gets reminders.",
+        "SUSPENDED": "The grace days are over and the invoice is still unpaid. Ticked areas pause until it’s paid. By default everything but check-in, so the door keeps working.",
+        "CANCELLED": "The plan has ended (cancelled, or ended automatically after staying unpaid). Ticked areas stay paused until the gym chooses a plan. Its data is kept."
+      }
+    }
+  },
+  "help": {
+    "admin": {
+      "mode": "Off: gyms see nothing about plans and nothing is limited.\nPreview: gyms see the plans as “coming later”, still free.\nOn: trials, invoices and limits apply. Switching On gives every gym a fresh free trial from that day, so nobody gets a surprise invoice.",
+      "autoEnd": "Days after the due date before an unpaid gym is ended: its unpaid invoice is cancelled and it keeps its data. Never happens while a payment is waiting for your confirmation. 0 = never.",
+      "credit": "Money GymPin owes the gym (goodwill, overpayment). Used automatically on its next invoices.",
+      "extendTrial": "Adds days to a trial. Only while the gym has never paid.",
+      "removeCredit": "Takes back credit, e.g. added by mistake: first what’s unused, then what was used on invoices not paid yet (they go back to the full amount)."
+    },
+    "gym": {
+      "renewalMode": "After current: a renewal starts the day after the current membership ends, so no days are lost.\nImmediately: it starts today."
+    },
+    "staff": {
+      "roles": "Owner: everything, including the GymPin plan.\nAdmin: everything except changing the GymPin plan.\nReceptionist: members, selling, recording payments, check-in, class bookings, sending messages, recording expenses and reporting broken equipment.\nTrainer: sees members, books classes, reports broken equipment.\nExtra permissions can be added or removed per person."
+    },
+    "plans": {
+      "pricingKind": "Period: e.g. 1 month.\nDay pass: one day.\nVisit pack: a number of visits within a validity window.",
+      "public": "Shown on your gym page and member page. Turn off for staff or partner deals."
+    },
+    "discounts": {
+      "intro": "A discount is the rule (e.g. 10% for 6 months or more). A promotion makes a discount available for a while, optionally with a code.\nCombinable: can be used together with other discounts."
+    },
+    "payments": {
+      "credit": "Money paid but not yet used for a membership (e.g. after a cancellation). Use “Apply credit” to put it towards what the member owes.",
+      "refunds": "Staff who can reverse payments refund straight away. Others create a refund request, which an owner or admin approves when the money is handed back, or rejects.",
+      "payer": "Who pays: e.g. a company that pays for its staff. Its memberships are billed to it, not the member."
+    },
+    "billing": {
+      "status": "Trial: free until the date shown.\nActive: paid.\nOverdue: an invoice is late.\nUnpaid after grace days: some features are paused until you pay.\nEnded: pick a plan to continue.\nYour data is always kept."
+    }
+  },
+  "payToForm": {
+    "momo": "MTN MoMo",
+    "momoHint": "Fill in the pay code, the number, or both.",
+    "airtel": "Airtel Money",
+    "bank": "Bank transfer",
+    "momoPayCode": {
+      "label": "MoMo Pay code",
+      "hint": "Payers dial *182*8*1*code#."
+    },
+    "momoPayCodeName": {
+      "label": "Merchant name",
+      "placeholder": "e.g. KIGALI FITNESS",
+      "hint": "The name payers see after dialling the code, so they know it’s you."
+    },
+    "momoNumber": {
+      "label": "MoMo number"
+    },
+    "momoName": {
+      "label": "Name on this number",
+      "placeholder": "e.g. Jean Uwase"
+    },
+    "airtelNumber": {
+      "label": "Airtel Money number"
+    },
+    "airtelName": {
+      "label": "Name on this number",
+      "placeholder": "e.g. Jean Uwase"
+    },
+    "bankName": {
+      "label": "Bank",
+      "placeholder": "e.g. Bank of Kigali"
+    },
+    "bankAccount": {
+      "label": "Account number",
+      "placeholder": "e.g. 00040-0012345-67"
+    },
+    "bankAccountName": {
+      "label": "Account name",
+      "placeholder": "e.g. Kigali Fitness Ltd"
+    },
+    "note": {
+      "members": "Note for members",
+      "gyms": "Note for gyms"
+    },
+    "notePlaceholder": {
+      "members": "e.g. Put your member number as the reference",
+      "gyms": "e.g. Put your gym name as the reference"
     }
   }
 }

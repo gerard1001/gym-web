@@ -1,4 +1,4 @@
-# GymDesk frontend (Next.js)
+# GymPin frontend (Next.js)
 
 ```bash
 cp .env.example .env.local
@@ -20,7 +20,7 @@ production unless `ENABLE_UI_KIT=true`.
 | Framework            | Next.js 16 App Router, Turbopack, **Cache Components**, typed routes                              | `next.config.ts`                                                |
 | UI                   | **shadcn/ui** (Radix primitives), components owned in-repo                                        | `src/components/ui`                                             |
 | Styling              | Tailwind CSS 4, **tokens only** (default palette disabled)                                        | `src/app/globals.css`, `src/styles/palettes.css`                |
-| Font                 | Nunito Sans via `next/font/google` (self-hosted at build)                                         | `src/app/layout.tsx`                                            |
+| Font                 | Nunito Sans for UI; local Agrave Pro Regular for the wordmark                                         | `src/app/layout.tsx`                                            |
 | Server state         | **TanStack Query** (`queryOptions` factories, SSR-safe client)                                    | `src/lib/query`                                                 |
 | URL state            | **nuqs**: filters, search, sort, page, tabs                                                       | components                                                      |
 | Tables               | TanStack Table v9 (manual/server mode)                                                            | `src/app/ui-kit/_components/members-table.tsx` is the reference |
@@ -61,8 +61,16 @@ Three scales per palette: `brand-*` (deep, trust: primary buttons, links, dark s
 use semantic tokens on top (`primary`, `pop`, `muted`, `success-soft`, ...), which switch in dark mode.
 Status colours are fixed across palettes and always come with an icon and a word.
 
-Three palettes are defined for comparison (Mint & Emerald, Teal & Tangerine, Volt & Forest). When one
-is chosen, keep it on `:root` in `palettes.css`, delete the others and the switcher.
+Teal & Tangerine is the default on `:root` in `palettes.css`. Sky & Sun and Sky & Navy remain
+available through the UI kit palette switcher. Unsuffixed brand downloads use Teal & Tangerine;
+explicit `-teal`, `-sun`, and `-sky` files preserve every palette.
+
+The browser favicon (`src/app/icon.svg`, also downloadable as `public/brand/favicon.svg`) has no
+background and stays Tangerine in both light and dark browser themes. White, black, teal, and the
+previous adaptive variant remain available in `public/brand/`. The favicon has a tightly fitted
+square viewport so the drawing uses more of the tab icon's available space. App-icon
+assets keep their rounded background for home screens and avatars. Regenerate all assets with
+`scripts/generate-brand-assets.py`.
 
 ## Adding things
 

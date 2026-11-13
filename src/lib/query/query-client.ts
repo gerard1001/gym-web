@@ -6,7 +6,18 @@ import {
   isServer,
 } from '@tanstack/react-query';
 
+import { attentionKeys } from '@/features/attention/keys';
+import { authKeys } from '@/features/auth/keys';
+import { dashboardKeys } from '@/features/dashboard/keys';
 import { isApiError } from '@/lib/api/errors';
+import { isPlanError, reportPlanError } from '@/lib/plan-errors';
+
+/**
+ * Summaries that depend on many areas (sidebar badges, dashboard). Any successful change in the
+ * app can move them, so every mutation marks them stale; only what is on screen refetches.
+ * Live events (features/live) do the same for changes made by other people.
+ */
+const SUMMARY_KEYS = [attentionKeys.all, dashboardKeys.all];
 
 /**
  * The session ended (401 UNAUTHENTICATED): send the user to sign in, then back here.
@@ -23,9 +34,29 @@ function handleUnauthenticated(error: unknown) {
 }
 
 function makeQueryClient() {
-  return new QueryClient({
-    queryCache: new QueryCache({ onError: handleUnauthenticated }),
-    mutationCache: new MutationCache({ onError: handleUnauthenticated }),
+  /** A 402 means the gym's plan state moved (trial ended, unpaid, limit hit): refresh the session's copy. */
+  const onPlanError = (error: unknown, toast: boolean) => {
+    if (isServer || !isPlanError(error)) return;
+    void client.invalidateQueries({ queryKey: authKeys.me() });
+    if (toast) reportPlanError(error);
+  };
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({
+      onError: (error) => {
+        handleUnauthenticated(error);
+        onPlanError(error, false);
+      },
+    }),
+    mutationCache: new MutationCache({
+      onError: (error) => {
+        handleUnauthenticated(error);
+        // Only changes get a toast: a page that can't load shows its own state.
+        onPlanError(error, true);
+      },
+      onSuccess: () => {
+        for (const queryKey of SUMMARY_KEYS) void client.invalidateQueries({ queryKey });
+      },
+    }),
     defaultOptions: {
       queries: {
         // Above zero so data prefetched on the server isn't immediately refetched on the client.
@@ -43,6 +74,7 @@ function makeQueryClient() {
       },
     },
   });
+  return client;
 }
 
 let browserQueryClient: QueryClient | undefined;

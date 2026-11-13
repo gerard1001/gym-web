@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { Card, CardContent } from '@/components/ui/card';
 
+import { BrandShowcase } from './_components/brand-showcase';
 import { Group, PageIntro, Section, Toc } from './_components/section';
 import { PalettePicker, ScaleRow, SemanticTokens } from './_components/swatches';
 
@@ -61,6 +62,7 @@ export default function FoundationsPage() {
       </PageIntro>
       <Toc
         items={[
+          { id: 'brand', label: 'Logo' },
           { id: 'palette', label: 'Palette' },
           { id: 'scales', label: 'Colour scales' },
           { id: 'tokens', label: 'Semantic tokens' },
@@ -70,9 +72,17 @@ export default function FoundationsPage() {
       />
 
       <Section
+        id="brand"
+        title="Logo"
+        description="An open map pin holding a dumbbell whose bar is a heartbeat: find a gym, keep it alive. The wordmark uses Agrave Pro with a pop-coloured dot on the i. The master drawing is docs/design-refs/pinlogo-smooth.svg; colours come from the palette, so the mark follows the switcher above. Use Colour by default (on a dark page its dumbbell and ground ring turn white); the other variants cover dark, single-colour, quiet, tiny and app-icon uses."
+      >
+        <BrandShowcase />
+      </Section>
+
+      <Section
         id="palette"
         title="Palette"
-        description="Sky & Sun is the chosen palette; the two alternates stay here for comparison. Each has the same structure: a deep brand colour for trust, a bright pop colour for energy, and neutrals tinted toward the brand. Swapping one is a single CSS block."
+        description="Teal & Tangerine is the chosen palette; the two alternates stay here for comparison. Each has the same structure: a deep brand colour for trust, a bright pop colour for energy, and neutrals tinted toward the brand. Swapping one is a single CSS block."
       >
         <PalettePicker />
       </Section>

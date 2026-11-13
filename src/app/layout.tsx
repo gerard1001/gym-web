@@ -23,9 +23,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // lets env(safe-area-inset-*) report the iPhone home-indicator space (bottom bar, bottom sheets)
+  viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f1f4f6' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1318' },
+    { media: '(prefers-color-scheme: light)', color: '#f1f4f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1416' },
   ],
 };
 

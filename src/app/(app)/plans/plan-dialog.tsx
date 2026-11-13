@@ -27,6 +27,7 @@ import { useMe } from '@/features/auth/queries';
 import { useCreatePlan, useUpdatePlan } from '@/features/plans/queries';
 import { applyServerErrors } from '@/lib/forms';
 import { DURATION_UNITS, type Plan, planSchema } from '@/shared';
+import { HelpTip } from '@/components/help-tip';
 
 // Benefits are typed one per line; the shared schema wants an array.
 const formSchema = planSchema.omit({ benefits: true, status: true }).extend({ benefitsText: z.string() });
@@ -46,6 +47,7 @@ export function PlanDialog({
   onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations('plans');
+  const th = useTranslations('help');
   const tc = useTranslations('common');
   const currency = useMe().data?.tenant?.currency ?? 'RWF';
   const create = useCreatePlan();
@@ -112,7 +114,11 @@ export function PlanDialog({
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="max-h-[60dvh] overflow-y-auto pb-1">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="-mx-1 max-h-[60dvh] overflow-x-hidden overflow-y-auto px-1 pb-1"
+      >
         <FieldGroup>
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="plan-name">{t('form.name')}</FieldLabel>
@@ -192,7 +198,9 @@ export function PlanDialog({
             render={({ field }) => (
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldLabel htmlFor="plan-public">{t('form.isPublic')}</FieldLabel>
+                  <FieldLabel htmlFor="plan-public" className="flex items-center gap-1">
+                    {t('form.isPublic')} <HelpTip>{th('plans.public')}</HelpTip>
+                  </FieldLabel>
                 </FieldContent>
                 <Switch id="plan-public" checked={!!field.value} onCheckedChange={field.onChange} />
               </Field>

@@ -33,7 +33,18 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
 import { cn } from '@/lib/utils';
-import { COMMON_TIMEZONES, RENEWAL_MODES, type TenantSettings, updateTenantSchema } from '@/shared';
+import {
+  COMMON_TIMEZONES,
+  DOOR_POLICIES,
+  RENEWAL_MODES,
+  type TenantSettings,
+  updateTenantSchema,
+} from '@/shared';
+import { HelpTip } from '@/components/help-tip';
+
+import { BillingLinkCard } from './billing-link-card';
+import { MessagingCard } from './messaging-card';
+import { PaymentDetailsCard } from './payment-details-card';
 
 export function SettingsPage() {
   const t = useTranslations('settings');
@@ -42,11 +53,15 @@ export function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t('title')} description={t('subtitle')} />
+      <BillingLinkCard />
       {isPending || !settings ? (
         <Skeleton className="h-[36rem] rounded-2xl" />
       ) : (
         <>
           <GeneralCard settings={settings} />
+          <DoorCard settings={settings} />
+          <PaymentDetailsCard settings={settings} />
+          <MessagingCard />
           <ImagesCard settings={settings} />
           <PublicCard settings={settings} />
         </>
@@ -91,6 +106,7 @@ type GeneralOut = z.output<typeof generalSchema>;
 
 function GeneralCard({ settings: s }: { settings: TenantSettings }) {
   const t = useTranslations('settings.general');
+  const th = useTranslations('help');
   const form = useForm<GeneralIn, unknown, GeneralOut>({
     resolver: zodResolver(generalSchema),
     defaultValues: {
@@ -166,7 +182,9 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
                 )}
               />
               <Field data-invalid={!!errors.expiringSoonDays}>
-                <FieldLabel htmlFor="g-expiring">{t('expiringSoonDays')}</FieldLabel>
+                <FieldLabel htmlFor="g-expiring" className="flex items-center gap-1">
+                  {t('expiringSoonDays')}
+                </FieldLabel>
                 <InputGroup>
                   <InputGroupInput
                     id="g-expiring"
@@ -189,7 +207,9 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
               name="renewalMode"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel>{t('renewalMode')}</FieldLabel>
+                  <FieldLabel className="flex items-center gap-1">
+                    {t('renewalMode')} <HelpTip>{th('gym.renewalMode')}</HelpTip>
+                  </FieldLabel>
                   <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
                     {RENEWAL_MODES.map((m) => (
                       <button
@@ -212,6 +232,114 @@ function GeneralCard({ settings: s }: { settings: TenantSettings }) {
                 </Field>
               )}
             />
+            <FormError message={errors.root?.server?.message} />
+            <div className="flex justify-end">
+              <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+                {t('save')}
+              </Button>
+            </div>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Check-in at the door ────────────────────────────────────────────────── */
+
+const doorSchema = updateTenantSchema.pick({
+  checkInWhenExpired: true,
+  checkInWhenOwing: true,
+  checkInOutsideHours: true,
+  checkInGraceMinutes: true,
+});
+type DoorIn = z.input<typeof doorSchema>;
+type DoorOut = z.output<typeof doorSchema>;
+
+/** What the check-in desk does when a member isn't covered, or owes money. */
+function DoorCard({ settings: s }: { settings: TenantSettings }) {
+  const t = useTranslations('settings.door');
+  const form = useForm<DoorIn, unknown, DoorOut>({
+    resolver: zodResolver(doorSchema),
+    defaultValues: {
+      checkInWhenExpired: s.checkInWhenExpired,
+      checkInWhenOwing: s.checkInWhenOwing,
+      checkInOutsideHours: s.checkInOutsideHours,
+      checkInGraceMinutes: s.checkInGraceMinutes,
+    },
+  });
+  const {
+    control,
+    register,
+    formState: { errors, isSubmitting, isDirty },
+  } = form;
+  const save = useSaveChanged(form);
+
+  const policy = (name: 'checkInWhenExpired' | 'checkInWhenOwing' | 'checkInOutsideHours') => (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <Field>
+          <FieldLabel className="flex items-center gap-1">{t(`${name}.label`)}</FieldLabel>
+          <FieldDescription>{t(`${name}.hint`)}</FieldDescription>
+          <div role="radiogroup" aria-label={t(`${name}.label`)} className="grid gap-2 sm:grid-cols-3">
+            {DOOR_POLICIES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={field.value === p}
+                onClick={() => field.onChange(p)}
+                className={cn(
+                  'rounded-xl border p-3 text-left transition-colors',
+                  field.value === p
+                    ? 'border-primary bg-accent ring-1 ring-primary'
+                    : 'bg-card hover:border-brand-300',
+                )}
+              >
+                <span className="block text-sm font-semibold">{t(`policies.${p}.label`)}</span>
+                <span className="block text-caption text-muted-foreground">{t(`policies.${p}.hint`)}</span>
+              </button>
+            ))}
+          </div>
+        </Field>
+      )}
+    />
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('body')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={save} noValidate>
+          <FieldGroup>
+            {policy('checkInWhenExpired')}
+            {policy('checkInWhenOwing')}
+            {policy('checkInOutsideHours')}
+            <Field data-invalid={!!errors.checkInGraceMinutes}>
+              <FieldLabel htmlFor="d-grace" className="flex items-center gap-1">
+                {t('grace')}
+              </FieldLabel>
+              <InputGroup className="max-w-48">
+                <InputGroupInput
+                  id="d-grace"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={180}
+                  {...register('checkInGraceMinutes', { valueAsNumber: true })}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{t('minutes')}</InputGroupText>
+                </InputGroupAddon>
+              </InputGroup>
+              <FieldDescription>{t('graceHint')}</FieldDescription>
+              <FieldError errors={[errors.checkInGraceMinutes]} />
+            </Field>
             <FormError message={errors.root?.server?.message} />
             <div className="flex justify-end">
               <Button type="submit" loading={isSubmitting} disabled={!isDirty}>

@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 export function PageIntro({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-12 max-w-2xl space-y-3">
-      <p className="overline">GymDesk UI kit</p>
+      <p className="overline">GymPin UI kit</p>
       <h1 className="text-h1 sm:text-display">{title}</h1>
       <div className="text-title font-normal text-muted-foreground">{children}</div>
     </div>

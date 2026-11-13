@@ -1,6 +1,17 @@
 'use client';
 
-import { Check, ChevronsUpDown, LogOut, Menu, Monitor, Moon, Sun, UserRound } from 'lucide-react';
+import {
+  Check,
+  ChevronsUpDown,
+  Lock,
+  LogOut,
+  Menu,
+  Monitor,
+  Moon,
+  ShieldCheck,
+  Sun,
+  UserRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -8,6 +19,7 @@ import { useTheme } from 'next-themes';
 import { useState } from 'react';
 
 import { Logo } from '@/components/brand/logo';
+import { BILLING_HREF, PausedHere, PlanBanner, usePlanErrorToasts } from '@/components/plan/plan-banner';
 import { ComingSoonBadge } from '@/components/status-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -25,13 +37,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useAttention } from '@/features/attention/queries';
 import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
+import { useLiveUpdates } from '@/features/live/queries';
 import { initials } from '@/lib/format';
+import { onScrollActivity } from '@/lib/scroll-activity';
 import { cn } from '@/lib/utils';
-import type { MeResponse } from '@/shared';
+import type { Attention, MeResponse } from '@/shared';
 
 import { MemberFinder } from './member-finder';
-import { MOBILE_PRIMARY, type NavItem, visibleNav } from './nav';
+import { MOBILE_PRIMARY, type NavItem, type NavKey, visibleNav } from './nav';
 
 /**
  * The signed-in gym app: dark sidebar on large screens; top bar + bottom navigation on phones,
@@ -39,15 +54,19 @@ import { MOBILE_PRIMARY, type NavItem, visibleNav } from './nav';
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: me } = useMe();
+  // One live event stream per browser; the badges poll only while it is down.
+  useLiveUpdates(me?.tenant?.id);
+  useAttention({ poll: !!me?.tenant });
+  usePlanErrorToasts();
   // The session gate seeds this before rendering, so it is always there.
   if (!me) return null;
-  const groups = visibleNav(me.permissions);
+  const groups = visibleNav(me.permissions, me.gymPlan);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
       <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex print:hidden">
         <div className="px-4 pt-5 pb-3">
-          <Link href="/dashboard" aria-label="GymDesk home">
+          <Link href="/dashboard" aria-label="GymPin home">
             <Logo variant="inverse" />
           </Link>
         </div>
@@ -55,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <GymSwitcher me={me} />
           <MemberFinder />
         </div>
-        <SidebarNav groups={groups} className="flex-1 overflow-y-auto px-3 py-2" />
+        <SidebarNav groups={groups} className="scroll-subtle flex-1 overflow-y-auto px-3 py-2" />
         <div className="border-t border-sidebar-border p-3">
           <UserMenu me={me} side="right" align="end" />
         </div>
@@ -64,7 +83,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-dvh min-w-0 flex-col">
         <MobileTopBar me={me} />
         <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <div className="mx-auto w-full max-w-6xl">
+            <PlanBanner />
+            <PausedHere />
+            {children}
+          </div>
         </main>
       </div>
 
@@ -74,6 +97,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 /* ─── Navigation ──────────────────────────────────────────────────────────── */
+
+/** Counts of things waiting for this person, per nav item (from GET /attention). */
+function badgeCounts(a: Attention | undefined): Partial<Record<NavKey, number>> {
+  if (!a) return {};
+  return {
+    payments: (a.paymentsToConfirm?.count ?? 0) + (a.refundRequests?.count ?? 0),
+    tasks: a.tasks.overdue + a.tasks.dueToday,
+    invoices: a.overdueInvoices?.count ?? 0,
+    equipment: a.equipmentOutOfOrder ?? 0,
+  };
+}
+
+function useNavBadges() {
+  return badgeCounts(useAttention().data);
+}
+
+/** A dot that says "something is waiting here"; the count is read out to screen readers only. */
+function CountBadge({ count, className }: { count: number | undefined; className?: string }) {
+  const t = useTranslations('shell');
+  if (!count) return null;
+  return (
+    <span className={cn('size-2 shrink-0 rounded-full bg-pop', className)}>
+      <span className="sr-only">{t('waiting', { count })}</span>
+    </span>
+  );
+}
 
 function useIsActive() {
   const pathname = usePathname();
@@ -91,13 +140,20 @@ function SidebarNav({
 }) {
   const t = useTranslations('shell.nav');
   const isActive = useIsActive();
+  const badges = useNavBadges();
   return (
-    <nav aria-label={t('overview')} className={cn('space-y-6', className)}>
+    <nav aria-label={t('overview')} className={cn('space-y-6', className)} onScroll={onScrollActivity}>
       {groups.map((group) => (
         <div key={group.key} className="space-y-1">
           <p className="px-3 pb-1 text-overline text-sidebar-foreground/50 uppercase">{t(group.key)}</p>
           {group.items.map((item) => (
-            <NavLink key={item.key} item={item} active={isActive(item.href)} onNavigate={onNavigate} />
+            <NavLink
+              key={item.key}
+              item={item}
+              active={isActive(item.href)}
+              count={badges[item.key]}
+              onNavigate={onNavigate}
+            />
           ))}
         </div>
       ))}
@@ -105,14 +161,30 @@ function SidebarNav({
   );
 }
 
-function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+function NavLink({
+  item,
+  active,
+  count,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  count?: number;
+  onNavigate?: () => void;
+}) {
   const t = useTranslations('shell.nav');
   const Icon = item.icon;
   const content = (
     <>
       <Icon className="size-[1.125rem] shrink-0" />
       <span className="flex-1 truncate">{t(item.key)}</span>
-      {item.href ? null : <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />}
+      {item.locked ? (
+        <Lock className="size-3.5 shrink-0 opacity-60" aria-label={t('locked')} />
+      ) : item.href ? (
+        <CountBadge count={count} />
+      ) : (
+        <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />
+      )}
     </>
   );
   const base =
@@ -127,7 +199,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
   }
   return (
     <Link
-      href={item.href}
+      href={item.locked ? { pathname: BILLING_HREF, query: { upgrade: item.feature } } : item.href}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
@@ -145,7 +217,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
 function MobileTopBar({ me }: { me: MeResponse }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden print:hidden">
-      <Link href="/dashboard" aria-label="GymDesk home">
+      <Link href="/dashboard" aria-label="GymPin home">
         <Logo compact />
       </Link>
       <p className="min-w-0 flex-1 truncate font-bold">{me.tenant?.name}</p>
@@ -159,6 +231,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
   const t = useTranslations('shell');
   const isActive = useIsActive();
   const [moreOpen, setMoreOpen] = useState(false);
+  const badges = useNavBadges();
   const all = groups.flatMap((g) => g.items);
   const primary = MOBILE_PRIMARY.map((key) => all.find((i) => i.key === key)).filter(
     (i): i is NavItem => !!i,
@@ -174,7 +247,10 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
         const active = isActive(item.href);
         const inner = (
           <>
-            <Icon className="size-5" />
+            <span className="relative">
+              <Icon className="size-5" />
+              <CountBadge count={badges[item.key]} className="absolute -top-0.5 -right-1 ring-2 ring-card" />
+            </span>
             <span className="text-[0.6875rem] font-bold">{t(`nav.${item.key}`)}</span>
           </>
         );
@@ -200,7 +276,15 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
             type="button"
             className="flex h-16 flex-col items-center justify-center gap-1 text-muted-foreground"
           >
-            <Menu className="size-5" />
+            <span className="relative">
+              <Menu className="size-5" />
+              <CountBadge
+                count={all
+                  .filter((i) => !MOBILE_PRIMARY.includes(i.key))
+                  .reduce((n, i) => n + (badges[i.key] ?? 0), 0)}
+                className="absolute -top-0.5 -right-1 ring-2 ring-card"
+              />
+            </span>
             <span className="text-[0.6875rem] font-bold">{t('nav.more')}</span>
           </button>
         </SheetTrigger>
@@ -212,7 +296,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
           </SheetHeader>
           <SidebarNav
             groups={groups}
-            className="overflow-y-auto px-3 pb-6"
+            className="scroll-subtle overflow-y-auto px-3 pb-6"
             onNavigate={() => setMoreOpen(false)}
           />
         </SheetContent>
@@ -350,6 +434,13 @@ function UserMenu({
             <UserRound /> {t('account')}
           </Link>
         </DropdownMenuItem>
+        {me.user.isPlatformAdmin ? (
+          <DropdownMenuItem asChild>
+            <Link href="/admin/billing">
+              <ShieldCheck /> {t('admin')}
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <Sun className="dark:hidden" />

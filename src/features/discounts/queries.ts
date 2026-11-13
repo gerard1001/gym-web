@@ -39,7 +39,11 @@ export function useDiscounts(query: DiscountListQuery, enabled = true) {
 }
 
 export function useDiscount(id: string | null) {
-  return useQuery({ queryKey: discountKeys.detail(id ?? 'none'), queryFn: () => discountsApi.get(id!), enabled: !!id });
+  return useQuery({
+    queryKey: discountKeys.detail(id ?? 'none'),
+    queryFn: () => discountsApi.get(id!),
+    enabled: !!id,
+  });
 }
 
 export function usePromotions(query: PromotionListQuery) {
@@ -47,7 +51,11 @@ export function usePromotions(query: PromotionListQuery) {
 }
 
 export function usePromotion(id: string | null) {
-  return useQuery({ queryKey: discountKeys.promotion(id ?? 'none'), queryFn: () => promotionsApi.get(id!), enabled: !!id });
+  return useQuery({
+    queryKey: discountKeys.promotion(id ?? 'none'),
+    queryFn: () => promotionsApi.get(id!),
+    enabled: !!id,
+  });
 }
 
 /** Discounts and promotions show in sales and on the dashboard ("running promotions"). */

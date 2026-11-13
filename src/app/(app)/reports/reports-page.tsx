@@ -21,7 +21,11 @@ import { useDashboard } from '@/features/dashboard/queries';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { addDays, todayInTimezone } from '@/shared';
+import { useHasFeature } from '@/features/saas/queries';
+import { UpgradeCard } from '@/components/plan/upgrade-card';
 
+import { AttendanceSection } from './attendance-section';
+import { ProfitSection } from './profit-section';
 import { RetentionSection } from './retention-section';
 import { RevenueBreakdown } from './revenue-breakdown';
 
@@ -40,14 +44,14 @@ function rangeFor(key: PeriodKey, today: string, from: string, to: string): { fr
 }
 
 /**
- * Built only from what the backend offers today (GET /dashboard for any period, plus links to
- * payments, members export and invoices). Retention, attendance and per-branch revenue don't
- * exist yet, so they aren't shown.
+ * One period for everything: GET /dashboard (revenue, charts, receivables), plus the revenue
+ * breakdown, retention and attendance reports, and links to payments, exports and invoices.
  */
 export function ReportsPage() {
   const t = useTranslations('reports');
   const canView = useCan('reports.view');
   const canExportPayments = useCan('payments.view', 'reports.view');
+  const advanced = useHasFeature('advanced_reports');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const currency = me?.tenant?.currency ?? 'RWF';
@@ -119,7 +123,7 @@ export function ReportsPage() {
         <Skeleton className="h-96 rounded-2xl" />
       ) : (
         <div className={cn('space-y-6 transition-opacity', isFetching && 'opacity-70')}>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {finance ? (
               <>
                 <Kpi
@@ -133,6 +137,14 @@ export function ReportsPage() {
                 <Kpi
                   label={t('kpi.net')}
                   value={<Money amount={finance.revenue.net} currency={currency} />}
+                />
+                <Kpi
+                  label={t('kpi.expenses')}
+                  value={<Money amount={finance.expenses.paid} currency={currency} />}
+                />
+                <Kpi
+                  label={t('kpi.profit')}
+                  value={<Money amount={finance.profit} currency={currency} />}
                   strong
                 />
                 <Kpi label={t('kpi.renewals')} value={finance.renewals} />
@@ -144,8 +156,18 @@ export function ReportsPage() {
 
           {finance ? <FinanceSection finance={finance} /> : null}
 
+          {advanced ? (
+            <ProfitSection from={range.from} to={range.to} />
+          ) : (
+            <UpgradeCard feature="advanced_reports" />
+          )}
           <RevenueBreakdown from={range.from} to={range.to} />
-          <RetentionSection from={range.from} to={range.to} />
+          {advanced ? (
+            <>
+              <RetentionSection from={range.from} to={range.to} />
+              <AttendanceSection from={range.from} to={range.to} />
+            </>
+          ) : null}
 
           <div className="grid items-start gap-4 lg:grid-cols-2">
             {ops ? (

@@ -8,7 +8,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# GymDesk frontend: conventions
+# GymPin frontend: conventions
 
 - **Server Components by default.** Add `'use client'` only on the leaf that needs state, effects or
   browser APIs. Anything reading the URL (`nuqs`, `useSearchParams`) or cookies renders inside `<Suspense>`

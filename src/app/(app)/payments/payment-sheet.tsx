@@ -22,6 +22,7 @@ import { usePayment, useReversePayment } from '@/features/payments/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { PAYMENT_METHOD_LABELS, type PaymentDetail } from '@/shared';
+import { useCanAct } from '@/features/saas/queries';
 
 import { RefundDialog } from './refund-dialog';
 
@@ -57,7 +58,7 @@ export function PaymentSheet({ paymentId, onClose }: { paymentId: string | null;
 function Detail({ payment: p }: { payment: PaymentDetail }) {
   const t = useTranslations('payments');
   const canReverse = useCan('payments.reverse');
-  const canRefund = useCan('payments.record');
+  const canRefund = useCanAct('payments', 'payments.record');
   return (
     <div className="space-y-5 px-4 pb-6">
       <div className="flex items-center justify-between">

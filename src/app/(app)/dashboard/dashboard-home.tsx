@@ -14,6 +14,8 @@ import {
   Users,
   UserX,
   Wallet,
+  ListTodo,
+  Wrench,
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -21,10 +23,12 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { FinanceSection } from '@/components/finance-charts';
+import { WAVE_TONES, WaveBackdrop, type WaveTone } from '@/components/wave-surface';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
 import { ComingSoonBadge, MembershipStatusBadge, PaymentRecordBadge } from '@/components/status-badge';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -103,6 +107,8 @@ export function DashboardHome() {
         <div className={cn('space-y-6 transition-opacity', isFetching && 'opacity-80')}>
           <SetupChecklist me={me} setup={data.setup} />
           <Kpis data={data} />
+          <TasksAlert tasks={data.tasks} />
+          {data.equipment ? <EquipmentAlert equipment={data.equipment} /> : null}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <ExpiringCard data={data} />
             {data.ops ? <OwingCard ops={data.ops} /> : <RecentMembersCard members={data.recentMembers} />}
@@ -116,6 +122,60 @@ export function DashboardHome() {
         </div>
       )}
     </div>
+  );
+}
+
+/* ─── My tasks ────────────────────────────────────────────────────────────── */
+
+/** The viewer's own tasks; only when something is overdue or due today. */
+function TasksAlert({ tasks: x }: { tasks: DashboardResponse['tasks'] }) {
+  const t = useTranslations('dashboard.tasks');
+  if (!x.overdue && !x.dueToday) return null;
+  return (
+    <Alert variant={x.overdue ? 'destructive' : 'info'}>
+      <ListTodo />
+      <AlertTitle>{t('title', { count: x.open })}</AlertTitle>
+      <AlertDescription>
+        {[
+          x.overdue ? t('overdue', { count: x.overdue }) : null,
+          x.dueToday ? t('today', { count: x.dueToday }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </AlertDescription>
+      <AlertAction>
+        <Button asChild size="sm" variant="outline">
+          <Link href={x.overdue ? '/tasks?due=overdue' : '/tasks?due=today'}>{t('open')}</Link>
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
+}
+
+/* ─── Equipment ───────────────────────────────────────────────────────────── */
+
+/** Only shows when something needs attention: machines down, repairs open, service due. */
+function EquipmentAlert({ equipment: e }: { equipment: NonNullable<DashboardResponse['equipment']> }) {
+  const t = useTranslations('dashboard.equipment');
+  if (!e.outOfOrder && !e.openRepairs && !e.serviceDue) return null;
+  const parts = [
+    e.outOfOrder ? t('outOfOrder', { count: e.outOfOrder }) : null,
+    e.openRepairs ? t('openRepairs', { count: e.openRepairs }) : null,
+    e.serviceDue ? t('serviceDue', { count: e.serviceDue }) : null,
+  ].filter(Boolean);
+  return (
+    <Alert variant={e.outOfOrder ? 'destructive' : 'warning'}>
+      <Wrench />
+      <AlertTitle>{t('title')}</AlertTitle>
+      <AlertDescription>{parts.join(' · ')}</AlertDescription>
+      <AlertAction>
+        <Button asChild size="sm" variant="outline">
+          <Link href={e.outOfOrder || e.openRepairs ? '/equipment?view=maintenance' : '/equipment?due=true'}>
+            {t('open')}
+          </Link>
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
 
@@ -249,6 +309,7 @@ function Kpis({ data }: { data: DashboardResponse }) {
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Kpi
         icon={Users}
+        tone="info"
         label={t('kpi.active')}
         value={counts.active}
         sub={t('kpi.activeOf', { total: counts.total })}
@@ -271,20 +332,34 @@ function Kpis({ data }: { data: DashboardResponse }) {
           href="/members?filter=unpaid"
         />
       ) : (
-        <Kpi icon={UserX} label={t('kpi.expired')} value={counts.expired} href="/members?filter=expired" />
+        <Kpi
+          icon={UserX}
+          tone="neutral"
+          label={t('kpi.expired')}
+          value={counts.expired}
+          href="/members?filter=expired"
+        />
       )}
       {finance ? (
         <Kpi
           icon={TrendingUp}
+          tone="success"
           label={t('kpi.revenue')}
           value={<Money amount={finance.revenue.net} currency={finance.currency} />}
-          sub={t('kpi.revenueSub', {
-            received: formatMoney(finance.revenue.received, finance.currency),
-            refunded: formatMoney(finance.revenue.refunded, finance.currency),
-          })}
+          sub={
+            finance.expenses.count
+              ? t('kpi.profitSub', {
+                  profit: formatMoney(finance.profit, finance.currency),
+                  expenses: formatMoney(finance.expenses.paid, finance.currency),
+                })
+              : t('kpi.revenueSub', {
+                  received: formatMoney(finance.revenue.received, finance.currency),
+                  refunded: formatMoney(finance.revenue.refunded, finance.currency),
+                })
+          }
         />
       ) : (
-        <Kpi icon={UserPlus} label={t('kpi.new')} value={counts.newThisPeriod} />
+        <Kpi icon={UserPlus} tone="upcoming" label={t('kpi.new')} value={counts.newThisPeriod} />
       )}
     </div>
   );
@@ -296,33 +371,31 @@ function Kpi({
   value,
   sub,
   href,
-  tone = 'brand',
+  tone = 'info',
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: React.ReactNode;
   sub?: string;
   href?: Route;
-  tone?: 'brand' | 'warning' | 'destructive';
+  tone?: WaveTone;
 }) {
-  const tones = {
-    brand: 'bg-accent text-accent-foreground',
-    warning: 'bg-warning-soft text-warning-soft-foreground',
-    destructive: 'bg-destructive-soft text-destructive-soft-foreground',
-  };
+  const { surface, ink } = WAVE_TONES[tone];
   const body = (
     <>
+      {/* soft tone fill with waves, like a little statement card */}
+      <WaveBackdrop className={ink} />
       <div className="flex items-start justify-between gap-2">
-        <p className="text-caption font-semibold text-muted-foreground">{label}</p>
-        <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg', tones[tone])}>
+        <p className={cn('text-caption font-semibold', ink)}>{label}</p>
+        <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-card/70', ink)}>
           <Icon className="size-4" />
         </span>
       </div>
-      <p className="mt-2 truncate text-h2 tabular-nums">{value}</p>
-      {sub ? <p className="mt-0.5 truncate text-caption text-muted-foreground">{sub}</p> : null}
+      <p className="mt-2 truncate text-h2 text-foreground tabular-nums">{value}</p>
+      {sub ? <p className={cn('mt-0.5 truncate text-caption opacity-80', ink)}>{sub}</p> : null}
     </>
   );
-  const cls = 'block rounded-2xl bg-card p-4 ring-1 ring-foreground/8';
+  const cls = cn('relative isolate block overflow-hidden rounded-2xl p-4', surface);
   return href ? (
     <Link
       href={href}
@@ -418,6 +491,16 @@ function OwingCard({ ops }: { ops: DashboardOps }) {
       <CardHeader>
         <CardTitle>{t('owingTitle')}</CardTitle>
         <CardDescription className="flex flex-wrap gap-2">
+          {ops.paymentsToConfirm.count ? (
+            <Badge asChild variant="warning">
+              <Link href="/payments/confirm">
+                {t('paymentsToConfirm', {
+                  count: ops.paymentsToConfirm.count,
+                  amount: formatMoney(ops.paymentsToConfirm.amount, ops.currency),
+                })}
+              </Link>
+            </Badge>
+          ) : null}
           {ops.refundRequests.count ? (
             <Badge variant="warning">{t('refundRequests', { count: ops.refundRequests.count })}</Badge>
           ) : null}

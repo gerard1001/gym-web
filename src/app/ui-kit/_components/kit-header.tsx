@@ -38,7 +38,7 @@ export function KitHeader() {
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="Home">
-          <Logo className="[&>span:first-child]:size-8" />
+          <Logo size="sm" />
           <Badge variant="outline" className="hidden sm:inline-flex">
             UI kit
           </Badge>

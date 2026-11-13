@@ -16,7 +16,11 @@ export function useBranches(includeInactive = false) {
 }
 
 export function useBranch(id: string | null) {
-  return useQuery({ queryKey: branchKeys.detail(id ?? 'none'), queryFn: () => branchesApi.get(id!), enabled: !!id });
+  return useQuery({
+    queryKey: branchKeys.detail(id ?? 'none'),
+    queryFn: () => branchesApi.get(id!),
+    enabled: !!id,
+  });
 }
 
 function useInvalidateBranches() {

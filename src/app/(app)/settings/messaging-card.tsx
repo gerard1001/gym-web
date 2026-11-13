@@ -1,0 +1,139 @@
+'use client';
+
+import { CircleCheck, CircleDashed, Send } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import { FormError } from '@/components/form-error';
+import { PhoneInput } from '@/components/phone-input';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useMessagingStatus, useTestMessage } from '@/features/messaging/queries';
+import { errorMessage } from '@/lib/api/errors';
+import type { MessageChannel } from '@/shared';
+
+/** Is WhatsApp/SMS set up, and does a test message arrive? (settings.manage) */
+export function MessagingCard() {
+  const t = useTranslations('messaging.settings');
+  const { data: status, isPending } = useMessagingStatus();
+  const test = useTestMessage();
+  const [channel, setChannel] = useState<MessageChannel>('WHATSAPP');
+  const [to, setTo] = useState('');
+  const [body, setBody] = useState('');
+
+  const row = (label: string, on: boolean, note?: string) => (
+    <li className="flex items-center gap-2 text-body">
+      {on ? (
+        <CircleCheck className="size-4 text-success" />
+      ) : (
+        <CircleDashed className="size-4 text-muted-foreground" />
+      )}
+      <span className="font-semibold">{label}</span>
+      <span className="text-muted-foreground">{on ? t('on') : t('off')}</span>
+      {note ? <span className="text-caption text-muted-foreground">· {note}</span> : null}
+    </li>
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('body')}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {isPending || !status ? (
+          <Skeleton className="h-24" />
+        ) : (
+          <>
+            <ul className="space-y-1.5">
+              {row(
+                'WhatsApp',
+                status.channels.WHATSAPP.enabled,
+                status.channels.WHATSAPP.sandbox ? t('sandbox') : undefined,
+              )}
+              {row('SMS', status.channels.SMS.enabled)}
+              {row(t('callbacks'), status.callbacks, status.callbacks ? undefined : t('callbacksOff'))}
+            </ul>
+            <p className="text-caption text-muted-foreground">
+              {status.provider === 'log' ? t('logOnly') : t('provider', { provider: status.provider })} ·{' '}
+              {t('usage', { sent: status.sentToday, limit: status.dailyLimit })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/messages/templates">{t('templates')}</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/messages/reminders">{t('reminders')}</Link>
+              </Button>
+            </div>
+            <form
+              className="space-y-3 rounded-xl bg-muted/50 p-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                test.mutate(
+                  { channel, to, body: body.trim() || t('defaultBody') },
+                  {
+                    onSuccess: (m) =>
+                      m.status === 'FAILED' || m.status === 'UNDELIVERED'
+                        ? toast.error(t('testFailed', { reason: m.errorMessage ?? m.errorCode ?? '' }))
+                        : toast.success(t('testSent')),
+                  },
+                );
+              }}
+            >
+              <p className="font-semibold">{t('testTitle')}</p>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={channel}
+                onValueChange={(v) => v && setChannel(v as MessageChannel)}
+              >
+                <ToggleGroupItem
+                  value="WHATSAPP"
+                  className="px-3"
+                  disabled={!status.channels.WHATSAPP.enabled && status.provider !== 'log'}
+                >
+                  WhatsApp
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="SMS"
+                  className="px-3"
+                  disabled={!status.channels.SMS.enabled && status.provider !== 'log'}
+                >
+                  SMS
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <div className="grid gap-3 sm:grid-cols-[14rem_1fr]">
+                <Field>
+                  <FieldLabel htmlFor="mt-to">{t('to')}</FieldLabel>
+                  <PhoneInput id="mt-to" value={to} onChange={(e) => setTo(e.target.value)} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="mt-body">{t('message')}</FieldLabel>
+                  <Input
+                    id="mt-body"
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder={t('defaultBody')}
+                  />
+                </Field>
+              </div>
+              <FormError message={test.error ? errorMessage(test.error) : undefined} />
+              <div className="flex justify-end">
+                <Button type="submit" variant="outline" disabled={!to.trim()} loading={test.isPending}>
+                  {test.isPending ? null : <Send data-icon="inline-start" />} {t('sendTest')}
+                </Button>
+              </div>
+            </form>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

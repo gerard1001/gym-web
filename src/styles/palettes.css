@@ -8,50 +8,12 @@
  *                never text on white (too little contrast). Text on it is always brand-950.
  *   --neutral-*  greys tinted towards the brand hue: surfaces, borders, body text
  *
- * The chosen palette (Sky & Sun) sits on :root. Two alternates are kept for comparison and
- * can be previewed with <html data-palette="teal|sky"> (the /ui-kit switcher does this).
+ * The chosen palette (Teal & Tangerine) sits on :root. Two alternates are kept for comparison and
+ * can be previewed with <html data-palette="sun|sky"> (the /ui-kit switcher does this).
  */
 
-/* ── Sky & Sun (default): Rwandan flag blue + yellow ─────────────────────────── */
-:root {
-  --brand-50: #ecf8fd;
-  --brand-100: #d2eefa;
-  --brand-200: #a6dcf4;
-  --brand-300: #6cc4eb;
-  --brand-400: #2ea8de;
-  --brand-500: #0a8cc6;
-  --brand-600: #0571a3;
-  --brand-700: #075b84;
-  --brand-800: #0b4b6c;
-  --brand-900: #0e3f5a;
-  --brand-950: #08273b;
-
-  --pop-50: #fffce8;
-  --pop-100: #fff7c2;
-  --pop-200: #ffee88;
-  --pop-300: #ffe14a;
-  --pop-400: #fad201;
-  --pop-500: #e5b800;
-  --pop-600: #c18f00;
-  --pop-700: #9a6802;
-  --pop-800: #7f520a;
-  --pop-900: #6c430e;
-  --pop-950: #3f2303;
-
-  --neutral-50: #f7f9fa;
-  --neutral-100: #f1f4f6;
-  --neutral-200: #e1e7eb;
-  --neutral-300: #c9d3d9;
-  --neutral-400: #98a5ad;
-  --neutral-500: #717f88;
-  --neutral-600: #57656e;
-  --neutral-700: #424e56;
-  --neutral-800: #2a333a;
-  --neutral-900: #172026;
-  --neutral-950: #0b1318;
-}
-
-/* ── Teal & Tangerine ─────────────────────────────────────────────────────────── */
+/* ── Teal & Tangerine (default) ───────────────────────────────────────────── */
+:root,
 :root[data-palette='teal'] {
   --brand-50: #eff8f8;
   --brand-100: #d6eeef;
@@ -90,7 +52,46 @@
   --neutral-950: #0d1416;
 }
 
-/* ── Sky & Navy ───────────────────────────────────────────────────────────────── */
+/* ── Sky & Sun: Rwandan flag blue + yellow ────────────────────────────────── */
+:root[data-palette='sun'] {
+  --brand-50: #ecf8fd;
+  --brand-100: #d2eefa;
+  --brand-200: #a6dcf4;
+  --brand-300: #6cc4eb;
+  --brand-400: #2ea8de;
+  --brand-500: #0a8cc6;
+  --brand-600: #0571a3;
+  --brand-700: #075b84;
+  --brand-800: #0b4b6c;
+  --brand-900: #0e3f5a;
+  --brand-950: #08273b;
+
+  --pop-50: #fffce8;
+  --pop-100: #fff7c2;
+  --pop-200: #ffee88;
+  --pop-300: #ffe14a;
+  --pop-400: #fad201;
+  --pop-500: #e5b800;
+  --pop-600: #c18f00;
+  --pop-700: #9a6802;
+  --pop-800: #7f520a;
+  --pop-900: #6c430e;
+  --pop-950: #3f2303;
+
+  --neutral-50: #f7f9fa;
+  --neutral-100: #f1f4f6;
+  --neutral-200: #e1e7eb;
+  --neutral-300: #c9d3d9;
+  --neutral-400: #98a5ad;
+  --neutral-500: #717f88;
+  --neutral-600: #57656e;
+  --neutral-700: #424e56;
+  --neutral-800: #2a333a;
+  --neutral-900: #172026;
+  --neutral-950: #0b1318;
+}
+
+/* ── Sky & Navy ───────────────────────────────────────────────────────────── */
 :root[data-palette='sky'] {
   --brand-50: #eef5fb;
   --brand-100: #d8e8f6;

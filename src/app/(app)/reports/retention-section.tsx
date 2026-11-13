@@ -102,7 +102,7 @@ export function RetentionSection({ from, to }: { from: string; to: string }) {
               <div className="space-y-2">
                 <p className="overline">{t('notRenewed')}</p>
                 <p className="text-caption text-muted-foreground">{t('notRenewedBody')}</p>
-                <ul className="divide-y rounded-xl border">
+                <ul className="divide-y rounded-xl border overflow-hidden">
                   {data.notRenewed.map((n) => (
                     <li key={n.subscriptionId} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                       <MemberAvatar name={n.member.fullName} className="size-8" />

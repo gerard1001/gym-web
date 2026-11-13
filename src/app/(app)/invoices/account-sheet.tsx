@@ -85,7 +85,7 @@ export function AccountSheet({
               <Separator />
               <div className="space-y-2">
                 <p className="overline">{ts('memberships')}</p>
-                <ul className="divide-y rounded-xl border">
+                <ul className="divide-y rounded-xl border overflow-hidden">
                   {a.subscriptions.slice(0, 30).map((s) => (
                     <li key={s.id} className="flex items-center gap-3 px-3 py-2 text-caption">
                       <Link href={`/members/${s.member.id}`} className="min-w-0 flex-1 hover:underline">
@@ -102,7 +102,7 @@ export function AccountSheet({
               {a.payments.length ? (
                 <div className="space-y-2">
                   <p className="overline">{ts('payments')}</p>
-                  <ul className="divide-y rounded-xl border">
+                  <ul className="divide-y rounded-xl border overflow-hidden">
                     {a.payments.slice(0, 20).map((p) => (
                       <li key={p.id} className="flex items-center gap-3 px-3 py-2 text-caption">
                         <span className="flex-1">

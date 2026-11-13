@@ -1,6 +1,7 @@
 import { api } from '@/lib/api/client';
 import type {
   AcceptInvitationResponse,
+  InvitationCodeSent,
   InvitationDescription,
   LoginResponse,
   MeResponse,
@@ -8,6 +9,8 @@ import type {
   RegisterGymResponse,
   SessionListItem,
 } from '@/shared';
+
+export type AcceptInvitationInput = { fullName?: string; password: string; code?: string };
 
 /** Raw requests for the auth module. Components never import this file: use ./queries. */
 export const authApi = {
@@ -35,6 +38,9 @@ export const authApi = {
 
   describeInvitation: (token: string) =>
     api.get<InvitationDescription>(`/invitations/${encodeURIComponent(token)}`),
-  acceptInvitation: (token: string, body: { fullName?: string; password: string }) =>
+  /** New accounts: email a 6-digit code before accepting. */
+  sendInvitationCode: (token: string) =>
+    api.post<InvitationCodeSent>(`/invitations/${encodeURIComponent(token)}/send-code`),
+  acceptInvitation: (token: string, body: AcceptInvitationInput) =>
     api.post<AcceptInvitationResponse>(`/invitations/${encodeURIComponent(token)}/accept`, body),
 };

@@ -5,14 +5,19 @@ import {
   Archive,
   ArchiveRestore,
   ArrowLeft,
+  CalendarCheck,
   Camera,
   CreditCard,
   Layers,
+  Link2,
+  ListTodo,
   Mail,
+  MessageCircle,
   MoreHorizontal,
   Pencil,
   Phone,
   Plus,
+  QrCode,
   TriangleAlert,
   UserRoundX,
 } from 'lucide-react';
@@ -22,7 +27,9 @@ import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { AttendanceLog } from '@/components/attendance-log';
 import { MemberAvatar } from '@/components/member-avatar';
+import { SendMessageDialog } from '@/components/send-message-dialog';
 import { Money } from '@/components/money';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import {
@@ -56,11 +63,19 @@ import {
 import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type MemberDetail, PAYMENT_METHOD_LABELS, todayInTimezone } from '@/shared';
+import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
+import { useHasFeature, useCanAct } from '@/features/saas/queries';
+import { HelpTip } from '@/components/help-tip';
 
+import { MemberClasses } from './member-classes';
+import { MemberMessages } from './member-messages';
 import { MemberNotes } from './member-notes';
+import { TaskDialog } from '../../tasks/task-dialog';
+import { MemberLinkDialog } from './member-link-dialog';
+import { MemberQrDialog } from './member-qr-dialog';
 import { MembershipActions } from './membership-actions';
 import { MergeDialog } from './merge-dialog';
+import { PaymentWaitingBanner } from './payment-waiting';
 import { RecordPaymentDialog } from './record-payment-dialog';
 
 export function MemberProfile() {
@@ -91,15 +106,22 @@ export function MemberProfile() {
 function Profile({ member }: { member: MemberDetail }) {
   const t = useTranslations('member');
   const tf = useTranslations('memberForm');
+  const th = useTranslations('help');
   const restore = useRestoreMember(member.id);
-  const canEdit = useCan('members.edit');
+  const canEdit = useCanAct('members', 'members.edit');
   const canArchive = useCan('members.archive');
-  const canSell = useCan('subscriptions.manage');
-  const canPay = useCan('payments.record');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
+  const canPay = useCanAct('payments', 'payments.record');
   const canMerge = useCan('members.merge');
+  const canMessage = useCanAct('messaging', 'messages.send');
+  const hasMemberPage = useHasFeature('member_page');
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [taskOpen, setTaskOpen] = useState(false);
   const currency = member.subscriptions[0]?.currency ?? 'RWF';
   const { membership } = member;
+  const { data: me } = useMe();
+  const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
+  const today = todayInTimezone(timezone);
 
   return (
     <div className="space-y-6">
@@ -138,6 +160,8 @@ function Profile({ member }: { member: MemberDetail }) {
         </Alert>
       ) : null}
 
+      <PaymentWaitingBanner member={member} currency={currency} timezone={timezone} />
+
       {/* header */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
         <PhotoButton member={member} editable={canEdit && !member.archivedAt} />
@@ -168,6 +192,12 @@ function Profile({ member }: { member: MemberDetail }) {
               </Badge>
             ) : null}
           </div>
+          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            <CalendarCheck className="size-3.5" />
+            {member.lastVisitAt
+              ? t('lastVisit', { date: formatDateTime(member.lastVisitAt, timezone) })
+              : t('noVisits')}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canSell && !member.archivedAt ? (
@@ -194,6 +224,37 @@ function Profile({ member }: { member: MemberDetail }) {
               </Link>
             </Button>
           ) : null}
+          {canMessage && !member.archivedAt ? (
+            <SendMessageDialog
+              member={member}
+              trigger={
+                <Button variant="outline">
+                  <MessageCircle data-icon="inline-start" /> {t('message')}
+                </Button>
+              }
+            />
+          ) : null}
+          {(canMessage || canEdit) && hasMemberPage && !member.archivedAt ? (
+            <MemberLinkDialog
+              member={member}
+              trigger={
+                <Button variant="outline" size="icon" aria-label={t('pageLink.button')}>
+                  <Link2 />
+                </Button>
+              }
+            />
+          ) : null}
+          <MemberQrDialog
+            member={member}
+            trigger={
+              <Button variant="outline" size="icon" aria-label={t('qr.button')}>
+                <QrCode />
+              </Button>
+            }
+          />
+          <Button variant="outline" size="icon" aria-label={t('addTask')} onClick={() => setTaskOpen(true)}>
+            <ListTodo />
+          </Button>
           {canArchive && !member.archivedAt ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -240,13 +301,21 @@ function Profile({ member }: { member: MemberDetail }) {
           value={<Money amount={Math.max(member.balance, 0)} currency={currency} />}
           tone={member.balance > 0 ? 'destructive' : undefined}
         />
-        <Stat label={t('stats.credit')} value={<Money amount={member.credit} currency={currency} />} />
+        <Stat
+          label={t('stats.credit')}
+          value={<Money amount={member.credit} currency={currency} />}
+          help={th('payments.credit')}
+        />
       </div>
 
       <Tabs defaultValue="memberships">
-        <TabsList>
+        {/* six tabs: scroll sideways on phones rather than squash */}
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="memberships">{t('tabs.memberships')}</TabsTrigger>
           <TabsTrigger value="payments">{t('tabs.payments')}</TabsTrigger>
+          <TabsTrigger value="visits">{t('tabs.visits')}</TabsTrigger>
+          <TabsTrigger value="classes">{t('tabs.classes')}</TabsTrigger>
+          <TabsTrigger value="messages">{t('tabs.messages')}</TabsTrigger>
           <TabsTrigger value="notes">
             {t('tabs.notes')}
             {member.notesCount ? (
@@ -261,6 +330,20 @@ function Profile({ member }: { member: MemberDetail }) {
         <TabsContent value="payments" className="pt-4">
           <Payments member={member} />
         </TabsContent>
+        <TabsContent value="visits" className="pt-4">
+          <AttendanceLog
+            title={t('visitsTitle')}
+            showDay
+            showMember={false}
+            query={{ memberId: member.id, from: addDays(today, -89), to: today, pageSize: 100 }}
+          />
+        </TabsContent>
+        <TabsContent value="classes" className="pt-4">
+          <MemberClasses memberId={member.id} />
+        </TabsContent>
+        <TabsContent value="messages" className="pt-4">
+          <MemberMessages memberId={member.id} />
+        </TabsContent>
         <TabsContent value="notes" className="pt-4">
           <MemberNotes memberId={member.id} />
         </TabsContent>
@@ -270,14 +353,33 @@ function Profile({ member }: { member: MemberDetail }) {
       </Tabs>
 
       <ArchiveDialog member={member} open={archiveOpen} onOpenChange={setArchiveOpen} />
+      {taskOpen ? (
+        <TaskDialog
+          preset={{ member: { id: member.id, fullName: member.fullName, memberNumber: member.memberNumber } }}
+          onClose={() => setTaskOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: React.ReactNode; tone?: 'destructive' }) {
+function Stat({
+  label,
+  value,
+  tone,
+  help,
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: 'destructive';
+  help?: string;
+}) {
   return (
     <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/8">
-      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1 text-caption text-muted-foreground">
+        {label}
+        {help ? <HelpTip>{help}</HelpTip> : null}
+      </p>
       <p
         className={cn(
           'mt-1 truncate text-title',
@@ -335,7 +437,7 @@ function PhotoButton({ member, editable }: { member: MemberDetail; editable: boo
 function Memberships({ member }: { member: MemberDetail }) {
   const t = useTranslations('member');
   const tm = useTranslations('membership');
-  const canSell = useCan('subscriptions.manage');
+  const canSell = useCanAct('sales', 'subscriptions.manage');
   const canAdjust = useCan('subscriptions.adjust');
   const today = todayInTimezone(useMe().data?.tenant?.timezone ?? 'Africa/Kigali');
   if (!member.subscriptions.length) {
