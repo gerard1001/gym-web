@@ -13,6 +13,8 @@ import { SaasStatusBadge } from '@/components/plan/plan-parts';
 export function BillingLinkCard() {
   const t = useTranslations('billing');
   const plan = useGymPlan();
+  // Billing is off for the whole platform: no plans to show.
+  if (!plan) return null;
   return (
     <Card className="py-0">
       <Link href="/settings/billing" className="flex items-center gap-3 p-4 hover:bg-muted/50">
@@ -20,9 +22,11 @@ export function BillingLinkCard() {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
             {t('title')}
-            {plan ? <SaasStatusBadge status={plan.status} /> : null}
+            {plan.freeAccess ? null : <SaasStatusBadge status={plan.status} />}
           </p>
-          <p className="text-caption text-muted-foreground">{plan ? plan.plan.name : t('subtitle')}</p>
+          <p className="text-caption text-muted-foreground">
+            {plan.freeAccess ? t(`free.${plan.freeAccess}`) : plan.plan.name}
+          </p>
         </div>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>

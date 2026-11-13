@@ -3086,13 +3086,25 @@
         "PENDING": "waiting for confirmation",
         "CONFIRMED": "confirmed",
         "REJECTED": "not accepted"
-      }
-    }
+      },
+      "discount": "Discount"
+    },
+    "off": "GymPin billing isn’t switched on yet. There’s nothing to pay.",
+    "free": {
+      "EARLY_ACCESS": "Free during early access",
+      "FOUNDING_GYM": "Free forever"
+    },
+    "freeBody": {
+      "EARLY_ACCESS": "Paid plans are coming later. Until then everything is included, at no cost. Below are the plans, so you know what to expect.",
+      "FOUNDING_GYM": "Thanks for being a founding gym. You’ll never be charged for GymPin."
+    },
+    "discount": "{percent}% discount on every invoice",
+    "plansLater": "Plans (coming later)",
+    "plansLaterBody": "What GymPin will cost once paid plans start. You’ll be told well in advance."
   },
   "pricing": {
     "title": "Simple plans for every gym",
     "subtitle": "Run your front desk, memberships and payments in one place. Every plan starts with a free trial: no card needed.",
-    "unavailable": "Plans are being updated. Contact us for prices.",
     "footnote": "Prices in RWF, before VAT. Pay by MoMo, Airtel Money or bank transfer. Change or cancel any time.",
     "start": "Start your free trial",
     "talk": "Talk to us",
@@ -3154,7 +3166,15 @@
       "method": "Method",
       "reference": "Reference",
       "paidAt": "Paid at",
-      "note": "Note"
+      "note": "Note",
+      "freeForever": "Free forever",
+      "discountBadge": "−{percent}%",
+      "deal": "Deal",
+      "dealTitle": "Deal for {gym}",
+      "dealBody": "For founding gyms and special prices. Kept on the gym and shown on its invoices.",
+      "freeForeverHint": "A founding gym: never charged, nothing limited, no billing banners.",
+      "discountPercent": "Lasting discount (%)",
+      "dealNote": "Note (why)"
     },
     "plans": {
       "new": "New plan",
@@ -3179,7 +3199,7 @@
     "settings": {
       "rules": "Rules",
       "trialDays": "Trial length (days)",
-      "trialDaysHint": "For new gyms. 0 = no trial.",
+      "trialDaysHint": "For trials that start from now on: new gyms, and every gym when billing is turned On. Trials already running keep their date; use “Extend trial” on a gym to change one. 0 = no trial.",
       "trialPlan": "Trial plan",
       "graceDays": "Grace days",
       "graceDaysHint": "After the due date, before the gym becomes read-only.",
@@ -3191,6 +3211,41 @@
       "payToBody": "Shown on every GymPin invoice and the billing page.",
       "save": "Save settings",
       "saved": "Settings saved"
+    },
+    "mode": {
+      "title": "Billing mode",
+      "body": "What gyms see about GymPin plans, and whether they are charged.",
+      "modes": {
+        "OFF": "Off",
+        "PREVIEW": "Preview",
+        "ON": "On"
+      },
+      "hints": {
+        "OFF": "Gyms see nothing about plans or billing.",
+        "PREVIEW": "Plans shown as “coming later”. Nothing charged or limited.",
+        "ON": "Plans, trials, invoices and limits apply."
+      },
+      "confirmTitle": {
+        "OFF": "Turn billing off?",
+        "PREVIEW": "Show plans as “coming later”?",
+        "ON": "Start charging?"
+      },
+      "confirmBody": {
+        "OFF": "Gyms stop seeing plans, banners and the pricing page. Nothing is charged or limited.",
+        "PREVIEW": "Gyms see the plans and a “free during early access” note. Nothing is charged or limited."
+      },
+      "confirmOn": "{gyms, plural, one {# gym gets} other {# gyms get}} {days, plural, one {# free day} other {# free days}} from today, then are charged. Founding gyms are left out.",
+      "counting": "Counting gyms…",
+      "confirm": {
+        "OFF": "Turn off",
+        "PREVIEW": "Show preview",
+        "ON": "Start charging"
+      },
+      "trialDays": "Free days before the first invoice",
+      "trialDaysHint": "Every gym starts a fresh trial of this length today.",
+      "announce": "Email the gym owners",
+      "doneOn": "Billing is on: {gyms, plural, one {# gym} other {# gyms}} started a trial",
+      "done": "Billing mode: {mode}"
     }
   }
 }

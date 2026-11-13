@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Logo } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
+import { getPublicSaasPlans } from '@/features/public/server';
 import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
@@ -25,9 +26,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
         <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/#for-gyms">{t('forGyms')}</Link>
         </Button>
-        <Button asChild variant="ghost" size="sm" className={ghost}>
-          <Link href="/pricing">{t('pricing')}</Link>
-        </Button>
+        <PricingLink className={ghost} label={t('pricing')} />
         <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/contact">{t('contact')}</Link>
         </Button>
@@ -57,5 +56,16 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
     <ScrollHeader>{bar}</ScrollHeader>
   ) : (
     <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-md">{bar}</header>
+  );
+}
+
+/** Only while GymPin shows plans (billing PREVIEW / ON); with billing off the list is empty. */
+async function PricingLink({ className, label }: { className?: string; label: string }) {
+  const plans = await getPublicSaasPlans();
+  if (!plans?.length) return null;
+  return (
+    <Button asChild variant="ghost" size="sm" className={className}>
+      <Link href="/pricing">{label}</Link>
+    </Button>
   );
 }

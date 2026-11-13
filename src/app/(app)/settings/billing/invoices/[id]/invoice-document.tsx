@@ -101,6 +101,7 @@ export function InvoiceDocument() {
 
         <div className="ml-auto max-w-xs space-y-1.5 text-body">
           {row(t('subtotal'), inv.subtotal)}
+          {inv.discountAmount ? row(t('discount'), -inv.discountAmount) : null}
           {inv.creditApplied ? row(t('credit'), -inv.creditApplied) : null}
           {inv.vatRate ? row(t('vat', { rate: inv.vatRate }), inv.vatAmount) : null}
           {row(t('total'), inv.total, true)}

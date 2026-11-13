@@ -4,7 +4,7 @@ import { ArrowLeft, CircleAlert, CircleCheck, Clock, FileText, Lock, Sparkles, X
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
@@ -45,6 +45,16 @@ export function BillingPage() {
   const t = useTranslations('billing');
   const { data, isPending, isError, error } = useSaasOverview();
   const [upgrade] = useQueryState('upgrade', parseAsStringLiteral(SAAS_FEATURES));
+  const loaded = !!data;
+
+  // Links from banners and toasts point at #plans / #invoices; those sections only exist once the
+  // data is in, after the browser has already given up on the hash. Scroll then (or to the plans
+  // when sent here to upgrade for a feature).
+  useEffect(() => {
+    if (!loaded) return;
+    const id = window.location.hash.slice(1) || (upgrade ? 'plans' : '');
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [loaded, upgrade]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -56,6 +66,11 @@ export function BillingPage() {
       <PageHeader title={t('title')} description={t('subtitle')} />
       {isPending ? (
         <Skeleton className="h-[36rem] rounded-2xl" />
+      ) : isApiError(error) && error.code === 'BILLING_OFF' ? (
+        <Alert variant="info">
+          <Sparkles />
+          <AlertDescription>{t('off')}</AlertDescription>
+        </Alert>
       ) : isError || !data ? (
         <Alert variant="destructive">
           <CircleAlert />
@@ -63,7 +78,7 @@ export function BillingPage() {
         </Alert>
       ) : (
         <>
-          {upgrade && !data.plan.features.includes(upgrade) ? (
+          {upgrade && charging(data) && !data.plan.features.includes(upgrade) ? (
             <Alert variant="info">
               <Sparkles />
               <AlertTitle>
@@ -72,14 +87,27 @@ export function BillingPage() {
               <AlertDescription>{t('upgradeForBody')}</AlertDescription>
             </Alert>
           ) : null}
-          <CurrentPlan data={data} />
-          <Invoices data={data} />
+          {data.freeAccess ? (
+            <Alert variant="success">
+              <Sparkles />
+              <AlertTitle>{t(`free.${data.freeAccess}`)}</AlertTitle>
+              <AlertDescription>{t(`freeBody.${data.freeAccess}`)}</AlertDescription>
+            </Alert>
+          ) : null}
+          {/* Free (early access / founding gym): the note above says it all; no price, renewal or cancel. */}
+          {data.freeAccess ? null : <CurrentPlan data={data} />}
+          {data.freeAccess && !data.invoices.length ? null : <Invoices data={data} />}
           <Usage data={data} />
           <Plans data={data} highlight={upgrade} />
         </>
       )}
     </div>
   );
+}
+
+/** Plans can be bought / paid: billing ON and the gym isn't on free access. */
+function charging(data: SaasOverview) {
+  return data.billing === 'ON' && !data.freeAccess;
 }
 
 function useIsOwner() {
@@ -97,15 +125,22 @@ function CurrentPlan({ data }: { data: SaasOverview }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          {data.plan.name} <SaasStatusBadge status={data.status} />
+          {data.plan.name} {data.freeAccess ? null : <SaasStatusBadge status={data.status} />}
         </CardTitle>
-        <CardDescription>
-          {t(data.interval === 'YEAR' ? 'perYear' : 'perMonth', { price: formatMoney(price, RWF) })}
-          {data.vatRate ? ` · ${t('plusVat', { rate: data.vatRate })}` : null}
-        </CardDescription>
+        {charging(data) ? (
+          <CardDescription>
+            {t(data.interval === 'YEAR' ? 'perYear' : 'perMonth', { price: formatMoney(price, RWF) })}
+            {data.vatRate ? ` · ${t('plusVat', { rate: data.vatRate })}` : null}
+          </CardDescription>
+        ) : null}
       </CardHeader>
       <CardContent className="space-y-3 text-body">
-        {data.status === 'TRIALING' && data.trialEndsAt ? (
+        {data.discountPercent > 0 && charging(data) ? (
+          <p className="font-semibold text-success-soft-foreground">
+            {t('discount', { percent: data.discountPercent })}
+          </p>
+        ) : null}
+        {!charging(data) ? null : data.status === 'TRIALING' && data.trialEndsAt ? (
           <p>{t('trialEnds', { date: formatDate(data.trialEndsAt), days: data.trialDaysLeft ?? 0 })}</p>
         ) : data.currentPeriodEnd ? (
           <p>
@@ -132,7 +167,7 @@ function CurrentPlan({ data }: { data: SaasOverview }) {
             <AlertDescription>{t('readOnly')}</AlertDescription>
           </Alert>
         ) : null}
-        {owner && data.status !== 'TRIALING' ? (
+        {owner && charging(data) && data.status !== 'TRIALING' ? (
           <div className="pt-1">
             {data.cancelAtPeriodEnd ? (
               <Button
@@ -194,7 +229,7 @@ function Invoices({ data }: { data: SaasOverview }) {
   const open = data.invoices.filter((i) => i.status === 'OPEN');
 
   return (
-    <Card>
+    <Card id="invoices" className="scroll-mt-20">
       <CardHeader>
         <CardTitle>{t('invoices')}</CardTitle>
         <CardDescription>
@@ -204,7 +239,7 @@ function Invoices({ data }: { data: SaasOverview }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {open.length ? (
+        {open.length && charging(data) ? (
           <div className="space-y-2">
             <p className="font-semibold">{t('howToPay')}</p>
             <PayDetails payTo={data.payTo} amount={data.amountDue} currency={RWF} />
@@ -263,7 +298,7 @@ function Invoices({ data }: { data: SaasOverview }) {
                       <FileText data-icon="inline-start" /> {t('view')}
                     </Link>
                   </Button>
-                  {inv.status === 'OPEN' ? (
+                  {inv.status === 'OPEN' && charging(data) ? (
                     <Button size="sm" variant="pop" onClick={() => setPaying(inv)}>
                       {t('reportPaid')}
                     </Button>
@@ -343,10 +378,12 @@ function Plans({ data, highlight }: { data: SaasOverview; highlight: SaasFeature
   const list = (plans.data ?? []).filter((p) => p.status === 'ACTIVE');
 
   return (
-    <Card id="plans">
+    <Card id="plans" className="scroll-mt-20">
       <CardHeader>
-        <CardTitle>{t('plans')}</CardTitle>
-        <CardDescription>{owner ? t('plansBody') : t('ownerOnly')}</CardDescription>
+        <CardTitle>{charging(data) ? t('plans') : t('plansLater')}</CardTitle>
+        <CardDescription>
+          {!charging(data) ? t('plansLaterBody') : owner ? t('plansBody') : t('ownerOnly')}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ToggleGroup
@@ -375,14 +412,16 @@ function Plans({ data, highlight }: { data: SaasOverview; highlight: SaasFeature
                   key={p.id}
                   className={cn(
                     'flex flex-col gap-3 rounded-2xl p-4 ring-1 ring-border',
-                    p.id === data.plan.id && 'ring-2 ring-primary',
+                    p.id === data.plan.id && charging(data) && 'ring-2 ring-primary',
                     hasIt && 'bg-pop/10 ring-pop',
                   )}
                 >
                   <div>
                     <p className="flex items-center gap-2 text-title">
                       {p.name}
-                      {p.id === data.plan.id ? <Badge variant="secondary">{t('current')}</Badge> : null}
+                      {p.id === data.plan.id && charging(data) ? (
+                        <Badge variant="secondary">{t('current')}</Badge>
+                      ) : null}
                     </p>
                     {p.description ? (
                       <p className="text-caption text-muted-foreground">{p.description}</p>
@@ -390,14 +429,16 @@ function Plans({ data, highlight }: { data: SaasOverview; highlight: SaasFeature
                   </div>
                   <PlanPrice plan={p} interval={interval} />
                   <PlanSpecs plan={p} />
-                  <Button
-                    className="mt-auto"
-                    variant={hasIt ? 'pop' : current ? 'outline' : 'default'}
-                    disabled={!owner || current}
-                    onClick={() => setChoosing(p)}
-                  >
-                    {current ? t('currentPlan') : t('choose', { plan: p.name })}
-                  </Button>
+                  {charging(data) ? (
+                    <Button
+                      className="mt-auto"
+                      variant={hasIt ? 'pop' : current ? 'outline' : 'default'}
+                      disabled={!owner || current}
+                      onClick={() => setChoosing(p)}
+                    >
+                      {current ? t('currentPlan') : t('choose', { plan: p.name })}
+                    </Button>
+                  ) : null}
                 </div>
               );
             })}

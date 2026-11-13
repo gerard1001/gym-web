@@ -19,6 +19,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -37,6 +38,7 @@ import {
   SAAS_STATUSES,
   type PaymentMethod,
   type SaasAdminTenantDetail,
+  type SaasAdminTenantRow,
   type SaasInterval,
   type SaasInvoiceInfo,
 } from '@/shared';
@@ -54,7 +56,7 @@ export function GymsTab() {
     { history: 'replace' },
   );
   const { data, isPending } = useAdminSaasTenants({ status, q: q || undefined });
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<SaasAdminTenantRow | null>(null);
 
   return (
     <div className="space-y-4">
@@ -103,7 +105,7 @@ export function GymsTab() {
             </TableHeader>
             <TableBody>
               {(data ?? []).map((r) => (
-                <TableRow key={r.tenantId} className="cursor-pointer" onClick={() => setOpen(r.tenantId)}>
+                <TableRow key={r.tenantId} className="cursor-pointer" onClick={() => setOpen(r)}>
                   <TableCell className="px-4">
                     <p className="font-semibold">{r.gymName}</p>
                     <p className="text-caption text-muted-foreground">{r.owner?.email ?? '—'}</p>
@@ -118,6 +120,10 @@ export function GymsTab() {
                         <Badge variant="warning">{t('pending', { count: r.pendingPayments })}</Badge>
                       ) : null}
                       {r.cancelAtPeriodEnd ? <Badge variant="neutral">{t('cancelling')}</Badge> : null}
+                      {r.freeForever ? <Badge variant="success">{t('freeForever')}</Badge> : null}
+                      {r.discountPercent ? (
+                        <Badge variant="info">{t('discountBadge', { percent: r.discountPercent })}</Badge>
+                      ) : null}
                     </div>
                   </TableCell>
                   <TableCell className="tabular-nums">
@@ -135,16 +141,17 @@ export function GymsTab() {
       )}
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-          {open ? <TenantDetail id={open} /> : null}
+          {open ? <TenantDetail row={open} /> : null}
         </SheetContent>
       </Sheet>
     </div>
   );
 }
 
-type Action = 'credit' | 'trial' | 'plan' | null;
+type Action = 'credit' | 'trial' | 'plan' | 'deal' | null;
 
-function TenantDetail({ id }: { id: string }) {
+function TenantDetail({ row }: { row: SaasAdminTenantRow }) {
+  const id = row.tenantId;
   const t = useTranslations('admin.gyms');
   const tb = useTranslations('billing');
   const { data, isPending } = useAdminSaasTenant(id);
@@ -179,6 +186,16 @@ function TenantDetail({ id }: { id: string }) {
           />
           <Info label={t('due')} value={formatMoney(data.amountDue, RWF)} />
           <Info label={t('credit')} value={formatMoney(data.creditBalance, RWF)} />
+          {data.freeAccess || data.discountPercent ? (
+            <Info
+              label={t('deal')}
+              value={
+                data.freeAccess === 'FOUNDING_GYM'
+                  ? t('freeForever')
+                  : t('discountBadge', { percent: data.discountPercent })
+              }
+            />
+          ) : null}
           {SAAS_LIMITS.map((l) => (
             <Info
               key={l}
@@ -206,6 +223,9 @@ function TenantDetail({ id }: { id: string }) {
           </Button>
           <Button size="sm" variant="outline" onClick={() => setAction('plan')}>
             {t('changePlan')}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setAction('deal')}>
+            {t('deal')}
           </Button>
           <Button
             size="sm"
@@ -266,7 +286,11 @@ function TenantDetail({ id }: { id: string }) {
         </section>
       </div>
 
-      {action ? <TenantActionDialog detail={data} action={action} onClose={() => setAction(null)} /> : null}
+      {action === 'deal' ? (
+        <DealDialog row={row} detail={data} onClose={() => setAction(null)} />
+      ) : action ? (
+        <TenantActionDialog detail={data} action={action} onClose={() => setAction(null)} />
+      ) : null}
       {recording ? <RecordPaymentDialog invoice={recording} onClose={() => setRecording(null)} /> : null}
       {voiding ? (
         <ReasonDialog
@@ -296,7 +320,7 @@ function TenantActionDialog({
   onClose,
 }: {
   detail: SaasAdminTenantDetail;
-  action: Exclude<Action, null>;
+  action: Exclude<Action, null | 'deal'>;
   onClose: () => void;
 }) {
   const t = useTranslations('admin.gyms');
@@ -491,6 +515,84 @@ function RecordPaymentDialog({ invoice, onClose }: { invoice: SaasInvoiceInfo; o
           <Textarea id="r-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
         <FormError message={recordPayment.error ? errorMessage(recordPayment.error) : undefined} />
+      </div>
+    </ResponsiveDialog>
+  );
+}
+
+/** Founding gym (never charged) and/or a lasting discount on its invoices, with a note why. */
+function DealDialog({
+  row,
+  detail,
+  onClose,
+}: {
+  row: SaasAdminTenantRow;
+  detail: SaasAdminTenantDetail;
+  onClose: () => void;
+}) {
+  const t = useTranslations('admin.gyms');
+  const tc = useTranslations('common');
+  const { deal } = useAdminSaasMutations();
+  const [freeForever, setFreeForever] = useState(row.freeForever);
+  const [percent, setPercent] = useState(String(row.discountPercent || 0));
+  const [note, setNote] = useState(row.dealNote ?? '');
+  const n = Number(percent);
+  const valid = Number.isInteger(n) && n >= 0 && n <= 100;
+  return (
+    <ResponsiveDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dealTitle', { gym: detail.gym.name })}
+      description={t('dealBody')}
+      footer={
+        <>
+          <ResponsiveDialogClose>
+            <Button variant="outline">{tc('cancel')}</Button>
+          </ResponsiveDialogClose>
+          <Button
+            disabled={!valid}
+            loading={deal.isPending}
+            onClick={() =>
+              deal.mutate(
+                {
+                  id: detail.gym.id,
+                  body: { freeForever, discountPercent: n, note: note.trim() || undefined },
+                },
+                { onSuccess: () => (toast.success(t('saved')), onClose()) },
+              )
+            }
+          >
+            {tc('save')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <label className="flex items-start gap-3">
+          <Switch checked={freeForever} onCheckedChange={setFreeForever} className="mt-0.5" />
+          <span>
+            <span className="block font-semibold">{t('freeForever')}</span>
+            <span className="block text-caption text-muted-foreground">{t('freeForeverHint')}</span>
+          </span>
+        </label>
+        <Field>
+          <FieldLabel htmlFor="d-percent">{t('discountPercent')}</FieldLabel>
+          <Input
+            id="d-percent"
+            type="number"
+            min={0}
+            max={100}
+            disabled={freeForever}
+            value={percent}
+            onChange={(e) => setPercent(e.target.value)}
+            className="w-28"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="d-note">{t('dealNote')}</FieldLabel>
+          <Textarea id="d-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+        <FormError message={deal.error ? errorMessage(deal.error) : undefined} />
       </div>
     </ResponsiveDialog>
   );

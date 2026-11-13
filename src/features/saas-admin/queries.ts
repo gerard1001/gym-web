@@ -8,7 +8,9 @@ import { saasKeys } from '@/features/saas/keys';
 import {
   type SaasAdminChangePlanInput,
   type SaasCreditInput,
+  type SaasDealInput,
   type SaasExtendTrialInput,
+  type SaasModeInput,
   type SaasPlanInput,
   type SaasPlanUpdate,
   type SaasRecordPaymentInput,
@@ -55,6 +57,8 @@ export function useAdminSaasMutations() {
       m(({ id, body }: { id: string; body: SaasPlanUpdate }) => saasAdminApi.updatePlan(id, body)),
     ),
     saveSettings: useMutation(m((b: SaasSettingsInput) => saasAdminApi.saveSettings(b))),
+    setMode: useMutation(m((b: SaasModeInput) => saasAdminApi.setMode(b))),
+    deal: useMutation(m(({ id, body }: { id: string; body: SaasDealInput }) => saasAdminApi.deal(id, body))),
     credit: useMutation(
       m(({ id, body }: { id: string; body: SaasCreditInput }) => saasAdminApi.credit(id, body)),
     ),

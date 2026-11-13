@@ -15,6 +15,9 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { onPlanError } from '@/lib/plan-errors';
 
 export const BILLING_HREF = '/settings/billing';
+/** Straight to the section that answers the banner: invoices to pay, or plans to choose. */
+const toInvoices = { pathname: BILLING_HREF, hash: 'invoices' };
+const toPlans = { pathname: BILLING_HREF, hash: 'plans' };
 const TRIAL_NOTICE_DAYS = 14;
 
 /**
@@ -25,12 +28,17 @@ export function PlanBanner() {
   const t = useTranslations('plan.banner');
   const plan = useGymPlan();
   const canManage = useCan('settings.manage');
-  if (!plan) return null;
+  // Billing off (no plan), early access or a founding gym: nothing to pay, nothing to say here.
+  if (!plan || plan.freeAccess) return null;
 
   const action = canManage ? (
     <AlertAction>
       <Button asChild size="sm" variant={plan.readOnly ? 'default' : 'outline'}>
-        <Link href={BILLING_HREF}>{plan.readOnly || plan.amountDue ? t('payNow') : t('choosePlan')}</Link>
+        {plan.readOnly || plan.amountDue ? (
+          <Link href={toInvoices}>{t('payNow')}</Link>
+        ) : (
+          <Link href={toPlans}>{t('choosePlan')}</Link>
+        )}
       </Button>
     </AlertAction>
   ) : null;
@@ -95,7 +103,13 @@ export function usePlanErrorToasts() {
         toast.error(err.message, {
           id: `plan-${err.code}`,
           description: canManage ? undefined : t('askOwner'),
-          action: canManage ? { label, onClick: () => router.push(BILLING_HREF) } : undefined,
+          action: canManage
+            ? {
+                label,
+                onClick: () =>
+                  router.push(`${BILLING_HREF}#${err.code === 'GYM_READ_ONLY' ? 'invoices' : 'plans'}`),
+              }
+            : undefined,
         });
       }),
     [t, router, canManage],

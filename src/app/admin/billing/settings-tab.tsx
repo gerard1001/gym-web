@@ -24,12 +24,19 @@ import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
 import { type SaasSettingsInfo, saasSettingsSchema } from '@/shared';
 
+import { ModeCard } from './mode-card';
+
 type Values = z.input<typeof saasSettingsSchema>;
 
 export function SettingsTab() {
   const { data } = useAdminSaasSettings();
   if (!data) return <Skeleton className="h-96 rounded-2xl" />;
-  return <SettingsForm settings={data} />;
+  return (
+    <div className="space-y-6">
+      <ModeCard settings={data} />
+      <SettingsForm settings={data} />
+    </div>
+  );
 }
 
 function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
