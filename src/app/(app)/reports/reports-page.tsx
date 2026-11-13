@@ -21,6 +21,8 @@ import { useDashboard } from '@/features/dashboard/queries';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { addDays, todayInTimezone } from '@/shared';
+import { useHasFeature } from '@/features/saas/queries';
+import { UpgradeCard } from '@/components/plan/upgrade-card';
 
 import { AttendanceSection } from './attendance-section';
 import { ProfitSection } from './profit-section';
@@ -49,6 +51,7 @@ export function ReportsPage() {
   const t = useTranslations('reports');
   const canView = useCan('reports.view');
   const canExportPayments = useCan('payments.view', 'reports.view');
+  const advanced = useHasFeature('advanced_reports');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const currency = me?.tenant?.currency ?? 'RWF';
@@ -153,10 +156,18 @@ export function ReportsPage() {
 
           {finance ? <FinanceSection finance={finance} /> : null}
 
-          <ProfitSection from={range.from} to={range.to} />
+          {advanced ? (
+            <ProfitSection from={range.from} to={range.to} />
+          ) : (
+            <UpgradeCard feature="advanced_reports" />
+          )}
           <RevenueBreakdown from={range.from} to={range.to} />
-          <RetentionSection from={range.from} to={range.to} />
-          <AttendanceSection from={range.from} to={range.to} />
+          {advanced ? (
+            <>
+              <RetentionSection from={range.from} to={range.to} />
+              <AttendanceSection from={range.from} to={range.to} />
+            </>
+          ) : null}
 
           <div className="grid items-start gap-4 lg:grid-cols-2">
             {ops ? (

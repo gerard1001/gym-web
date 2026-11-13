@@ -160,7 +160,7 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
                       </ul>
                     ) : null}
                     {p.options.length > 1 ? (
-                      <ul className="mt-auto divide-y rounded-xl border text-caption overflow-hidden">
+                      <ul className="mt-auto divide-y overflow-hidden rounded-xl border text-caption">
                         {p.options.map((o) => (
                           <li key={o.id} className="flex items-center justify-between gap-2 px-3 py-2">
                             <span className="font-semibold">{o.label}</span>

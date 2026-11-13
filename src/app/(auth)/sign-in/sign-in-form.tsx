@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useLogin } from '@/features/auth/queries';
-import { homeFor, safeNext } from '@/features/auth/redirects';
+import { afterSignIn } from '@/features/auth/redirects';
 import { applyServerErrors } from '@/lib/forms';
 import { loginSchema } from '@/shared';
 
@@ -40,7 +40,7 @@ export function SignInForm() {
   const onSubmit = handleSubmit(async (values) => {
     try {
       const session = await login.mutateAsync({ email: values.email, password: values.password });
-      router.replace(safeNext(next, homeFor(session)));
+      router.replace(afterSignIn(next, session));
       router.refresh();
     } catch (err) {
       applyServerErrors(err, setError);

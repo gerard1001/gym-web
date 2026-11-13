@@ -161,7 +161,7 @@ function StatusBadge({ status }: { status: PaymentClaim['status'] }) {
 }
 
 /** The gym's "You have received" SMS shows only the last 3 digits (*********915): make them stand out. */
-function PayerPhone({ phone }: { phone: string }) {
+export function PayerPhone({ phone }: { phone: string }) {
   const shown = formatPhone(phone);
   return (
     <span className="tabular-nums">

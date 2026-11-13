@@ -1,6 +1,17 @@
 'use client';
 
-import { Check, ChevronsUpDown, LogOut, Menu, Monitor, Moon, Sun, UserRound } from 'lucide-react';
+import {
+  Check,
+  ChevronsUpDown,
+  Lock,
+  LogOut,
+  Menu,
+  Monitor,
+  Moon,
+  ShieldCheck,
+  Sun,
+  UserRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -8,6 +19,7 @@ import { useTheme } from 'next-themes';
 import { useState } from 'react';
 
 import { Logo } from '@/components/brand/logo';
+import { BILLING_HREF, PlanBanner, usePlanErrorToasts } from '@/components/plan/plan-banner';
 import { ComingSoonBadge } from '@/components/status-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -45,9 +57,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // One live event stream per browser; the badges poll only while it is down.
   useLiveUpdates(me?.tenant?.id);
   useAttention({ poll: !!me?.tenant });
+  usePlanErrorToasts();
   // The session gate seeds this before rendering, so it is always there.
   if (!me) return null;
-  const groups = visibleNav(me.permissions);
+  const groups = visibleNav(me.permissions, me.gymPlan);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
@@ -70,7 +83,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-dvh min-w-0 flex-col">
         <MobileTopBar me={me} />
         <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <div className="mx-auto w-full max-w-6xl">
+            <PlanBanner />
+            {children}
+          </div>
         </main>
       </div>
 
@@ -161,7 +177,9 @@ function NavLink({
     <>
       <Icon className="size-[1.125rem] shrink-0" />
       <span className="flex-1 truncate">{t(item.key)}</span>
-      {item.href ? (
+      {item.locked ? (
+        <Lock className="size-3.5 shrink-0 opacity-60" aria-label={t('locked')} />
+      ) : item.href ? (
         <CountBadge count={count} />
       ) : (
         <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />
@@ -180,7 +198,7 @@ function NavLink({
   }
   return (
     <Link
-      href={item.href}
+      href={item.locked ? { pathname: BILLING_HREF, query: { upgrade: item.feature } } : item.href}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
@@ -415,6 +433,13 @@ function UserMenu({
             <UserRound /> {t('account')}
           </Link>
         </DropdownMenuItem>
+        {me.user.isPlatformAdmin ? (
+          <DropdownMenuItem asChild>
+            <Link href="/admin/billing">
+              <ShieldCheck /> {t('admin')}
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <Sun className="dark:hidden" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { Building2, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -52,6 +53,11 @@ export function SelectGym() {
         title={t('none')}
         subtitle={me.data?.user.isPlatformAdmin ? t('admin') : t('noneBody')}
       >
+        {me.data?.user.isPlatformAdmin ? (
+          <Button asChild size="lg" className="w-full">
+            <Link href="/admin/billing">{t('openAdmin')}</Link>
+          </Button>
+        ) : null}
         {signOut}
       </AuthCard>
     );
@@ -59,6 +65,11 @@ export function SelectGym() {
 
   return (
     <AuthCard title={t('title')} subtitle={t('subtitle')}>
+      {me.data?.user.isPlatformAdmin ? (
+        <Button asChild variant="outline" className="mb-3 w-full">
+          <Link href="/admin/billing">{t('openAdmin')}</Link>
+        </Button>
+      ) : null}
       <ul className="space-y-2">
         {gyms.map((gym) => {
           const busy = switchGym.isPending && switchGym.variables === gym.id;

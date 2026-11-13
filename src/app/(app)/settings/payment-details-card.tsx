@@ -25,6 +25,8 @@ import { useUpdateTenant } from '@/features/tenant/queries';
 import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
 import { type TenantSettings, gymPaymentDetailsSchema } from '@/shared';
+import { useHasFeature } from '@/features/saas/queries';
+import { UpgradeCard } from '@/components/plan/upgrade-card';
 
 type FormIn = z.input<typeof gymPaymentDetailsSchema>;
 type FormOut = z.output<typeof gymPaymentDetailsSchema>;
@@ -34,6 +36,7 @@ type FormOut = z.output<typeof gymPaymentDetailsSchema>;
  * "Accept payments" on, members can send "I paid" with their transaction ID for staff to confirm.
  */
 export function PaymentDetailsCard({ settings: s }: { settings: TenantSettings }) {
+  const hasMemberPage = useHasFeature('member_page');
   const t = useTranslations('settings.payTo');
   const update = useUpdateTenant();
   const d = s.paymentDetails;
@@ -82,7 +85,8 @@ export function PaymentDetailsCard({ settings: s }: { settings: TenantSettings }
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('body')}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        {hasMemberPage ? null : <UpgradeCard feature="member_page" />}
         <form onSubmit={save} noValidate>
           <FieldGroup>
             <Controller

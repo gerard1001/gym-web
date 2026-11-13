@@ -41,6 +41,7 @@ import {
   updateTenantSchema,
 } from '@/shared';
 
+import { BillingLinkCard } from './billing-link-card';
 import { MessagingCard } from './messaging-card';
 import { PaymentDetailsCard } from './payment-details-card';
 
@@ -51,6 +52,7 @@ export function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t('title')} description={t('subtitle')} />
+      <BillingLinkCard />
       {isPending || !settings ? (
         <Skeleton className="h-[36rem] rounded-2xl" />
       ) : (

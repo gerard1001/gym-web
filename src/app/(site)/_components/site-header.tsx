@@ -26,6 +26,9 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
           <Link href="/#for-gyms">{t('forGyms')}</Link>
         </Button>
         <Button asChild variant="ghost" size="sm" className={ghost}>
+          <Link href="/pricing">{t('pricing')}</Link>
+        </Button>
+        <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/contact">{t('contact')}</Link>
         </Button>
       </nav>

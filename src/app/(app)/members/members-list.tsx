@@ -43,6 +43,7 @@ import { usePlans } from '@/features/plans/queries';
 import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { MEMBER_LIST_FILTERS, type MemberListItem } from '@/shared';
+import { useHasFeature } from '@/features/saas/queries';
 
 const PAGE_SIZE = 25;
 
@@ -58,6 +59,7 @@ export function MembersList() {
   const tc = useTranslations('common');
   const canCreate = useCan('members.create');
   const canImport = useCan('members.import');
+  const hasImports = useHasFeature('imports');
   const canExport = useCan('members.view', 'members.export');
   // the overlap clean-up page is for staff who can fix memberships
   const canAdjust = useCan('subscriptions.adjust');
@@ -99,7 +101,7 @@ export function MembersList() {
                 </Link>
               </Button>
             ) : null}
-            {canImport ? (
+            {canImport && hasImports ? (
               <Button asChild variant="ghost">
                 <Link href="/members/import">
                   <FileUp data-icon="inline-start" /> {t('import')}

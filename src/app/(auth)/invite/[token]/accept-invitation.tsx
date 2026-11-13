@@ -241,8 +241,9 @@ function CodeStep({
       setWait(60);
     } catch (err) {
       if (isApiError(err) && err.code === 'CODE_RECENTLY_SENT') {
-        const details = err.data.details as { retryAfterSeconds?: number } | undefined;
-        setWait(details?.retryAfterSeconds ?? 60);
+        // Extra error fields are top-level: { code, message, retryAfterSeconds }
+        const retry = err.data.retryAfterSeconds;
+        setWait(typeof retry === 'number' ? retry : 60);
       } else if (isApiError(err) && (err.code === 'TOO_MANY_CODES' || err.code === 'EMAIL_FAILED')) {
         setError(t(`errors.${err.code}`));
       } else {

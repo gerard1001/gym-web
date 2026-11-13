@@ -42,7 +42,8 @@
       "forGyms": "For gym owners",
       "contact": "Contact",
       "signIn": "Sign in",
-      "listGym": "List your gym"
+      "listGym": "List your gym",
+      "pricing": "Pricing"
     },
     "footer": {
       "about": "GymPin helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
@@ -264,7 +265,8 @@
     "none": "You don't have access to any gym right now.",
     "noneBody": "Ask the gym's owner to invite you again, or contact support.",
     "admin": "You're signed in as a platform administrator. The admin console is coming soon.",
-    "switching": "Opening…"
+    "switching": "Opening…",
+    "openAdmin": "Open GymPin admin"
   },
   "shell": {
     "nav": {
@@ -289,7 +291,8 @@
       "branches": "Branches",
       "settings": "Gym settings",
       "audit": "Activity log",
-      "more": "More"
+      "more": "More",
+      "locked": "Not in your plan"
     },
     "switchGym": "Switch gym",
     "account": "My account",
@@ -310,7 +313,8 @@
       "actions": "Actions",
       "addMember": "Add member"
     },
-    "waiting": "{count, plural, one {# waiting} other {# waiting}}"
+    "waiting": "{count, plural, one {# waiting} other {# waiting}}",
+    "admin": "GymPin admin"
   },
   "dashboard": {
     "greetingMorning": "Good morning, {name}",
@@ -2915,5 +2919,278 @@
     "gymReferenceHint": "Saved as the payment reference, so the same transfer can’t be confirmed twice.",
     "gymReferenceHintHas": "Leave empty to use the member’s ID.",
     "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming."
+  },
+  "plan": {
+    "banner": {
+      "payNow": "Pay now",
+      "choosePlan": "Choose a plan",
+      "upgrade": "Upgrade",
+      "readOnlyTitle": "Read-only until the GymPin invoice is paid",
+      "endedTitle": "Your GymPin plan has ended",
+      "readOnlyBody": "You can still look at everything, and your data is safe. Pay the open invoice (or choose a plan) to make changes again.",
+      "readOnlyAskOwner": "You can still look at everything. Ask the gym owner to pay the GymPin invoice so you can make changes again.",
+      "overdueTitle": "GymPin invoice overdue: {amount}, due {date}",
+      "overdueBody": "Pay it soon: after a few grace days the gym becomes read-only until it is paid.",
+      "trialTitle": "{days, plural, one {Last day of your} other {# days left in your}} {plan} trial",
+      "trialBody": "Choose a plan before {date} to keep everything working.",
+      "dueTitle": "GymPin invoice of {amount} due {date}",
+      "askOwner": "Ask the gym owner to upgrade or pay."
+    },
+    "upgrade": {
+      "title": "{feature} isn’t in your {plan} plan",
+      "body": "Upgrade to use it. Your data stays as it is.",
+      "askOwner": "Ask the gym owner if you need it.",
+      "cta": "See plans"
+    }
+  },
+  "billing": {
+    "back": "Settings",
+    "title": "GymPin plan & billing",
+    "subtitle": "Your GymPin plan, what you use, and invoices from GymPin.",
+    "upgradeFor": "{feature} isn’t in your {plan} plan",
+    "upgradeForBody": "Plans that include it are highlighted below.",
+    "status": {
+      "TRIALING": "Trial",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Payment overdue",
+      "SUSPENDED": "Read-only",
+      "CANCELLED": "Ended"
+    },
+    "perMonth": "{price} a month",
+    "perYear": "{price} a year",
+    "plusVat": "plus {rate}% VAT",
+    "trialEnds": "Free trial until {date} ({days, plural, one {# day} other {# days}} left). Choose a plan before then to keep everything working.",
+    "renewsOn": "Renews on {date}.",
+    "endsOn": "Ends on {date}. After that the gym becomes read-only.",
+    "scheduled": "Changes to {plan} ({interval}) from {date}.",
+    "credit": "GymPin credit: {amount} (used on your next invoices).",
+    "readOnly": "The gym is read-only until the open invoice is paid. Your data is safe.",
+    "resume": "Keep my plan",
+    "resumed": "Your plan continues",
+    "cancel": "Cancel plan",
+    "cancelTitle": "Cancel your GymPin plan?",
+    "cancelBody": "It keeps working until {date}. After that the gym becomes read-only (your data is kept). You can undo this until then.",
+    "keep": "Keep plan",
+    "cancelConfirm": "Cancel at period end",
+    "cancelled": "Your plan ends at the end of the period",
+    "invoices": "Invoices",
+    "amountDue": "{amount} to pay",
+    "nothingDue": "Nothing to pay right now.",
+    "howToPay": "How to pay GymPin",
+    "dueOn": "Due {date}",
+    "paidOn": "Paid {date}",
+    "left": "{amount} left",
+    "rejectedBecause": "Not accepted: {reason}",
+    "view": "View",
+    "reportPaid": "We paid",
+    "noInvoices": "No invoices yet.",
+    "invoiceStatus": {
+      "PAID": "Paid",
+      "OPEN": "To pay",
+      "OVERDUE": "Overdue",
+      "VOID": "Void"
+    },
+    "paymentStatus": {
+      "PENDING": "Waiting for GymPin",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Not accepted"
+    },
+    "usage": "What you use",
+    "usageBody": "Compared with your plan’s limits.",
+    "limits": {
+      "members": "Members",
+      "branches": "Branches",
+      "staff": "Staff",
+      "messages": "WhatsApp & SMS this month"
+    },
+    "usedOf": "{used} of {max}",
+    "usedUnlimited": "{used} · unlimited",
+    "overLimit": "Above your plan’s limit: you can’t add more until you upgrade or remove some.",
+    "plans": "Plans",
+    "plansBody": "Upgrades start now; downgrades start at your next period.",
+    "ownerOnly": "Only the gym owner can change the plan.",
+    "interval": {
+      "MONTH": "Monthly",
+      "YEAR": "Yearly"
+    },
+    "current": "Your plan",
+    "currentPlan": "Current plan",
+    "choose": "Choose {plan}",
+    "slashMonth": "/ month",
+    "slashYear": "/ year",
+    "save": "Save {amount} a year",
+    "notIncluded": "Not included",
+    "limitMax": {
+      "members": "Up to {max} members",
+      "branches": "{max, plural, one {# branch} other {Up to # branches}}",
+      "staff": "{max, plural, one {# staff account} other {Up to # staff}}",
+      "messages": "{max} WhatsApp/SMS a month"
+    },
+    "limitUnlimited": {
+      "members": "Unlimited members",
+      "branches": "Unlimited branches",
+      "staff": "Unlimited staff",
+      "messages": "Unlimited WhatsApp/SMS"
+    },
+    "features": {
+      "classes": "Classes & bookings",
+      "member_page": "Member page & online “I paid”",
+      "reminders": "Automatic reminders",
+      "imports": "Spreadsheet import",
+      "expenses": "Expenses & profit",
+      "equipment": "Equipment & maintenance",
+      "advanced_reports": "Advanced reports (retention, attendance, profit)"
+    },
+    "changeTitle": "Switch to {plan} ({interval})",
+    "changeTrial": "You’re on a trial: this switches now, with nothing to pay until the trial ends.",
+    "changeUpgrade": "Starts now. You’ll get an invoice for the rest of this period, due in 7 days.",
+    "changeLater": "Starts at your next period ({date}). Until then nothing changes.",
+    "confirmChange": "Confirm",
+    "changedNow": "You’re now on {plan}",
+    "changedLater": "{plan} starts on {date}",
+    "overTitle": "You use more than this plan allows",
+    "overItem": "{limit}: {used} in use, the plan allows {max}",
+    "report": {
+      "title": "We paid {number}",
+      "subtitle": "Tell us about your payment of {amount}. GymPin checks it, then marks the invoice paid.",
+      "amount": "Amount paid",
+      "method": "How you paid",
+      "when": "When you paid",
+      "reference": "Transaction ID (if your message has one)",
+      "referenceHint": "MoMo Pay and bank payments have one. For a transfer to a number, leave it empty and give the number you paid from.",
+      "payerPhone": "Number you paid from",
+      "note": "Note (optional)",
+      "submit": "Send",
+      "sent": "Thanks. GymPin will confirm it soon."
+    },
+    "document": {
+      "back": "Billing",
+      "print": "Print / PDF",
+      "invoice": "Invoice",
+      "billedTo": "Billed to",
+      "issued": "Issued",
+      "due": "Due",
+      "from": "From",
+      "description": "Description",
+      "amount": "Amount",
+      "subtotal": "Subtotal",
+      "credit": "GymPin credit",
+      "vat": "VAT ({rate}%)",
+      "total": "Total",
+      "paid": "Paid",
+      "amountDue": "Amount due",
+      "payments": "Payments",
+      "howToPay": "How to pay",
+      "void": "Voided: {reason}",
+      "paymentStatus": {
+        "PENDING": "waiting for confirmation",
+        "CONFIRMED": "confirmed",
+        "REJECTED": "not accepted"
+      }
+    }
+  },
+  "pricing": {
+    "title": "Simple plans for every gym",
+    "subtitle": "Run your front desk, memberships and payments in one place. Every plan starts with a free trial: no card needed.",
+    "unavailable": "Plans are being updated. Contact us for prices.",
+    "footnote": "Prices in RWF, before VAT. Pay by MoMo, Airtel Money or bank transfer. Change or cancel any time.",
+    "start": "Start your free trial",
+    "talk": "Talk to us",
+    "popular": "Most popular"
+  },
+  "admin": {
+    "home": "GymPin admin",
+    "badge": "Admin",
+    "toGyms": "← Gyms",
+    "title": "GymPin billing",
+    "subtitle": "Plans, gyms and the payments they report to GymPin.",
+    "run": "Run billing now",
+    "ran": "Billing job ran",
+    "reason": "Reason (kept in the audit log)",
+    "tabs": {
+      "payments": "Payments to confirm",
+      "gyms": "Gyms",
+      "plans": "Plans",
+      "settings": "Settings"
+    },
+    "payments": {
+      "empty": "No payments waiting",
+      "invoiceDue": "invoice still due {amount}",
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "confirmed": "Payment from {gym} confirmed",
+      "rejectTitle": "Reject the payment from {gym}?"
+    },
+    "gyms": {
+      "search": "Gym, owner or email",
+      "all": "All",
+      "gym": "Gym",
+      "plan": "Plan",
+      "status": "Status",
+      "until": "Trial / period ends",
+      "due": "Due",
+      "members": "Members",
+      "pending": "{count} to confirm",
+      "cancelling": "Cancelling",
+      "trialEnds": "Trial ends",
+      "periodEnds": "Period ends",
+      "credit": "Credit",
+      "addCredit": "Add credit",
+      "extendTrial": "Extend trial",
+      "changePlan": "Change plan",
+      "refresh": "Recalculate",
+      "refreshed": "Recalculated",
+      "recordPayment": "Record payment",
+      "void": "Void",
+      "voidTitle": "Void {number}?",
+      "voidBody": "The gym no longer owes it. This can’t be undone.",
+      "creditAmount": "Credit amount",
+      "days": "Extra days",
+      "archived": "archived",
+      "reasonLabel": "Reason",
+      "saved": "Saved",
+      "recordTitle": "Payment for {number}",
+      "amount": "Amount",
+      "method": "Method",
+      "reference": "Reference",
+      "paidAt": "Paid at",
+      "note": "Note"
+    },
+    "plans": {
+      "new": "New plan",
+      "archived": "Archived",
+      "hidden": "Hidden from pricing",
+      "prices": "{month} / month · {year} / year",
+      "gyms": "{count, plural, one {# gym} other {# gyms}}",
+      "edit": "Edit",
+      "editTitle": "Edit {name}",
+      "saved": "Plan saved",
+      "code": "Code",
+      "name": "Name",
+      "description": "Description",
+      "monthly": "Monthly price",
+      "annual": "Yearly price (paid once)",
+      "unlimited": "Unlimited",
+      "features": "Features",
+      "public": "On the pricing page",
+      "active": "Available",
+      "order": "Order"
+    },
+    "settings": {
+      "rules": "Rules",
+      "trialDays": "Trial length (days)",
+      "trialDaysHint": "For new gyms. 0 = no trial.",
+      "trialPlan": "Trial plan",
+      "graceDays": "Grace days",
+      "graceDaysHint": "After the due date, before the gym becomes read-only.",
+      "invoiceDaysBefore": "Invoice ahead (days)",
+      "invoiceDaysBeforeHint": "Renewal invoices are issued this many days before the period ends.",
+      "vatRate": "VAT %",
+      "vatRateHint": "Added to invoices. 0 = not charged.",
+      "payTo": "How gyms pay GymPin",
+      "payToBody": "Shown on every GymPin invoice and the billing page.",
+      "save": "Save settings",
+      "saved": "Settings saved"
+    }
   }
 }

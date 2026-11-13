@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils';
 import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
 
 import { ClaimForm } from './claim-form';
-import { PayDetails } from './pay-details';
+import { PayDetails } from '@/components/pay-details';
 
 type View = { step: 'home' } | { step: 'renew' } | { step: 'pay'; kind: 'RENEW' | 'BALANCE' };
 

@@ -3,7 +3,7 @@ import 'server-only';
 import { cacheLife } from 'next/cache';
 
 import { publicApi } from '@/lib/api/server';
-import type { Paginated, PublicGymDetail, PublicGymListItem, PublicPromotion } from '@/shared';
+import type { Paginated, PublicGymDetail, PublicGymListItem, PublicPromotion, SaasPlanInfo } from '@/shared';
 
 /**
  * Cached, cookie-less reads for the public site (part of the static shell, refreshed every few
@@ -41,4 +41,11 @@ export async function getPublicPromotions(slug: string) {
   cacheLife('minutes');
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
   return publicApi<PublicPromotion[]>(`/public/gyms/${slug}/promotions`);
+}
+
+/** GymPin's public plans for the pricing page. */
+export async function getPublicSaasPlans() {
+  'use cache';
+  cacheLife('minutes');
+  return publicApi<SaasPlanInfo[]>('/public/saas-plans');
 }

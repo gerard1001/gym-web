@@ -48,12 +48,15 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { ReminderRule, ReminderRunResult } from '@/shared';
+import { useHasFeature } from '@/features/saas/queries';
+import { UpgradeCard } from '@/components/plan/upgrade-card';
 
 import { RuleDialog, hourLabel } from './rule-dialog';
 import { RunResultDialog } from './run-result';
 
 /** Rules that message members automatically (expiring, owing, birthdays…), with preview before sending. */
 export function RemindersPage() {
+  const hasReminders = useHasFeature('reminders');
   const t = useTranslations('messaging.reminders');
   const tt = useTranslations('messaging.reminders.triggers');
   const canEdit = useCan('settings.manage');
@@ -108,6 +111,7 @@ export function RemindersPage() {
           ) : null
         }
       />
+      {hasReminders ? null : <UpgradeCard feature="reminders" />}
       {status?.provider === 'log' ? (
         <Alert variant="info">
           <Info />

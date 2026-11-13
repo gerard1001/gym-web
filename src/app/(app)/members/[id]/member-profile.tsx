@@ -64,6 +64,7 @@ import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
+import { useHasFeature } from '@/features/saas/queries';
 
 import { MemberClasses } from './member-classes';
 import { MemberMessages } from './member-messages';
@@ -111,6 +112,7 @@ function Profile({ member }: { member: MemberDetail }) {
   const canPay = useCan('payments.record');
   const canMerge = useCan('members.merge');
   const canMessage = useCan('messages.send');
+  const hasMemberPage = useHasFeature('member_page');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
   const currency = member.subscriptions[0]?.currency ?? 'RWF';
@@ -230,7 +232,7 @@ function Profile({ member }: { member: MemberDetail }) {
               }
             />
           ) : null}
-          {(canMessage || canEdit) && !member.archivedAt ? (
+          {(canMessage || canEdit) && hasMemberPage && !member.archivedAt ? (
             <MemberLinkDialog
               member={member}
               trigger={

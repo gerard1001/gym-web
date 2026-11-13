@@ -48,5 +48,6 @@ export const config = {
     '/messages/:path*',
     '/invoices/:path*',
     '/reports/:path*',
+    '/admin/:path*',
   ],
 };

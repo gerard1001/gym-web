@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { formatMoney, formatPhone } from '@/lib/format';
-import type { GymPaymentDetails } from '@/shared';
+import type { SaasPayTo } from '@/shared';
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const t = useTranslations('portal.pay');
@@ -61,7 +61,8 @@ export function PayDetails({
   amount,
   currency,
 }: {
-  payTo: GymPaymentDetails;
+  /** A gym's details (member page) or GymPin's own (billing). */
+  payTo: SaasPayTo;
   amount: number;
   currency: string;
 }) {
