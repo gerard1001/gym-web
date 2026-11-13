@@ -11,7 +11,7 @@ import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { type PublicGymDetail, type PublicPromotion, durationLabel } from '@/shared';
 
 import { BranchesMap } from './branches-map';
-import { Amenities, Gallery, Posts, SocialLinks, Team, Timetable } from './gym-extras';
+import { Amenities, Events, Gallery, Posts, SocialLinks, Team, Timetable } from './gym-extras';
 
 const directions = (lat: number, lng: number) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
@@ -204,6 +204,7 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
               </ul>
             )}
           </section>
+          <Events gym={g} />
           <Posts gym={g} />
           <Team gym={g} />
         </div>

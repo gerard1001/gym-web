@@ -29,11 +29,12 @@ import { applyServerErrors } from '@/lib/forms';
 import { cn } from '@/lib/utils';
 import { GYM_AMENITIES, GYM_SOCIAL_NETWORKS, type GymPageEditor, gymPageSchema } from '@/shared';
 
+import { EventsSection } from './events-section';
 import { PhotosSection } from './photos-section';
 import { PostsSection } from './posts-section';
 import { TeamSection } from './team-section';
 
-const TABS = ['page', 'posts'] as const;
+const TABS = ['page', 'posts', 'events'] as const;
 
 /** "My gym page": what visitors see on the public gym page, plus posts for visitors and members. */
 export function GymPageEditorScreen() {
@@ -77,6 +78,7 @@ export function GymPageEditorScreen() {
         >
           <TabsList>
             <TabsTrigger value="page">{t('tabs.page')}</TabsTrigger>
+            <TabsTrigger value="events">{t('tabs.events')}</TabsTrigger>
             <TabsTrigger value="posts">
               {t('tabs.posts')}
               {data.posts.published ? <Badge variant="secondary">{data.posts.published}</Badge> : null}
@@ -86,6 +88,9 @@ export function GymPageEditorScreen() {
             <DetailsForm editor={data} />
             <PhotosSection editor={data} />
             <TeamSection editor={data} />
+          </TabsContent>
+          <TabsContent value="events" className="pt-4">
+            <EventsSection />
           </TabsContent>
           <TabsContent value="posts" className="pt-4">
             <PostsSection editor={data} />

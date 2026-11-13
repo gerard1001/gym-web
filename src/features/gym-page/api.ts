@@ -1,12 +1,18 @@
 import { api } from '@/lib/api/client';
 import type {
+  GymEventDetail,
+  GymEventInfo,
   GymPageEditor,
   GymPostInfo,
   GymPostList,
+  eventListQuerySchema,
+  gymEventSchema,
   gymPageSchema,
   gymPostListQuerySchema,
   gymPostSchema,
+  staffEventSignupSchema,
   staffPageProfileSchema,
+  updateGymEventSchema,
   updateGymPostSchema,
 } from '@/shared';
 import type { z } from 'zod';
@@ -44,4 +50,29 @@ export const gymPageApi = {
   addPostImage: (id: string, file: File) => api.upload<GymPostInfo>(`/page/posts/${id}/images`, file),
   removePostImage: (id: string, name: string) =>
     api.delete<GymPostInfo>(`/page/posts/${id}/images/${encodeURIComponent(name)}`),
+};
+
+/* ─── Events (page.manage) ──────────────────────────────────────────────────── */
+
+export type EventInput = z.input<typeof gymEventSchema>;
+export type EventUpdate = z.input<typeof updateGymEventSchema>;
+export type EventWhen = z.input<typeof eventListQuerySchema>['when'];
+export type StaffSignupInput = z.input<typeof staffEventSignupSchema>;
+export type SignupAction = 'attended' | 'no-show' | 'reset' | 'cancel';
+
+/** Events with sign-up on the gym page. Detail calls return the event with its sign-up list. */
+export const eventsApi = {
+  list: (when: EventWhen = 'upcoming') => api.get<GymEventInfo[]>('/page/events', { query: { when } }),
+  get: (id: string) => api.get<GymEventDetail>(`/page/events/${id}`),
+  create: (body: EventInput) => api.post<GymEventDetail>('/page/events', body),
+  update: (id: string, body: EventUpdate) => api.patch<GymEventDetail>(`/page/events/${id}`, body),
+  /** Cancels every sign-up and emails those who left an email. */
+  cancel: (id: string, reason: string) => api.post<GymEventDetail>(`/page/events/${id}/cancel`, { reason }),
+  /** Drafts only (409 NOT_DRAFT). */
+  remove: (id: string) => api.delete<unknown>(`/page/events/${id}`),
+  cover: (id: string, file: File) => api.upload<GymEventDetail>(`/page/events/${id}/cover`, file),
+  addSignup: (id: string, body: StaffSignupInput) =>
+    api.post<GymEventDetail>(`/page/events/${id}/signups`, body),
+  signupAction: (id: string, signupId: string, action: SignupAction) =>
+    api.post<GymEventDetail>(`/page/events/${id}/signups/${signupId}/${action}`),
 };

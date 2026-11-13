@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
 
 import { ClaimForm } from './claim-form';
+import { GymEvents } from './gym-events';
 import { GymNews } from './gym-news';
 import { MyDays } from './my-days';
 import { PayDetails } from '@/components/pay-details';
@@ -251,6 +252,8 @@ function Home({
           </CardContent>
         </Card>
       ) : null}
+
+      <GymEvents token={token} currency={currency} />
 
       <GymNews token={token} />
 

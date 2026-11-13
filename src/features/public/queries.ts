@@ -4,7 +4,7 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 
 import type { ContactInput } from '@/shared';
 
-import { type PublicGymsQuery, publicApi } from './api';
+import { type EventSignupInput, type PublicGymsQuery, publicApi } from './api';
 import { publicKeys } from './keys';
 
 export { publicKeys };
@@ -27,4 +27,12 @@ export function useReportPost(slug: string) {
     mutationFn: ({ postId, reason }: { postId: string; reason: string }) =>
       publicApi.reportPost(slug, postId, reason),
   });
+}
+
+export function useEventSignup(slug: string, eventId: string) {
+  return useMutation({ mutationFn: (body: EventSignupInput) => publicApi.eventSignup(slug, eventId, body) });
+}
+
+export function useCancelEventSignup() {
+  return useMutation({ mutationFn: (token: string) => publicApi.cancelEventSignup(token) });
 }

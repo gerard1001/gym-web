@@ -2,6 +2,7 @@ import { api } from '@/lib/api/client';
 import type {
   GymPostInfo,
   MemberCalendar,
+  MemberGymEvent,
   PortalClaim,
   PortalMe,
   PortalPlan,
@@ -23,6 +24,12 @@ const withToken = (token: string) => ({ headers: { 'X-Member-Link': token } });
 export const portalApi = {
   me: (token: string) => api.get<PortalMe>('/portal/me', withToken(token)),
   plans: (token: string) => api.get<PortalPlan[]>('/portal/plans', withToken(token)),
+  /** Upcoming events (public + members-only) with my sign-up. */
+  events: (token: string) => api.get<MemberGymEvent[]>('/portal/events', withToken(token)),
+  eventSignup: (token: string, id: string, body: { guests: number; note?: string }) =>
+    api.post<{ status: string }>(`/portal/events/${id}/signup`, body, withToken(token)),
+  eventCancel: (token: string, id: string) =>
+    api.post<unknown>(`/portal/events/${id}/cancel`, undefined, withToken(token)),
   /** The gym's posts for members (public + members-only). */
   posts: (token: string) => api.get<GymPostInfo[]>('/portal/posts', withToken(token)),
   /** "My days": the member's own calendar (same shape as staff see). */

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDayShort, formatTime } from '@/lib/format';
 import { GYM_SOCIAL_NETWORKS, type PublicGymDetail, type PublicGymPost, dateInTimezone } from '@/shared';
 
+import { EventCard } from './event-card';
 import { ReportPost } from './report-post';
 
 const TZ = 'Africa/Kigali';
@@ -281,5 +282,29 @@ export function SocialLinks({ gym: g }: { gym: PublicGymDetail }) {
         </a>
       ))}
     </div>
+  );
+}
+
+/** The next 3 events, with a link to all of them. */
+export function Events({ gym: g }: { gym: PublicGymDetail }) {
+  const t = useTranslations('site.gym');
+  if (!g.events?.length) return null;
+  return (
+    <section className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-h3">{t('events')}</h2>
+        <Link
+          href={`/gyms/${g.slug}/events`}
+          className="text-caption font-semibold text-link hover:underline"
+        >
+          {t('allEvents')}
+        </Link>
+      </div>
+      <div className="space-y-3">
+        {g.events.map((e) => (
+          <EventCard key={e.id} event={e} slug={g.slug} currency={g.currency} />
+        ))}
+      </div>
+    </section>
   );
 }

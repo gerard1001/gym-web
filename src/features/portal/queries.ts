@@ -72,3 +72,24 @@ export function usePortalClaimMutations(token: string) {
     cancel: useMutation({ mutationFn: (id: string) => portalApi.cancelClaim(token, id), onSuccess: refresh }),
   };
 }
+
+export function usePortalEvents(token: string) {
+  return useQuery({
+    queryKey: portalKeys.events(token),
+    queryFn: () => portalApi.events(token),
+    retry: noRetryOnLink,
+  });
+}
+
+export function usePortalEventMutations(token: string) {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: portalKeys.events(token) });
+  return {
+    signup: useMutation({
+      mutationFn: ({ id, guests, note }: { id: string; guests: number; note?: string }) =>
+        portalApi.eventSignup(token, id, { guests, note }),
+      onSuccess: refresh,
+    }),
+    cancel: useMutation({ mutationFn: (id: string) => portalApi.eventCancel(token, id), onSuccess: refresh }),
+  };
+}

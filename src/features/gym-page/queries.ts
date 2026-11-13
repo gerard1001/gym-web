@@ -2,9 +2,15 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { GymPageEditor } from '@/shared';
+import type { GymEventDetail, GymPageEditor } from '@/shared';
 
 import {
+  type EventInput,
+  type EventUpdate,
+  type EventWhen,
+  type SignupAction,
+  type StaffSignupInput,
+  eventsApi,
   type GymPageInput,
   type GymPostInput,
   type GymPostStatusFilter,
@@ -67,6 +73,55 @@ export function usePostMutations() {
     removeImage: useMutation({
       mutationFn: ({ id, name }: { id: string; name: string }) => gymPageApi.removePostImage(id, name),
       onSuccess: refresh,
+    }),
+  };
+}
+
+export function useGymEvents(when: EventWhen = 'upcoming') {
+  return useQuery({ queryKey: gymPageKeys.events(when ?? 'upcoming'), queryFn: () => eventsApi.list(when) });
+}
+
+export function useGymEvent(id: string | null) {
+  return useQuery({
+    queryKey: gymPageKeys.event(id ?? ''),
+    queryFn: () => eventsApi.get(id!),
+    enabled: !!id,
+  });
+}
+
+/** Detail calls answer with the event and its sign-ups: cache it, refresh the lists. */
+export function useEventMutations() {
+  const qc = useQueryClient();
+  const done = (e: GymEventDetail) => {
+    qc.setQueryData(gymPageKeys.event(e.id), e);
+    void qc.invalidateQueries({ queryKey: [...gymPageKeys.all, 'events'] });
+  };
+  return {
+    create: useMutation({ mutationFn: (b: EventInput) => eventsApi.create(b), onSuccess: done }),
+    update: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: EventUpdate }) => eventsApi.update(id, body),
+      onSuccess: done,
+    }),
+    cancel: useMutation({
+      mutationFn: ({ id, reason }: { id: string; reason: string }) => eventsApi.cancel(id, reason),
+      onSuccess: done,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => eventsApi.remove(id),
+      onSuccess: () => qc.invalidateQueries({ queryKey: [...gymPageKeys.all, 'events'] }),
+    }),
+    cover: useMutation({
+      mutationFn: ({ id, file }: { id: string; file: File }) => eventsApi.cover(id, file),
+      onSuccess: done,
+    }),
+    addSignup: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: StaffSignupInput }) => eventsApi.addSignup(id, body),
+      onSuccess: done,
+    }),
+    signupAction: useMutation({
+      mutationFn: ({ id, signupId, action }: { id: string; signupId: string; action: SignupAction }) =>
+        eventsApi.signupAction(id, signupId, action),
+      onSuccess: done,
     }),
   };
 }

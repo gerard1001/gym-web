@@ -168,6 +168,41 @@
         "placeholder": "e.g. Misleading offer, offensive content…",
         "send": "Send report",
         "thanks": "Thanks, GymPin will look at it."
+      },
+      "events": "Events",
+      "allEvents": "All events",
+      "event": {
+        "back": "Back to {name}",
+        "free": "Free",
+        "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+        "full": "Full: join the waitlist",
+        "noLimit": "Open to all",
+        "closes": "Sign-ups close {when}",
+        "closed": "Sign-ups are closed",
+        "cancelled": "This event was cancelled.",
+        "membersOnly": "Members only",
+        "signUp": "Sign up",
+        "joinWaitlist": "Join the waitlist",
+        "name": "Your name",
+        "phone": "Phone",
+        "email": "Email (optional)",
+        "emailHint": "We’ll email you if anything changes, and if a place opens up when you’re on the waitlist.",
+        "guests": "Guests you’ll bring",
+        "note": "Anything we should know? (optional)",
+        "in": "You’re in!",
+        "waitlisted": "You’re on the waitlist",
+        "waitlistedBody": "We’ll email you if a place opens up.",
+        "inBody": "See you there.",
+        "cancelLink": "Can’t make it? Cancel your place",
+        "errors": {
+          "ALREADY_SIGNED_UP": "This phone number is already signed up.",
+          "SIGNUP_CLOSED": "Sign-ups for this event are closed.",
+          "EVENT_CANCELLED": "This event was cancelled.",
+          "TOO_MANY_GUESTS": "That’s more guests than allowed."
+        },
+        "noEvents": "No upcoming events.",
+        "eventsTitle": "Events at {name}",
+        "payNote": "Pay at the gym on the day."
       }
     },
     "contact": {
@@ -2950,6 +2985,24 @@
       "title": "News from your gym",
       "pinned": "Pinned",
       "membersOnly": "Members only"
+    },
+    "events": {
+      "title": "Events",
+      "signUp": "Sign up",
+      "joinWaitlist": "Join the waitlist",
+      "cancel": "Cancel my place",
+      "going": "You’re going",
+      "waiting": "On the waitlist",
+      "came": "You came",
+      "guests": "Guests",
+      "free": "Free",
+      "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+      "full": "Full",
+      "closed": "Sign-ups closed",
+      "membersOnly": "Members only",
+      "signedUp": "You’re in!",
+      "waitlisted": "You’re on the waitlist",
+      "cancelled": "Place cancelled"
     }
   },
   "claims": {
@@ -3621,7 +3674,8 @@
     "notListed": "Your page isn’t listed in the GymPin directory yet. You can still share its link.",
     "tabs": {
       "page": "Page",
-      "posts": "Posts"
+      "posts": "Posts",
+      "events": "Events"
     },
     "amenitiesTitle": "Amenities",
     "amenitiesBody": "Tick what your gym offers. Each shows with an icon on your page.",
@@ -3758,6 +3812,109 @@
       "savedPublished": "Post published",
       "savedScheduled": "Post scheduled",
       "savedDraft": "Draft saved"
+    },
+    "events": {
+      "new": "New event",
+      "empty": "No events here yet.",
+      "when": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "all": "All"
+      },
+      "membersOnly": "Members only",
+      "membersOnlyHint": "Shown on your members’ personal page, not on the public page.",
+      "places": "{taken} of {capacity} places taken",
+      "going": "{count, plural, =0 {Nobody yet} one {# going} other {# going}}",
+      "waitlistCount": "{count} on the waitlist",
+      "free": "Free",
+      "full": "Full",
+      "statuses": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published",
+        "CANCELLED": "Cancelled"
+      },
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "published": "Event published",
+      "savedDraft": "Draft saved",
+      "hasSignups": "People have signed up, so it can’t go back to a draft. Cancel it instead.",
+      "fields": {
+        "title": "Name",
+        "titlePlaceholder": "e.g. Saturday bootcamp in the park",
+        "description": "What it is",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "location": "Where (optional)",
+        "locationPlaceholder": "e.g. Car-free zone, Kigali",
+        "branch": "Branch",
+        "noBranch": "No branch",
+        "capacity": "Places",
+        "noLimit": "No limit",
+        "capacityHint": "People in total, guests included.",
+        "maxGuests": "Guests each person may bring",
+        "price": "Price",
+        "priceHint": "0 = free. Shown only: people pay at the gym.",
+        "deadline": "Sign-ups close (optional)",
+        "deadlineHint": "Empty = when it starts.",
+        "name": "Name",
+        "phone": "Phone",
+        "guests": "Guests"
+      },
+      "cancelledBecause": "Cancelled: {reason}",
+      "deadline": "sign-ups close {when}",
+      "guestsAllowed": "{count, plural, one {# guest each} other {up to # guests each}}",
+      "edit": "Edit",
+      "addCover": "Add cover photo",
+      "changeCover": "Change cover",
+      "deleteDraft": "Delete draft",
+      "deleted": "Draft deleted",
+      "cancelEvent": "Cancel event",
+      "signups": "Sign-ups",
+      "addPerson": "Add someone",
+      "tabs": {
+        "going": "Going ({count})",
+        "waitlist": "Waitlist ({count})",
+        "came": "Came ({count})"
+      },
+      "emptyTab": {
+        "going": "Nobody signed up yet.",
+        "waitlist": "Nobody waiting.",
+        "came": "Nobody marked yet."
+      },
+      "plusGuests": "+{count, plural, one {# guest} other {# guests}}",
+      "sources": {
+        "PUBLIC": "from the gym page",
+        "MEMBER": "member page",
+        "STAFF": "added by staff"
+      },
+      "statusCame": "Came",
+      "statusNoShow": "No-show",
+      "newFace": "Not a member yet",
+      "markCame": "Mark came",
+      "noShow": "No-show",
+      "undo": "Undo",
+      "cancelPlace": "Cancel place",
+      "addAsMember": "Add as member",
+      "cancelTitle": "Cancel {title}?",
+      "cancelBody": "{count, plural, =0 {Nobody has signed up.} one {# sign-up will be cancelled.} other {# sign-ups will be cancelled.}} People who left an email are told why.",
+      "cancelPlaceholder": "Why? e.g. Heavy rain expected",
+      "eventCancelled": "Event cancelled",
+      "addPersonTitle": "Add someone",
+      "addPersonBody": "For people who signed up at the desk or by phone.",
+      "force": "Add even if full or closed",
+      "add": "Add",
+      "added": "{name} added"
     }
+  },
+  "eventCancel": {
+    "title": "Cancel your place",
+    "confirm": "Yes, cancel my place",
+    "done": "Your place at {title} is cancelled.",
+    "invalid": "This link was already used or isn’t valid.",
+    "started": "This event has already started, so the place can’t be cancelled here. Contact the gym.",
+    "missing": "This link is incomplete.",
+    "askGeneric": "Cancel your place at this event? Someone on the waitlist will get it."
   }
 }

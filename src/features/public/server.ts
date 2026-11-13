@@ -6,6 +6,8 @@ import { publicApi } from '@/lib/api/server';
 import type {
   Paginated,
   PublicGymDetail,
+  PublicGymEvent,
+  PublicGymEventDetail,
   PublicGymListItem,
   PublicPromotion,
   PublicGymPost,
@@ -72,4 +74,20 @@ export async function getPublicGymPost(slug: string, id: string) {
   cacheLife('minutes');
   if (!/^[a-z0-9-]{1,80}$/.test(slug) || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   return publicApi<PublicGymPost>(`/public/gyms/${slug}/posts/${id}`);
+}
+
+/** A gym's upcoming events. */
+export async function getPublicGymEvents(slug: string) {
+  'use cache';
+  cacheLife('seconds');
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  return publicApi<PublicGymEvent[]>(`/public/gyms/${slug}/events`);
+}
+
+/** One event (places left change quickly: short cache). */
+export async function getPublicGymEvent(slug: string, id: string) {
+  'use cache';
+  cacheLife('seconds');
+  if (!/^[a-z0-9-]{1,80}$/.test(slug) || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return publicApi<PublicGymEventDetail>(`/public/gyms/${slug}/events/${id}`);
 }
