@@ -1,19 +1,20 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { TriangleAlert } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, TriangleAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 
+import { MonthGrid, monthTitle, shiftMonth } from '@/components/calendar/month-grid';
 import { FormError } from '@/components/form-error';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCan, useMe } from '@/features/auth/queries';
@@ -21,6 +22,7 @@ import { useBranches } from '@/features/branches/queries';
 import { useCreateSessions } from '@/features/classes/queries';
 import { useStaff } from '@/features/staff/queries';
 import { applyServerErrors } from '@/lib/forms';
+import { cn } from '@/lib/utils';
 import { type GymClass, addDays, createClassSessionsSchema, todayInTimezone } from '@/shared';
 
 type FormIn = z.input<typeof createClassSessionsSchema>;
@@ -46,7 +48,13 @@ function countRepeats(from: string, until: string, weekdays: number[]) {
 
 const numberOrUndefined = (v: unknown) => (v === '' || v === null || v === undefined ? undefined : Number(v));
 
-/** Plan one session of a class, or the same time every week until a date. */
+type DaysMode = 'pick' | 'weekly';
+
+/**
+ * Plan sessions of a class: hand-picked days on a small calendar, or every week on some weekdays
+ * until a date; one or more start times each day. Days × times = the sessions created (at most
+ * 100); ones already on the timetable are skipped.
+ */
 export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onClose: () => void }) {
   const t = useTranslations('classes.sessionsForm');
   const tw = useTranslations('classes.weekdays');
@@ -69,21 +77,48 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
   } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(createClassSessionsSchema),
     defaultValues: {
-      date: today,
-      startTime: '18:00',
+      dates: [today],
+      startTimes: ['18:00'],
       trainerId: null,
       branchId: gymClass.branchId,
       notes: '',
     },
   });
-  const [date, repeat] = useWatch({ control, name: ['date', 'repeat'] });
-  const repeating = !!repeat;
-  const count = repeat ? countRepeats(date, repeat.until, repeat.weekdays) : 1;
+  const [mode, setMode] = useState<DaysMode>('pick');
+  const [date, repeat, dates, startTimes] = useWatch({
+    control,
+    name: ['date', 'repeat', 'dates', 'startTimes'],
+  });
+  const times = startTimes ?? [];
+  const days =
+    mode === 'pick'
+      ? (dates?.length ?? 0)
+      : repeat
+        ? countRepeats(date ?? '', repeat.until, repeat.weekdays)
+        : 0;
+  const count = days * times.length;
+
+  const switchMode = (next: DaysMode) => {
+    setMode(next);
+    if (next === 'pick') {
+      setValue('date', undefined);
+      setValue('repeat', undefined);
+      setValue('dates', [today]);
+    } else {
+      setValue('dates', undefined);
+      setValue('date', today);
+      setValue('repeat', { weekdays: [isoWeekday(today)], until: addDays(today, 27) });
+    }
+  };
 
   const submit = handleSubmit(async (values) => {
     try {
       const r = await create.mutateAsync(values);
-      toast.success(t('created', { count: r.created, name: gymClass.name }));
+      toast.success(
+        r.skipped
+          ? t('createdSkipped', { count: r.created, skipped: r.skipped, name: gymClass.name })
+          : t('created', { count: r.created, name: gymClass.name }),
+      );
       onClose();
     } catch (err) {
       applyServerErrors(err, setError);
@@ -121,16 +156,6 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
       >
         <FieldGroup>
           <div className="grid grid-cols-2 gap-4">
-            <Field data-invalid={!!errors.date}>
-              <FieldLabel htmlFor="s-date">{repeating ? t('firstDate') : t('date')}</FieldLabel>
-              <Input id="s-date" type="date" min={today} {...register('date')} />
-              <FieldError errors={[errors.date]} />
-            </Field>
-            <Field data-invalid={!!errors.startTime}>
-              <FieldLabel htmlFor="s-time">{t('startTime')}</FieldLabel>
-              <Input id="s-time" type="time" step={300} {...register('startTime')} />
-              <FieldError errors={[errors.startTime]} />
-            </Field>
             <Field data-invalid={!!errors.durationMinutes}>
               <FieldLabel htmlFor="s-duration">{t('duration')}</FieldLabel>
               <Input
@@ -215,24 +240,41 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
             />
           ) : null}
 
-          <label className="flex items-center gap-3 font-semibold">
-            <Switch
-              checked={repeating}
-              onCheckedChange={(on) =>
-                setValue(
-                  'repeat',
-                  on
-                    ? { weekdays: [isoWeekday(date || today)], until: addDays(date || today, 27) }
-                    : undefined,
-                  { shouldValidate: false },
-                )
-              }
-            />
-            {t('repeat')}
-          </label>
+          <Field>
+            <FieldLabel>{t('days')}</FieldLabel>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={mode}
+              onValueChange={(v) => v && switchMode(v as DaysMode)}
+            >
+              <ToggleGroupItem value="pick" className="px-3">
+                {t('pickDays')}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="weekly" className="px-3">
+                {t('everyWeek')}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </Field>
 
-          {repeat ? (
+          {mode === 'pick' ? (
+            <Controller
+              control={control}
+              name="dates"
+              render={({ field }) => (
+                <Field data-invalid={!!errors.dates || !!errors.date}>
+                  <DayPicker today={today} value={field.value ?? []} onChange={field.onChange} />
+                  <FieldError errors={[errors.dates, errors.date]} />
+                </Field>
+              )}
+            />
+          ) : repeat ? (
             <div className="space-y-4 rounded-xl bg-muted/50 p-3">
+              <Field data-invalid={!!errors.date}>
+                <FieldLabel htmlFor="s-date">{t('firstDate')}</FieldLabel>
+                <Input id="s-date" type="date" min={today} className="w-44" {...register('date')} />
+                <FieldError errors={[errors.date]} />
+              </Field>
               <Controller
                 control={control}
                 name="repeat.weekdays"
@@ -263,19 +305,33 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
               />
               <Field data-invalid={!!errors.repeat?.until}>
                 <FieldLabel htmlFor="s-until">{t('until')}</FieldLabel>
-                <Input id="s-until" type="date" min={date} {...register('repeat.until')} />
-                {count > MAX_SESSIONS || count === 0 ? (
-                  <p className="flex items-center gap-1.5 text-caption font-semibold text-destructive-soft-foreground">
-                    <TriangleAlert className="size-3.5 shrink-0" />
-                    {count > MAX_SESSIONS ? t('tooMany', { max: MAX_SESSIONS }) : t('willCreate', { count })}
-                  </p>
-                ) : (
-                  <FieldDescription>{t('willCreate', { count })}</FieldDescription>
-                )}
+                <Input id="s-until" type="date" min={date} className="w-44" {...register('repeat.until')} />
                 <FieldError errors={[errors.repeat?.until]} />
               </Field>
             </div>
           ) : null}
+
+          <Controller
+            control={control}
+            name="startTimes"
+            render={({ field }) => (
+              <Field data-invalid={!!errors.startTimes || !!errors.startTime}>
+                <FieldLabel>{t('times')}</FieldLabel>
+                <TimeChips value={field.value ?? []} onChange={field.onChange} />
+                <FieldError errors={[errors.startTimes, errors.startTime]} />
+              </Field>
+            )}
+          />
+
+          <p
+            className={cn(
+              'flex items-center gap-1.5 text-body font-semibold',
+              (count === 0 || count > MAX_SESSIONS) && 'text-destructive-soft-foreground',
+            )}
+          >
+            {count === 0 || count > MAX_SESSIONS ? <TriangleAlert className="size-4 shrink-0" /> : null}
+            {count > MAX_SESSIONS ? t('tooMany', { max: MAX_SESSIONS }) : t('willCreate', { count })}
+          </p>
 
           <Field>
             <FieldLabel htmlFor="s-notes">{t('notes')}</FieldLabel>
@@ -285,5 +341,121 @@ export function SessionsDialog({ gymClass, onClose }: { gymClass: GymClass; onCl
         </FieldGroup>
       </form>
     </ResponsiveDialog>
+  );
+}
+
+/** Tap days on a small month calendar to add or remove them (today onwards). */
+function DayPicker({
+  today,
+  value,
+  onChange,
+}: {
+  today: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const t = useTranslations('classes.sessionsForm');
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const picked = new Set(value);
+  return (
+    <div className="space-y-2 rounded-xl p-3 ring-1 ring-border">
+      <div className="flex items-center justify-between">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t('prevMonth')}
+          disabled={month <= today.slice(0, 7)}
+          onClick={() => setMonth(shiftMonth(month, -1))}
+        >
+          <ChevronLeft />
+        </Button>
+        <span className="font-semibold">{monthTitle(month)}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t('nextMonth')}
+          onClick={() => setMonth(shiftMonth(month, 1))}
+        >
+          <ChevronRight />
+        </Button>
+      </div>
+      <MonthGrid
+        month={month}
+        renderDay={(d) => {
+          const on = picked.has(d);
+          const past = d < today;
+          return (
+            <button
+              type="button"
+              disabled={past}
+              aria-pressed={on}
+              onClick={() => onChange(on ? value.filter((x) => x !== d) : [...value, d].sort())}
+              className={cn(
+                'grid aspect-square w-full place-items-center rounded-lg text-caption tabular-nums transition-colors',
+                on ? 'bg-primary font-bold text-primary-foreground' : 'hover:bg-muted',
+                d === today && !on && 'ring-1 ring-primary',
+                past && 'opacity-30',
+              )}
+            >
+              {Number(d.slice(8))}
+            </button>
+          );
+        }}
+      />
+      <p className="text-caption text-muted-foreground">{t('daysPicked', { count: value.length })}</p>
+    </div>
+  );
+}
+
+/** Start times as chips; "+ Add time" adds another (up to 6). */
+function TimeChips({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const t = useTranslations('classes.sessionsForm');
+  const [draft, setDraft] = useState('');
+  const add = () => {
+    if (/^\d{2}:\d{2}$/.test(draft) && !value.includes(draft)) onChange([...value, draft].sort());
+    setDraft('');
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {value.map((time) => (
+        <span
+          key={time}
+          className="inline-flex h-8 items-center gap-1 rounded-full bg-accent pr-1 pl-3 font-semibold tabular-nums"
+        >
+          {time}
+          <button
+            type="button"
+            aria-label={t('removeTime', { time })}
+            className="grid size-6 place-items-center rounded-full hover:bg-background"
+            onClick={() => onChange(value.filter((x) => x !== time))}
+          >
+            <X className="size-3.5" />
+          </button>
+        </span>
+      ))}
+      {value.length < 6 ? (
+        <span className="inline-flex items-center gap-1">
+          <Input
+            type="time"
+            step={300}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                add();
+              }
+            }}
+            className="h-8 w-28"
+            aria-label={t('newTime')}
+          />
+          <Button type="button" size="sm" variant="outline" disabled={!draft} onClick={add}>
+            <Plus data-icon="inline-start" /> {t('addTime')}
+          </Button>
+        </span>
+      ) : null}
+    </div>
   );
 }

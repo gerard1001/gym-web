@@ -94,12 +94,43 @@ export function useSessionMutations(sessionId: string) {
       onSuccess: invalidate,
     }),
     attend: useMutation({
-      mutationFn: (bookingId: string) => classesApi.attend(sessionId, bookingId),
+      mutationFn: ({ bookingId, override }: { bookingId: string; override?: { reason: string } }) =>
+        classesApi.attend(sessionId, bookingId, override ? { override } : {}),
       onSuccess: invalidateVisits,
     }),
     noShow: useMutation({
       mutationFn: (bookingId: string) => classesApi.noShow(sessionId, bookingId),
       onSuccess: invalidate,
+    }),
+  };
+}
+
+/**
+ * Booking actions when the session varies per row (the member calendar): Came, No-show, Cancel.
+ * Came checks the member in too, so visits, the member and the calendar refresh.
+ */
+export function useBookingActions() {
+  const qc = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: classKeys.all }),
+      qc.invalidateQueries({ queryKey: attendanceKeys.all }),
+      qc.invalidateQueries({ queryKey: memberKeys.all }),
+    ]);
+  type Ids = { sessionId: string; bookingId: string };
+  return {
+    attend: useMutation({
+      mutationFn: ({ sessionId, bookingId, override }: Ids & { override?: { reason: string } }) =>
+        classesApi.attend(sessionId, bookingId, override ? { override } : {}),
+      onSuccess: refresh,
+    }),
+    noShow: useMutation({
+      mutationFn: ({ sessionId, bookingId }: Ids) => classesApi.noShow(sessionId, bookingId),
+      onSuccess: refresh,
+    }),
+    cancel: useMutation({
+      mutationFn: ({ sessionId, bookingId }: Ids) => classesApi.cancelBooking(sessionId, bookingId),
+      onSuccess: refresh,
     }),
   };
 }

@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { ArchivedBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -38,19 +39,22 @@ import { useCan } from '@/features/auth/queries';
 import { useClasses, useSaveClass } from '@/features/classes/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { cn } from '@/lib/utils';
-import type { GymClass } from '@/shared';
+import type { GymClass, GymClassListItem } from '@/shared';
 
 import { ClassDialog } from './class-dialog';
 import { SessionsDialog } from './sessions-dialog';
 
 export function ClassesList({ onCreate }: { onCreate?: () => void }) {
   const t = useTranslations('classes');
+  const tc = useTranslations('common');
   const canManage = useCan('classes.manage');
   const [archived, setArchived] = useState(false);
   const { data: classes, isPending, isFetching } = useClasses(archived);
   const save = useSaveClass();
   const [editing, setEditing] = useState<GymClass | null>(null);
   const [planning, setPlanning] = useState<GymClass | null>(null);
+  // archiving cancels the class's upcoming sessions and their bookings, so it is confirmed first
+  const [archiving, setArchiving] = useState<GymClassListItem | null>(null);
 
   const setStatus = (c: GymClass, status: 'ACTIVE' | 'ARCHIVED') =>
     save.mutate(
@@ -137,7 +141,9 @@ export function ClassesList({ onCreate }: { onCreate?: () => void }) {
                           <DropdownMenuItem onSelect={() => setEditing(c)}>
                             <Pencil /> {t('edit')}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => setStatus(c, isArchived ? 'ACTIVE' : 'ARCHIVED')}>
+                          <DropdownMenuItem
+                            onSelect={() => (isArchived ? setStatus(c, 'ACTIVE') : setArchiving(c))}
+                          >
                             {isArchived ? <ArchiveRestore /> : <Archive />}{' '}
                             {isArchived ? t('restore') : t('archive')}
                           </DropdownMenuItem>
@@ -153,6 +159,35 @@ export function ClassesList({ onCreate }: { onCreate?: () => void }) {
       )}
       {editing ? <ClassDialog gymClass={editing} onClose={() => setEditing(null)} /> : null}
       {planning ? <SessionsDialog gymClass={planning} onClose={() => setPlanning(null)} /> : null}
+      {archiving ? (
+        <ResponsiveDialog
+          open
+          onOpenChange={(o) => !o && setArchiving(null)}
+          title={t('archiveTitle', { name: archiving.name })}
+          description={
+            archiving.upcomingSessions
+              ? t('archiveBody', { count: archiving.upcomingSessions })
+              : t('archiveBodyNone')
+          }
+          footer={
+            <>
+              <ResponsiveDialogClose>
+                <Button variant="outline">{tc('cancel')}</Button>
+              </ResponsiveDialogClose>
+              <Button
+                variant="destructive"
+                loading={save.isPending}
+                onClick={() => {
+                  setStatus(archiving, 'ARCHIVED');
+                  setArchiving(null);
+                }}
+              >
+                {t('archiveConfirm')}
+              </Button>
+            </>
+          }
+        />
+      ) : null}
     </div>
   );
 }

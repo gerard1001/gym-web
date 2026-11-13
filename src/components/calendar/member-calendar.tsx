@@ -20,6 +20,7 @@ export type Day = MemberCalendar['days'][number];
 export type Membership = MemberCalendar['memberships'][number];
 export type Freeze = MemberCalendar['freezes'][number];
 export type Visit = MemberCalendar['visits'][number];
+export type ClassEntry = MemberCalendar['classes'][number];
 
 /** The freeze (if any) a day falls in. */
 export function freezeFor(data: MemberCalendar, date: string): Freeze | undefined {
@@ -42,6 +43,8 @@ export type CalendarActions = {
   dayActions?: (ctx: DayContext) => React.ReactNode;
   /** Next to each visit in a day's popover (e.g. remove a visit entered by mistake). */
   visitAction?: (visit: Visit, close: () => void) => React.ReactNode;
+  /** Next to each class booking in a day's popover (Came / Cancel…). */
+  classAction?: (booking: ClassEntry, close: () => void) => React.ReactNode;
   /** Payments link to their receipt. */
   paymentHref?: (paymentId: string) => Route;
   /** "Select days" mode: tap a first and a last day, then act on the range. */
@@ -416,9 +419,13 @@ function DayDetails({
       {classes.length ? (
         <ul className="space-y-1 text-caption">
           {classes.map((c) => (
-            <li key={c.id} className="flex items-center gap-1.5">
+            <li key={c.id} className="flex flex-wrap items-center gap-1.5">
               <CalendarDays className="size-3.5 text-muted-foreground" />
               <span className="tabular-nums">{formatTime(c.startsAt, timeZone)}</span> {c.className}
+              {c.status !== 'BOOKED' ? (
+                <span className="text-muted-foreground">· {t(`booking.${c.status}`)}</span>
+              ) : null}
+              {actions.classAction ? actions.classAction(c, close) : null}
             </li>
           ))}
         </ul>

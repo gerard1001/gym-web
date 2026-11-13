@@ -3,6 +3,7 @@
 import { CalendarPlus, DoorOpen, LogIn, Pencil, ShoppingBag, Snowflake, Sun, Trash2, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -23,6 +24,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAddPastVisit, useCheckIn, useVoidVisit } from '@/features/attendance/queries';
+import { useBookingActions } from '@/features/classes/queries';
 import { useMemberCalendar } from '@/features/members/queries';
 import { useCanAct } from '@/features/saas/queries';
 import { useChangeMembership, useUnfreezeDays } from '@/features/subscriptions/queries';
@@ -57,6 +59,7 @@ export function MemberCalendar({
   timeZone: string;
 }) {
   const t = useTranslations('calendar.actions');
+  const router = useRouter();
   const [mode, setMode] = useState<CalendarMode>('month');
   const [month, setMonth] = useState(today.slice(0, 7));
   const [year, setYear] = useState(today.slice(0, 4));
@@ -70,6 +73,8 @@ export function MemberCalendar({
   const canAddVisit = useCanAct('checkin', 'attendance.override');
   const change = useChangeMembership();
   const checkIn = useCheckIn();
+  const booking = useBookingActions();
+  const canBook = useCanAct('classes', 'classes.book');
 
   const item = (icon: React.ReactNode, label: string, onClick: () => void, busy = false) => (
     <Button variant="ghost" size="sm" className="justify-start" loading={busy} onClick={onClick}>
@@ -182,6 +187,52 @@ export function MemberCalendar({
   const actions: CalendarActions = {
     dayActions,
     paymentHref: (id) => `/payments/${id}/receipt` as Route,
+    classAction: canBook
+      ? (c, close) => {
+          if (c.status !== 'BOOKED') return null;
+          const ids = { sessionId: c.sessionId, bookingId: c.id };
+          const link = (label: string, onClick: () => void) => (
+            <button
+              type="button"
+              className="text-caption font-semibold text-link underline"
+              onClick={onClick}
+            >
+              {label}
+            </button>
+          );
+          return (
+            <span className="ml-auto inline-flex gap-2">
+              {c.date <= today
+                ? link(t('came'), () =>
+                    booking.attend.mutate(ids, {
+                      onSuccess: (r) => {
+                        close();
+                        if (r.checkIn?.outcome === 'REFUSED')
+                          // the session page has "Let in anyway" for staff who may override
+                          toast.error(t('refused', { reason: r.checkIn.message }), {
+                            action: {
+                              label: t('openSession'),
+                              onClick: () => router.push(`/classes/sessions/${c.sessionId}`),
+                            },
+                          });
+                        else toast.success(t('cameDone'));
+                      },
+                      onError: (e) => toast.error(errorMessage(e)),
+                    }),
+                  )
+                : link(t('cancelBooking'), () =>
+                    booking.cancel.mutate(ids, {
+                      onSuccess: () => {
+                        close();
+                        toast.success(t('bookingCancelled'));
+                      },
+                      onError: (e) => toast.error(errorMessage(e)),
+                    }),
+                  )}
+            </span>
+          );
+        }
+      : undefined,
     visitAction: canCheckIn
       ? (v, close) => (
           <button

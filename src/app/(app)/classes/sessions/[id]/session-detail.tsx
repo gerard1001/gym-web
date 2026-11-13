@@ -30,6 +30,7 @@ import { BookingStatusBadge } from '@/components/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -64,7 +65,10 @@ export function SessionDetail() {
   const m = useSessionMutations(id);
   const [editing, setEditing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [refused, setRefused] = useState<CheckInResponse | null>(null);
+  // the last Came the door refused: who, why, and which booking (to retry with an override)
+  const [refused, setRefused] = useState<{ checkIn: CheckInResponse; booking: Booking } | null>(null);
+  const [overrideReason, setOverrideReason] = useState('');
+  const canOverride = useCan('attendance.override');
   const [showCancelled, setShowCancelled] = useState(false);
 
   if (isPending || !s) return <Skeleton className="h-[32rem] rounded-2xl" />;
@@ -79,23 +83,27 @@ export function SessionDetail() {
   const gone = s.bookings.filter((b) => b.status === 'CANCELLED');
   const bookedIds = new Set(s.bookings.filter((b) => b.status !== 'CANCELLED').map((b) => b.member.id));
 
-  const attend = (b: Booking) =>
-    m.attend.mutate(b.id, {
-      onSuccess: (r) => {
-        if (r.checkIn?.outcome === 'REFUSED') {
-          setRefused(r.checkIn);
-          toast.error(t('attendRefused', { name: b.member.fullName }));
-        } else {
-          setRefused(null);
-          toast.success(
-            r.checkIn
-              ? t('attendedCheckedIn', { name: b.member.fullName })
-              : t('attended', { name: b.member.fullName }),
-          );
-        }
+  const attend = (b: Booking, override?: { reason: string }) =>
+    m.attend.mutate(
+      { bookingId: b.id, override },
+      {
+        onSuccess: (r) => {
+          if (r.checkIn?.outcome === 'REFUSED') {
+            setRefused({ checkIn: r.checkIn, booking: b });
+            toast.error(t('attendRefused', { name: b.member.fullName }));
+          } else {
+            setRefused(null);
+            setOverrideReason('');
+            toast.success(
+              r.checkIn
+                ? t('attendedCheckedIn', { name: b.member.fullName })
+                : t('attended', { name: b.member.fullName }),
+            );
+          }
+        },
+        onError: (err) => toast.error(errorMessage(err)),
       },
-      onError: (err) => toast.error(errorMessage(err)),
-    });
+    );
   const run = (mutation: typeof m.noShow | typeof m.cancelBooking, b: Booking, done: string) =>
     mutation.mutate(b.id, {
       onSuccess: () => toast.success(done),
@@ -104,7 +112,7 @@ export function SessionDetail() {
 
   const row = (b: Booking) => {
     const busy =
-      (m.attend.isPending && m.attend.variables === b.id) ||
+      (m.attend.isPending && m.attend.variables?.bookingId === b.id) ||
       (m.noShow.isPending && m.noShow.variables === b.id) ||
       (m.cancelBooking.isPending && m.cancelBooking.variables === b.id);
     return (
@@ -225,10 +233,29 @@ export function SessionDetail() {
       {refused ? (
         <Alert variant="destructive">
           <DoorOpen />
-          <AlertTitle>{t('refusedTitle', { name: refused.member.fullName })}</AlertTitle>
-          <AlertDescription>
-            <p>{refused.message}</p>
-            <Button asChild size="sm" variant="outline" className="mt-2">
+          <AlertTitle>{t('refusedTitle', { name: refused.checkIn.member.fullName })}</AlertTitle>
+          <AlertDescription className="space-y-2">
+            <p>{refused.checkIn.message}</p>
+            {canOverride && refused.checkIn.canOverride ? (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  value={overrideReason}
+                  onChange={(e) => setOverrideReason(e.target.value)}
+                  placeholder={t('overridePlaceholder')}
+                  aria-label={t('overridePlaceholder')}
+                  className="bg-card sm:max-w-xs"
+                />
+                <Button
+                  size="sm"
+                  disabled={overrideReason.trim().length < 3}
+                  loading={m.attend.isPending}
+                  onClick={() => attend(refused.booking, { reason: overrideReason.trim() })}
+                >
+                  {t('letInAnyway')}
+                </Button>
+              </div>
+            ) : null}
+            <Button asChild size="sm" variant="outline">
               <Link href="/attendance">{t('openDesk')}</Link>
             </Button>
           </AlertDescription>

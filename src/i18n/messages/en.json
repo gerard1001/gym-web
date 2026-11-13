@@ -1748,13 +1748,24 @@
       "repeat": "Repeat every week",
       "weekdays": "On",
       "until": "Until",
-      "willCreate": "{count, plural, =0 {No sessions on those days} one {Creates # session} other {Creates # sessions}}",
-      "tooMany": "That's more than {max} sessions. Pick an earlier end date.",
+      "willCreate": "{count, plural, =0 {No sessions yet: pick days and a time} one {# session will be created} other {# sessions will be created}}",
+      "tooMany": "That’s more than {max} sessions. Pick fewer days or times.",
       "notes": "Notes",
       "submit": "{count, plural, one {Add session} other {Add # sessions}}",
       "created": "{count, plural, one {# {name} session added} other {# {name} sessions added}}",
       "editTitle": "Edit {name} session",
-      "updated": "Session updated"
+      "updated": "Session updated",
+      "days": "Days",
+      "pickDays": "Pick days",
+      "everyWeek": "Every week",
+      "times": "Start times",
+      "addTime": "Add time",
+      "newTime": "New start time",
+      "removeTime": "Remove {time}",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "daysPicked": "{count, plural, =0 {Tap the days to add sessions} one {# day picked} other {# days picked}}",
+      "createdSkipped": "{count, plural, one {# {name} session added} other {# {name} sessions added}}; {skipped} already on the timetable"
     },
     "timetable": {
       "prevWeek": "Previous week",
@@ -1813,7 +1824,9 @@
       "cancelTitle": "Cancel this {name} session?",
       "cancelBody": "{count, plural, =0 {Nobody is booked.} one {# person is booked or waiting; let them know.} other {# people are booked or waiting; let them know.}}",
       "cancelReason": "Reason, e.g. Trainer is sick",
-      "sessionCancelled": "Session cancelled"
+      "sessionCancelled": "Session cancelled",
+      "letInAnyway": "Let in anyway",
+      "overridePlaceholder": "Why let them in? e.g. Paid cash today"
     },
     "book": {
       "title": "Book a member",
@@ -1833,7 +1846,11 @@
       "past": "Past",
       "empty": "No class bookings.",
       "cancelledSession": "Session cancelled"
-    }
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "Its {count, plural, one {# upcoming session} other {# upcoming sessions}} and their bookings will be cancelled. Past sessions stay in the history.",
+    "archiveBodyNone": "It has no upcoming sessions. Past sessions stay in the history.",
+    "archiveConfirm": "Archive"
   },
   "tasks": {
     "title": "Tasks",
@@ -3440,7 +3457,19 @@
       "time": "Time they came",
       "reason": "Reason",
       "addVisitPlaceholder": "e.g. Power cut, from the paper list",
-      "done": "Done"
+      "done": "Done",
+      "came": "Came",
+      "cameDone": "Marked as came",
+      "cancelBooking": "Cancel",
+      "bookingCancelled": "Booking cancelled",
+      "openSession": "Open session"
+    },
+    "booking": {
+      "BOOKED": "Booked",
+      "ATTENDED": "Came",
+      "NO_SHOW": "No-show",
+      "CANCELLED": "Cancelled",
+      "WAITLISTED": "Waiting list"
     }
   },
   "renewals": {
