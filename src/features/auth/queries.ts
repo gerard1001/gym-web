@@ -4,7 +4,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 
 import type { Permission } from '@/shared';
 
-import { authApi } from './api';
+import { type AcceptInvitationInput, authApi } from './api';
 import { authKeys } from './keys';
 
 export { authKeys };
@@ -125,7 +125,11 @@ export function useInvitation(token: string) {
 export function useAcceptInvitation(token: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { fullName?: string; password: string }) => authApi.acceptInvitation(token, body),
+    mutationFn: (body: AcceptInvitationInput) => authApi.acceptInvitation(token, body),
     onSuccess: () => qc.clear(),
   });
+}
+
+export function useSendInvitationCode(token: string) {
+  return useMutation({ mutationFn: () => authApi.sendInvitationCode(token) });
 }

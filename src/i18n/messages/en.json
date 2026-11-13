@@ -242,9 +242,21 @@
     "newAccount": "Create your account for {email}.",
     "submit": "Join {gym}",
     "invalidTitle": "This invitation can't be used",
-    "invalidBody": "It may have expired, been revoked or already accepted. Ask the gym to send a new one.",
+    "invalidBody": "It may have expired (invitations last 3 days), been revoked or already used. Ask the gym to send a new one.",
     "signIn": "Go to sign in",
-    "forgot": "Forgot your password?"
+    "forgot": "Forgot your password?",
+    "continue": "Continue",
+    "codeTitle": "Check your email",
+    "codeBody": "We emailed a 6-digit code to {email}. It works for 15 minutes.",
+    "code": "Code",
+    "codeHint": "Not there? Check spam or promotions.",
+    "back": "Change details",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {seconds}s",
+    "errors": {
+      "TOO_MANY_CODES": "Too many codes were sent for this invitation. Ask the gym to send you a new invitation.",
+      "EMAIL_FAILED": "We couldn’t send the email just now. Try again in a minute, or ask the gym for help."
+    }
   },
   "selectGym": {
     "title": "Choose a gym",
