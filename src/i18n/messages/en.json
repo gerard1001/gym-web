@@ -1271,15 +1271,6 @@
       "body": "Shown on each member’s personal page, so they can pay by MoMo, Airtel Money or bank and tell you the transaction ID.",
       "enabled": "Members can send “I paid”",
       "enabledHint": "Their claims land in Payments to confirm. Nothing is recorded until staff confirm it.",
-      "momoPayCode": "MoMo Pay code",
-      "momoNumber": "MoMo number",
-      "registeredName": "Registered name",
-      "airtelNumber": "Airtel Money number",
-      "bankName": "Bank",
-      "bankAccount": "Account number",
-      "bankAccountName": "Account name",
-      "note": "Note for members",
-      "notePlaceholder": "e.g. Put your member number as the reference",
       "needOne": "Add at least one way to pay.",
       "save": "Save payment details",
       "saved": "Payment details saved"
@@ -1575,7 +1566,7 @@
     "todayTitle": "Today",
     "result": "Show",
     "results": {
-      "all": "Everything",
+      "all": "All check-ins",
       "allowed": "Let in",
       "refused": "Turned away",
       "voided": "Undone"
@@ -3316,6 +3307,55 @@
     },
     "billing": {
       "status": "Trial: free until the date shown.\nActive: paid.\nOverdue: an invoice is late.\nUnpaid after grace days: some features are paused until you pay.\nEnded: pick a plan to continue.\nYour data is always kept."
+    }
+  },
+  "payToForm": {
+    "momo": "MTN MoMo",
+    "momoHint": "Fill in the pay code, the number, or both.",
+    "airtel": "Airtel Money",
+    "bank": "Bank transfer",
+    "momoPayCode": {
+      "label": "MoMo Pay code",
+      "hint": "Payers dial *182*8*1*code#."
+    },
+    "momoPayCodeName": {
+      "label": "Merchant name",
+      "placeholder": "e.g. KIGALI FITNESS",
+      "hint": "The name payers see after dialling the code, so they know it’s you."
+    },
+    "momoNumber": {
+      "label": "MoMo number"
+    },
+    "momoName": {
+      "label": "Name on this number",
+      "placeholder": "e.g. Jean Uwase"
+    },
+    "airtelNumber": {
+      "label": "Airtel Money number"
+    },
+    "airtelName": {
+      "label": "Name on this number",
+      "placeholder": "e.g. Jean Uwase"
+    },
+    "bankName": {
+      "label": "Bank",
+      "placeholder": "e.g. Bank of Kigali"
+    },
+    "bankAccount": {
+      "label": "Account number",
+      "placeholder": "e.g. 00040-0012345-67"
+    },
+    "bankAccountName": {
+      "label": "Account name",
+      "placeholder": "e.g. Kigali Fitness Ltd"
+    },
+    "note": {
+      "members": "Note for members",
+      "gyms": "Note for gyms"
+    },
+    "notePlaceholder": {
+      "members": "e.g. Put your member number as the reference",
+      "gyms": "e.g. Put your gym name as the reference"
     }
   }
 }

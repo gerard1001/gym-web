@@ -7,20 +7,11 @@ import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
-import { PhoneInput } from '@/components/phone-input';
+import { PayToFields } from '@/components/pay-to-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
 import { useUpdateTenant } from '@/features/tenant/queries';
 import { formatPhone } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
@@ -45,6 +36,7 @@ export function PaymentDetailsCard({ settings: s }: { settings: TenantSettings }
     defaultValues: {
       enabled: d?.enabled ?? false,
       momoPayCode: d?.momoPayCode ?? '',
+      momoPayCodeName: d?.momoPayCodeName ?? '',
       momoNumber: d?.momoNumber ? formatPhone(d.momoNumber) : '',
       momoName: d?.momoName ?? '',
       airtelNumber: d?.airtelNumber ? formatPhone(d.airtelNumber) : '',
@@ -102,51 +94,12 @@ export function PaymentDetailsCard({ settings: s }: { settings: TenantSettings }
                 </Field>
               )}
             />
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field data-invalid={!!errors.momoPayCode}>
-                <FieldLabel htmlFor="pt-code">{t('momoPayCode')}</FieldLabel>
-                <Input id="pt-code" inputMode="numeric" placeholder="123456" {...register('momoPayCode')} />
-                <FieldError errors={[errors.momoPayCode]} />
-              </Field>
-              <Field data-invalid={!!errors.momoNumber}>
-                <FieldLabel htmlFor="pt-momo">{t('momoNumber')}</FieldLabel>
-                <PhoneInput id="pt-momo" {...register('momoNumber')} />
-                <FieldError errors={[errors.momoNumber]} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="pt-momo-name">{t('registeredName')}</FieldLabel>
-                <Input id="pt-momo-name" {...register('momoName')} />
-              </Field>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-              <Field data-invalid={!!errors.airtelNumber}>
-                <FieldLabel htmlFor="pt-airtel">{t('airtelNumber')}</FieldLabel>
-                <PhoneInput id="pt-airtel" placeholder="734 123 456" {...register('airtelNumber')} />
-                <FieldError errors={[errors.airtelNumber]} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="pt-airtel-name">{t('registeredName')}</FieldLabel>
-                <Input id="pt-airtel-name" {...register('airtelName')} />
-              </Field>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field>
-                <FieldLabel htmlFor="pt-bank">{t('bankName')}</FieldLabel>
-                <Input id="pt-bank" placeholder="e.g. Bank of Kigali" {...register('bankName')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="pt-account">{t('bankAccount')}</FieldLabel>
-                <Input id="pt-account" {...register('bankAccount')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="pt-account-name">{t('bankAccountName')}</FieldLabel>
-                <Input id="pt-account-name" {...register('bankAccountName')} />
-              </Field>
-            </div>
-            <Field>
-              <FieldLabel htmlFor="pt-note">{t('note')}</FieldLabel>
-              <Textarea id="pt-note" rows={2} placeholder={t('notePlaceholder')} {...register('note')} />
-            </Field>
+            <PayToFields
+              idPrefix="pt"
+              audience="members"
+              register={(name) => register(name)}
+              error={(name) => errors[name]}
+            />
             {enabled && nothingToPayTo ? (
               <p className="text-caption font-semibold text-warning-soft-foreground">{t('needOne')}</p>
             ) : null}

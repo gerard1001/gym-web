@@ -39,9 +39,12 @@ export function AttendanceLog({
   showDay = false,
   showMember = true,
   onPage,
+  toolbar,
 }: {
   query: AttendanceListQuery;
   title: React.ReactNode;
+  /** Filters shown under the title, inside the card (day, branch, result…). */
+  toolbar?: React.ReactNode;
   /** Show the day next to the time (lists spanning several days). */
   showDay?: boolean;
   showMember?: boolean;
@@ -59,23 +62,26 @@ export function AttendanceLog({
 
   return (
     <Card>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-        <CardTitle>{title}</CardTitle>
-        {data ? (
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="success" className="h-7">
-              {t('visits', { count: data.totals.visits })}
-            </Badge>
-            <Badge variant="secondary" className="h-7">
-              {t('members', { count: data.totals.members })}
-            </Badge>
-            {data.totals.refused ? (
-              <Badge variant="destructive" className="h-7">
-                {t('refusedCount', { count: data.totals.refused })}
+      <CardHeader className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle>{title}</CardTitle>
+          {data ? (
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="success" className="h-7">
+                {t('visits', { count: data.totals.visits })}
               </Badge>
-            ) : null}
-          </div>
-        ) : null}
+              <Badge variant="secondary" className="h-7">
+                {t('members', { count: data.totals.members })}
+              </Badge>
+              {data.totals.refused ? (
+                <Badge variant="destructive" className="h-7">
+                  {t('refusedCount', { count: data.totals.refused })}
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {toolbar}
       </CardHeader>
       <CardContent className={cn('transition-opacity', isFetching && 'opacity-60')}>
         {isPending || !data ? (
@@ -96,8 +102,8 @@ export function AttendanceLog({
               {data.items.map((a) => {
                 const voided = !!a.voidedAt;
                 return (
-                  <li key={a.id} className={cn('flex items-center gap-3 py-2.5', voided && 'opacity-60')}>
-                    <span className="w-14 shrink-0 text-right tabular-nums">
+                  <li key={a.id} className={cn('flex items-start gap-3 py-3', voided && 'opacity-60')}>
+                    <span className="w-14 shrink-0 pt-0.5 text-right tabular-nums">
                       {showDay ? (
                         <span className="block text-caption text-muted-foreground">
                           {formatDayShort(
@@ -121,7 +127,7 @@ export function AttendanceLog({
                           {a.member.fullName}
                         </Link>
                       ) : null}
-                      <p className="truncate text-caption text-muted-foreground">
+                      <p className="text-caption text-pretty text-muted-foreground">
                         {voided
                           ? t('voided', { reason: a.voidReason ?? '' })
                           : a.overrideReason

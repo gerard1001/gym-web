@@ -75,84 +75,91 @@ export function AttendancePage() {
         />
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        {canCheckIn ? <CheckInDesk branchId={deskBranch ?? undefined} /> : null}
+      {canCheckIn ? <CheckInDesk branchId={deskBranch ?? undefined} /> : null}
 
-        <div className={canCheckIn ? 'min-w-0 space-y-3' : 'min-w-0 space-y-3 lg:col-span-2'}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('prevDay')}
-              onClick={() => setDate(addDays(date, -1))}
-            >
-              <ChevronLeft />
-            </Button>
-            <Input
-              type="date"
-              className="w-44"
-              max={today}
-              aria-label={t('day')}
-              value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-            />
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('nextDay')}
-              disabled={date >= today}
-              onClick={() => setDate(addDays(date, 1))}
-            >
-              <ChevronRight />
-            </Button>
-            {date !== today ? (
-              <Button variant="ghost" onClick={() => setDate(today)}>
-                {t('today')}
-              </Button>
-            ) : null}
-            {branches.length > 1 ? (
-              <Select
-                value={params.branch || 'any'}
-                onValueChange={(v) => void setParams({ branch: v === 'any' ? null : v, page: null })}
+      <AttendanceLog
+        title={date === today ? t('todayTitle') : formatDate(date)}
+        query={{ from: date, to: date, branchId, result: params.result, page: params.page, pageSize: 50 }}
+        onPage={(page) => void setParams({ page: page === 1 ? null : page })}
+        toolbar={
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            {/* the day: ‹ date › (Today) */}
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t('prevDay')}
+                onClick={() => setDate(addDays(date, -1))}
               >
-                <SelectTrigger className="w-full sm:w-48" aria-label={t('branch')}>
+                <ChevronLeft />
+              </Button>
+              <Input
+                type="date"
+                className="w-40"
+                max={today}
+                aria-label={t('day')}
+                value={date}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t('nextDay')}
+                disabled={date >= today}
+                onClick={() => setDate(addDays(date, 1))}
+              >
+                <ChevronRight />
+              </Button>
+              {date !== today ? (
+                <Button variant="ghost" onClick={() => setDate(today)}>
+                  {t('today')}
+                </Button>
+              ) : null}
+            </div>
+            {/* what to show */}
+            <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex">
+              {branches.length > 1 ? (
+                <Select
+                  value={params.branch || 'any'}
+                  onValueChange={(v) => void setParams({ branch: v === 'any' ? null : v, page: null })}
+                >
+                  <SelectTrigger className="w-full sm:w-44" aria-label={t('branch')}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="any">{t('allBranches')}</SelectItem>
+                    {branches.map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : null}
+              <Select
+                value={params.result}
+                onValueChange={(v) =>
+                  void setParams({ result: v === 'all' ? null : (v as (typeof RESULTS)[number]), page: null })
+                }
+              >
+                <SelectTrigger
+                  className={branches.length > 1 ? 'w-full sm:w-40' : 'col-span-2 w-full sm:w-40'}
+                  aria-label={t('result')}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="any">{t('allBranches')}</SelectItem>
-                  {branches.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name}
+                  {RESULTS.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {t(`results.${r}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-            ) : null}
-            <Select
-              value={params.result}
-              onValueChange={(v) =>
-                void setParams({ result: v === 'all' ? null : (v as (typeof RESULTS)[number]), page: null })
-              }
-            >
-              <SelectTrigger className="w-40 sm:ml-auto" aria-label={t('result')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {RESULTS.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {t(`results.${r}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            </div>
           </div>
-          <AttendanceLog
-            title={date === today ? t('todayTitle') : formatDate(date)}
-            query={{ from: date, to: date, branchId, result: params.result, page: params.page, pageSize: 50 }}
-            onPage={(page) => void setParams({ page: page === 1 ? null : page })}
-          />
-        </div>
-      </div>
+        }
+      />
     </div>
   );
 }

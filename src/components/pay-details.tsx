@@ -84,8 +84,8 @@ export function PayDetails({
             </Button>
             <CopyButton value={payTo.momoPayCode!} label={t('momoCode')} />
           </div>
-          {payTo.momoName ? (
-            <p className="text-caption text-muted-foreground">{t('name', { name: payTo.momoName })}</p>
+          {payTo.momoPayCodeName ? (
+            <p className="text-caption text-muted-foreground">{t('name', { name: payTo.momoPayCodeName })}</p>
           ) : null}
         </div>
       ) : null}

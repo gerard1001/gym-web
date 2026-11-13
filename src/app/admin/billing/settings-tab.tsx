@@ -8,7 +8,7 @@ import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
 import { HelpTip } from '@/components/help-tip';
-import { PhoneInput } from '@/components/phone-input';
+import { PayToFields } from '@/components/pay-to-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,7 +16,6 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/c
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import {
   useAdminSaasMutations,
   useAdminSaasPlans,
@@ -49,7 +48,6 @@ export function SettingsTab() {
 
 function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
   const t = useTranslations('admin.settings');
-  const tp = useTranslations('settings.payTo');
   const th = useTranslations('help.admin');
   const plans = useAdminSaasPlans();
   const { saveSettings } = useAdminSaasMutations();
@@ -66,6 +64,7 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
       restrictions: settings.restrictions,
       payTo: {
         momoPayCode: p.momoPayCode ?? '',
+        momoPayCodeName: p.momoPayCodeName ?? '',
         momoNumber: p.momoNumber ? formatPhone(p.momoNumber) : '',
         momoName: p.momoName ?? '',
         airtelNumber: p.airtelNumber ? formatPhone(p.airtelNumber) : '',
@@ -154,42 +153,12 @@ function SettingsForm({ settings }: { settings: SaasSettingsInfo }) {
           <CardDescription>{t('payToBody')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <FieldGroup className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="pt-code">{tp('momoPayCode')}</FieldLabel>
-              <Input id="pt-code" inputMode="numeric" {...register('payTo.momoPayCode')} />
-            </Field>
-            <Field data-invalid={!!errors.payTo?.momoNumber}>
-              <FieldLabel htmlFor="pt-momo">{tp('momoNumber')}</FieldLabel>
-              <PhoneInput id="pt-momo" {...register('payTo.momoNumber')} />
-              <FieldError errors={[errors.payTo?.momoNumber]} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="pt-momo-name">{tp('registeredName')}</FieldLabel>
-              <Input id="pt-momo-name" {...register('payTo.momoName')} />
-            </Field>
-            <Field data-invalid={!!errors.payTo?.airtelNumber}>
-              <FieldLabel htmlFor="pt-airtel">{tp('airtelNumber')}</FieldLabel>
-              <PhoneInput id="pt-airtel" placeholder="734 123 456" {...register('payTo.airtelNumber')} />
-              <FieldError errors={[errors.payTo?.airtelNumber]} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="pt-bank">{tp('bankName')}</FieldLabel>
-              <Input id="pt-bank" {...register('payTo.bankName')} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="pt-acct">{tp('bankAccount')}</FieldLabel>
-              <Input id="pt-acct" {...register('payTo.bankAccount')} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="pt-acct-name">{tp('bankAccountName')}</FieldLabel>
-              <Input id="pt-acct-name" {...register('payTo.bankAccountName')} />
-            </Field>
-            <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="pt-note">{tp('note')}</FieldLabel>
-              <Textarea id="pt-note" rows={2} {...register('payTo.note')} />
-            </Field>
-          </FieldGroup>
+          <PayToFields
+            idPrefix="gp"
+            audience="gyms"
+            register={(name) => register(`payTo.${name}`)}
+            error={(name) => errors.payTo?.[name]}
+          />
         </CardContent>
       </Card>
       <FormError message={errors.root?.server?.message} />
