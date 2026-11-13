@@ -1114,12 +1114,15 @@
       "branch": "Branch",
       "submit": "Create invitation",
       "createdTitle": "Invitation ready",
-      "createdBody": "Emails aren't sent yet, so share this link with {email}. It's shown only once.",
+      "createdBody": "We couldn’t email the invitation, so share this link with {email}. It’s shown only once.",
       "copy": "Copy link",
       "copied": "Link copied",
       "whatsapp": "Send on WhatsApp",
       "whatsappText": "You're invited to join {gym} on GymPin: {url}",
-      "done": "Done"
+      "done": "Done",
+      "sentTitle": "Invitation sent",
+      "sentBody": "We emailed {email} a link to create their account. It works until {date}.",
+      "sentFallback": "Not in their inbox? Ask them to check spam, or share the link another way."
     },
     "roleHints": {
       "ADMIN": "Everything except changing the owner.",

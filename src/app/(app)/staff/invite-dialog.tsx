@@ -19,6 +19,7 @@ import { useBranches } from '@/features/branches/queries';
 import { useInviteStaff } from '@/features/staff/queries';
 import { applyServerErrors } from '@/lib/forms';
 import { ASSIGNABLE_ROLES, type InvitationCreated, inviteStaffSchema } from '@/shared';
+import { formatDate } from '@/lib/format';
 
 type FormIn = z.input<typeof inviteStaffSchema>;
 type FormOut = z.output<typeof inviteStaffSchema>;
@@ -78,8 +79,14 @@ export function InviteDialog({ trigger }: { trigger: React.ReactNode }) {
         }
       }}
       trigger={trigger}
-      title={created ? t('createdTitle') : t('title')}
-      description={created ? t('createdBody', { email: created.email }) : t('body', { gym })}
+      title={created ? (created.emailSent ? t('sentTitle') : t('createdTitle')) : t('title')}
+      description={
+        created
+          ? created.emailSent
+            ? t('sentBody', { email: created.email, date: formatDate(created.expiresAt) })
+            : t('createdBody', { email: created.email })
+          : t('body', { gym })
+      }
       footer={
         created ? (
           <ResponsiveDialogClose>
@@ -99,12 +106,16 @@ export function InviteDialog({ trigger }: { trigger: React.ReactNode }) {
     >
       {created ? (
         <div className="space-y-3">
-          <Input
-            readOnly
-            value={created.inviteUrl}
-            onFocus={(e) => e.target.select()}
-            className="font-mono text-xs"
-          />
+          {created.emailSent ? (
+            <p className="text-caption text-muted-foreground">{t('sentFallback')}</p>
+          ) : (
+            <Input
+              readOnly
+              value={created.inviteUrl}
+              onFocus={(e) => e.target.select()}
+              className="font-mono text-xs"
+            />
+          )}
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => void copy(created.inviteUrl)}>
               <Copy data-icon="inline-start" /> {t('copy')}
