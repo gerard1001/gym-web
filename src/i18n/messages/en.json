@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "GymDesk",
+    "appName": "GymPin",
     "notFound": {
       "title": "Page not found",
       "body": "The page you're looking for doesn't exist or was moved.",
@@ -45,7 +45,7 @@
       "listGym": "List your gym"
     },
     "footer": {
-      "about": "GymDesk helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
+      "about": "GymPin helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
       "members": "Find a gym",
       "findGym": "All gyms",
       "nearMe": "Gyms near me",
@@ -65,7 +65,7 @@
       "nearMe": "Near me",
       "stats": "{gyms, plural, one {# gym} other {# gyms}} in {cities, plural, one {# city} other {# cities}}",
       "citiesTitle": "Browse by city",
-      "featuredTitle": "Gyms on GymDesk",
+      "featuredTitle": "Gyms on GymPin",
       "seeAll": "See all gyms",
       "owners": {
         "eyebrow": "For gym owners",
@@ -146,7 +146,7 @@
     },
     "contact": {
       "title": "Contact us",
-      "subtitle": "Questions about GymDesk, getting your gym online, or help with your account. We usually answer within a working day.",
+      "subtitle": "Questions about GymPin, getting your gym online, or help with your account. We usually answer within a working day.",
       "name": "Your name",
       "email": "Email",
       "phone": "Phone (optional)",
@@ -154,7 +154,7 @@
       "topic": "About",
       "topics": {
         "GENERAL": "A general question",
-        "GYM_SIGNUP": "Putting my gym on GymDesk",
+        "GYM_SIGNUP": "Putting my gym on GymPin",
         "SUPPORT": "Help with my account",
         "PARTNERSHIP": "Working together"
       },
@@ -178,7 +178,7 @@
     "subtitle": "Sign in to your gym.",
     "submit": "Sign in",
     "forgot": "Forgot password?",
-    "noAccount": "New to GymDesk?",
+    "noAccount": "New to GymPin?",
     "register": "Register your gym",
     "sessionEnded": "Your session ended. Sign in again to continue."
   },
@@ -232,13 +232,13 @@
     "failedTitle": "This link didn't work",
     "failedBody": "It may have expired or already been used. Sign in and request a new verification email from your account page.",
     "missingToken": "This verification link is incomplete. Open the link from the email again.",
-    "continue": "Continue to GymDesk"
+    "continue": "Continue to GymPin"
   },
   "invite": {
     "loading": "Opening your invitation…",
     "title": "Join {gym}",
     "subtitle": "You've been invited as {role}.",
-    "existingAccount": "{email} already has a GymDesk account. Enter its password to join this gym.",
+    "existingAccount": "{email} already has a GymPin account. Enter its password to join this gym.",
     "newAccount": "Create your account for {email}.",
     "submit": "Join {gym}",
     "invalidTitle": "This invitation can't be used",
@@ -384,7 +384,7 @@
     }
   },
   "onboarding": {
-    "eyebrow": "Welcome to GymDesk",
+    "eyebrow": "Welcome to GymPin",
     "title": "Where is {gym}?",
     "subtitle": "Drop a pin on your entrance so members can find you. You can change it any time in settings.",
     "city": "City",
@@ -1092,7 +1092,7 @@
       "copy": "Copy link",
       "copied": "Link copied",
       "whatsapp": "Send on WhatsApp",
-      "whatsappText": "You're invited to join {gym} on GymDesk: {url}",
+      "whatsappText": "You're invited to join {gym} on GymPin: {url}",
       "done": "Done"
     },
     "roleHints": {
@@ -1206,7 +1206,7 @@
     },
     "public": {
       "title": "Public page",
-      "body": "What visitors see in the GymDesk directory. Members and payments are never shown.",
+      "body": "What visitors see in the GymPin directory. Members and payments are never shown.",
       "isListed": "List my gym in the directory",
       "tagline": "Tagline",
       "taglinePlaceholder": "Strength and cardio in the heart of Kimihurura",
@@ -1971,7 +1971,7 @@
       "testTitle": "Send a test message",
       "to": "To",
       "message": "Message",
-      "defaultBody": "Test message from GymDesk",
+      "defaultBody": "Test message from GymPin",
       "sendTest": "Send test",
       "testSent": "Test message sent",
       "testFailed": "Test failed: {reason}",

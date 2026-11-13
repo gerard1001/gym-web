@@ -7,7 +7,7 @@ import { ContactForm } from './contact-form';
 
 export const metadata: Metadata = {
   title: 'Contact us',
-  description: 'Questions about GymDesk, putting your gym online, or support: write to us.',
+  description: 'Questions about GymPin, putting your gym online, or support: write to us.',
 };
 
 export default function Page() {

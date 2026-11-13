@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
       <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex print:hidden">
         <div className="px-4 pt-5 pb-3">
-          <Link href="/dashboard" aria-label="GymDesk home">
+          <Link href="/dashboard" aria-label="GymPin home">
             <Logo variant="inverse" />
           </Link>
         </div>
@@ -146,7 +146,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
 function MobileTopBar({ me }: { me: MeResponse }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden print:hidden">
-      <Link href="/dashboard" aria-label="GymDesk home">
+      <Link href="/dashboard" aria-label="GymPin home">
         <Logo compact />
       </Link>
       <p className="min-w-0 flex-1 truncate font-bold">{me.tenant?.name}</p>

@@ -62,8 +62,9 @@
   --neutral-soft: var(--neutral-200);
   --neutral-soft-foreground: var(--neutral-700);
 
-  /* Chart series, in fixed order. 1–2 validated (dataviz validator) on white: lightness band,
-     CVD separation and ≥3:1 contrast. Bright pop-400 is a fill colour, too light for a data mark. */
+  /* Chart series, in fixed order. 1–2 checked for Teal & Tangerine: ≥3:1 contrast on white (6.1, 5.3)
+     and on dark cards (dark set below), clear CVD separation (deutan ΔE 69, protan ΔE 52). Bright
+     pop-400 is a fill colour, too light for a data mark. */
   --chart-1: var(--brand-600);
   --chart-2: var(--pop-700);
   --chart-3: var(--brand-300);

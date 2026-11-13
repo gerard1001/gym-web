@@ -1,0 +1,31 @@
+.wordmark {
+  /* Agrave's visible gympin bounds are 0.63632em above and 0.37751em below the
+     baseline. Offset the ink, rather than the line box, to centre it on the mark. */
+  position: relative;
+  top: -0.201em;
+  line-height: 1;
+  /* Nonzero tracking suppresses the font's native connected g–y ligature. */
+  letter-spacing: normal;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings:
+    'liga' 1,
+    'calt' 1;
+}
+
+.dottedI {
+  display: inline-block;
+  /* With line-height 1 the baseline is at 0.83em. The midpoint of the natural
+     gap between the i's dot and stem is 0.83 - 0.526 = 0.304em from the top.
+     Colour the font's own dot; keep the stem in the same ink as every letter. */
+  background-image: linear-gradient(to bottom, var(--color-pop-400) 0 0.304em, currentColor 0.304em 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .dottedI {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

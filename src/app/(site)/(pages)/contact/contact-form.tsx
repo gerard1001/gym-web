@@ -23,7 +23,7 @@ import { CONTACT_TOPICS, contactSchema } from '@/shared';
 type FormIn = z.input<typeof contactSchema>;
 type FormOut = z.output<typeof contactSchema>;
 
-/** A message to the GymDesk team (`?topic=GYM_SIGNUP` preselects the topic). */
+/** A message to the GymPin team (`?topic=GYM_SIGNUP` preselects the topic). */
 export function ContactForm() {
   const t = useTranslations('site.contact');
   const [topic] = useQueryState('topic', parseAsStringLiteral(CONTACT_TOPICS).withDefault('GENERAL'));

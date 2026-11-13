@@ -43,7 +43,7 @@ export function AttendancePage() {
 
   // the branch this desk checks in at: a locked receptionist's own branch; otherwise this
   // device's choice, else the staff member's branch, else the only branch
-  const [stored, setStored] = useDeviceSetting(`gymdesk.deskBranch.${me?.tenant?.id ?? ''}`);
+  const [stored, setStored] = useDeviceSetting(`gympin.deskBranch.${me?.tenant?.id ?? ''}`);
   const locked = !!me?.branchLocked && !!me.branch;
   const valid = (id: string | null | undefined) => (id && branches.some((b) => b.id === id) ? id : null);
   const deskBranch = locked

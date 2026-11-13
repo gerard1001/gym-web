@@ -1,12 +1,12 @@
 /**
- * Sky & Sun is the chosen palette (on :root in src/styles/palettes.css). Two alternates are kept
+ * Teal & Tangerine is the chosen palette (on :root in src/styles/palettes.css). Two alternates are kept
  * so they can still be compared on /ui-kit. The hexes here only draw the preview cards.
  */
-export const DEFAULT_PALETTE = 'sun';
+export const DEFAULT_PALETTE = 'teal';
 export const PALETTE_IDS = ['sun', 'teal', 'sky'] as const;
 export type PaletteId = (typeof PALETTE_IDS)[number];
 
-export const PALETTE_STORAGE_KEY = 'gymdesk-palette';
+export const PALETTE_STORAGE_KEY = 'gympin-palette';
 
 export const PALETTES: {
   id: PaletteId;
@@ -20,7 +20,7 @@ export const PALETTES: {
   {
     id: 'sun',
     name: 'Sky & Sun',
-    tag: 'Chosen',
+    tag: 'Alternative',
     preview: {
       brand: '#075b84',
       brandDeep: '#08273b',
@@ -42,7 +42,7 @@ export const PALETTES: {
   {
     id: 'teal',
     name: 'Teal & Tangerine',
-    tag: 'Alternative',
+    tag: 'Chosen',
     preview: {
       brand: '#165860',
       brandDeep: '#072327',

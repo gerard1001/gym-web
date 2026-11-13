@@ -41,8 +41,8 @@ import { formatDate, formatDateTime, formatPhone, formatTime } from '@/lib/forma
 import { cn } from '@/lib/utils';
 import type { CheckInResponse, DoorView } from '@/shared';
 
-/** QR codes the backend issues look like "GD1-…"; scanners type them and press Enter. */
-const looksLikeQr = (text: string) => /^GD\d-\S{6,}$/i.test(text.trim());
+/** QR codes look like "GP1-…" (older cards: "GD1-…", "GF1-…"); scanners type them and press Enter. */
+const looksLikeQr = (text: string) => /^G[A-Z]\d-\S{6,}$/i.test(text.trim());
 
 /**
  * The front desk: find the member (search, a USB scanner typing the QR text, or the camera),
