@@ -59,6 +59,9 @@ export function useAdminSaasMutations() {
     saveSettings: useMutation(m((b: SaasSettingsInput) => saasAdminApi.saveSettings(b))),
     setMode: useMutation(m((b: SaasModeInput) => saasAdminApi.setMode(b))),
     deal: useMutation(m(({ id, body }: { id: string; body: SaasDealInput }) => saasAdminApi.deal(id, body))),
+    removeCredit: useMutation(
+      m(({ id, body }: { id: string; body: SaasCreditInput }) => saasAdminApi.removeCredit(id, body)),
+    ),
     credit: useMutation(
       m(({ id, body }: { id: string; body: SaasCreditInput }) => saasAdminApi.credit(id, body)),
     ),

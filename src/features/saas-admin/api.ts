@@ -44,6 +44,9 @@ export const saasAdminApi = {
   tenant: (id: string) => api.get<SaasAdminTenantDetail>(`/admin/saas/tenants/${id}`),
   credit: (id: string, body: SaasCreditInput) =>
     api.post<SaasAdminTenantDetail>(`/admin/saas/tenants/${id}/credit`, body),
+  /** Takes back credit (e.g. added by mistake), up to SaasAdminTenantDetail.removableCredit. 409 CREDIT_TOO_HIGH. */
+  removeCredit: (id: string, body: SaasCreditInput) =>
+    api.post<SaasAdminTenantDetail>(`/admin/saas/tenants/${id}/credit/remove`, body),
   extendTrial: (id: string, body: SaasExtendTrialInput) =>
     api.post<SaasAdminTenantDetail>(`/admin/saas/tenants/${id}/extend-trial`, body),
   changePlan: (id: string, body: SaasAdminChangePlanInput) =>

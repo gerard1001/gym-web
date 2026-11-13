@@ -3194,7 +3194,9 @@
       "dealBody": "For founding gyms and special prices. Kept on the gym and shown on its invoices.",
       "freeForeverHint": "A founding gym: never charged, nothing limited, no billing banners.",
       "discountPercent": "Lasting discount (%)",
-      "dealNote": "Note (why)"
+      "dealNote": "Note (why)",
+      "removeCredit": "Remove credit",
+      "removeMax": "At most {amount}."
     },
     "plans": {
       "new": "New plan",
@@ -3291,7 +3293,8 @@
       "mode": "Off: gyms see nothing about plans and nothing is limited.\nPreview: gyms see the plans as “coming later”, still free.\nOn: trials, invoices and limits apply. Switching On gives every gym a fresh free trial from that day, so nobody gets a surprise invoice.",
       "autoEnd": "Days after the due date before an unpaid gym is ended: its unpaid invoice is cancelled and it keeps its data. Never happens while a payment is waiting for your confirmation. 0 = never.",
       "credit": "Money GymPin owes the gym (goodwill, overpayment). Used automatically on its next invoices.",
-      "extendTrial": "Adds days to a trial. Only while the gym has never paid."
+      "extendTrial": "Adds days to a trial. Only while the gym has never paid.",
+      "removeCredit": "Takes back credit, e.g. added by mistake: first what’s unused, then what was used on invoices not paid yet (they go back to the full amount)."
     },
     "gym": {
       "renewalMode": "After current: a renewal starts the day after the current membership ends, so no days are lost.\nImmediately: it starts today."

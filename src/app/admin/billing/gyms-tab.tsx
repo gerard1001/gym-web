@@ -13,7 +13,7 @@ import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -148,7 +148,7 @@ export function GymsTab() {
   );
 }
 
-type Action = 'credit' | 'trial' | 'plan' | 'deal' | null;
+type Action = 'credit' | 'removeCredit' | 'trial' | 'plan' | 'deal' | null;
 
 function TenantDetail({ row }: { row: SaasAdminTenantRow }) {
   const id = row.tenantId;
@@ -218,6 +218,11 @@ function TenantDetail({ row }: { row: SaasAdminTenantRow }) {
           <Button size="sm" variant="outline" onClick={() => setAction('credit')}>
             {t('addCredit')}
           </Button>
+          {data.removableCredit > 0 ? (
+            <Button size="sm" variant="outline" onClick={() => setAction('removeCredit')}>
+              {t('removeCredit')}
+            </Button>
+          ) : null}
           <Button size="sm" variant="outline" onClick={() => setAction('trial')}>
             {t('extendTrial')}
           </Button>
@@ -227,14 +232,17 @@ function TenantDetail({ row }: { row: SaasAdminTenantRow }) {
           <Button size="sm" variant="outline" onClick={() => setAction('deal')}>
             {t('deal')}
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            loading={m.refreshTenant.isPending}
-            onClick={() => m.refreshTenant.mutate(id, { onSuccess: () => toast.success(t('refreshed')) })}
-          >
-            <RefreshCw data-icon="inline-start" /> {t('refresh')}
-          </Button>
+          {/* Billing steps only run while billing mode is On. */}
+          {data.billing === 'ON' ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={m.refreshTenant.isPending}
+              onClick={() => m.refreshTenant.mutate(id, { onSuccess: () => toast.success(t('refreshed')) })}
+            >
+              <RefreshCw data-icon="inline-start" /> {t('refresh')}
+            </Button>
+          ) : null}
         </div>
 
         <section className="space-y-2">
@@ -335,19 +343,30 @@ function TenantActionDialog({
   const [interval, setInterval] = useState<SaasInterval>(detail.interval);
   const [reason, setReason] = useState('');
   const id = detail.gym.id;
-  const mutation = action === 'credit' ? m.credit : action === 'trial' ? m.extendTrial : m.changePlan;
+  const removing = action === 'removeCredit';
+  const mutation =
+    action === 'credit'
+      ? m.credit
+      : removing
+        ? m.removeCredit
+        : action === 'trial'
+          ? m.extendTrial
+          : m.changePlan;
   const valid =
     reason.trim().length >= 3 &&
     (action === 'credit'
       ? !!amount
-      : action === 'trial'
-        ? Number(days) >= 1 && Number(days) <= 90
-        : !!planId);
+      : removing
+        ? !!amount && amount <= detail.removableCredit
+        : action === 'trial'
+          ? Number(days) >= 1 && Number(days) <= 90
+          : !!planId);
 
   const submit = () => {
     const r = reason.trim();
     const done = { onSuccess: () => (toast.success(t('saved')), onClose()) };
     if (action === 'credit') m.credit.mutate({ id, body: { amount: amount ?? 0, reason: r } }, done);
+    else if (removing) m.removeCredit.mutate({ id, body: { amount: amount ?? 0, reason: r } }, done);
     else if (action === 'trial') m.extendTrial.mutate({ id, body: { days: Number(days), reason: r } }, done);
     else m.changePlan.mutate({ id, body: { planId, interval, reason: r } }, done);
   };
@@ -356,13 +375,23 @@ function TenantActionDialog({
     <ResponsiveDialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={action === 'credit' ? t('addCredit') : action === 'trial' ? t('extendTrial') : t('changePlan')}
+      title={
+        action === 'credit'
+          ? t('addCredit')
+          : removing
+            ? t('removeCredit')
+            : action === 'trial'
+              ? t('extendTrial')
+              : t('changePlan')
+      }
       description={
         action === 'credit'
           ? `${detail.gym.name}. ${th('credit')}`
-          : action === 'trial'
-            ? `${detail.gym.name}. ${th('extendTrial')}`
-            : detail.gym.name
+          : removing
+            ? `${detail.gym.name}. ${th('removeCredit')}`
+            : action === 'trial'
+              ? `${detail.gym.name}. ${th('extendTrial')}`
+              : detail.gym.name
       }
       footer={
         <>
@@ -376,10 +405,15 @@ function TenantActionDialog({
       }
     >
       <div className="space-y-4">
-        {action === 'credit' ? (
-          <Field>
+        {action === 'credit' || removing ? (
+          <Field data-invalid={removing && !!amount && amount > detail.removableCredit}>
             <FieldLabel htmlFor="a-amount">{t('creditAmount')}</FieldLabel>
             <MoneyInput id="a-amount" currency={RWF} value={amount} onChange={setAmount} />
+            {removing ? (
+              <FieldDescription>
+                {t('removeMax', { amount: formatMoney(detail.removableCredit, RWF) })}
+              </FieldDescription>
+            ) : null}
           </Field>
         ) : action === 'trial' ? (
           <Field>
