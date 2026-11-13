@@ -3,7 +3,7 @@
 import { Building2, FileText, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsStringLiteral, useQueryState, useQueryStates } from 'nuqs';
 import { useState } from 'react';
 
 import { Money } from '@/components/money';
@@ -230,7 +230,8 @@ function AccountsTab({ onNewInvoice }: { onNewInvoice?: (accountId: string) => v
   const { data, isPending } = useBillingAccounts({ includeInactive: 'true' });
   const currency = useCurrency();
   const [creating, setCreating] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // in the URL, so search (and links) can open a payer directly: ?tab=accounts&account=<id>
+  const [openId, setOpenId] = useQueryState('account', { history: 'replace' });
 
   return (
     <div className="space-y-4">
@@ -260,7 +261,7 @@ function AccountsTab({ onNewInvoice }: { onNewInvoice?: (accountId: string) => v
               <li key={a.id}>
                 <button
                   type="button"
-                  onClick={() => setOpenId(a.id)}
+                  onClick={() => void setOpenId(a.id)}
                   className={cn(
                     'flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-muted/50',
                     !a.isActive && 'opacity-60',
@@ -297,7 +298,7 @@ function AccountsTab({ onNewInvoice }: { onNewInvoice?: (accountId: string) => v
         </Card>
       )}
       {creating ? <AccountDialog onClose={() => setCreating(false)} /> : null}
-      <AccountSheet accountId={openId} onClose={() => setOpenId(null)} onNewInvoice={onNewInvoice} />
+      <AccountSheet accountId={openId} onClose={() => void setOpenId(null)} onNewInvoice={onNewInvoice} />
     </div>
   );
 }

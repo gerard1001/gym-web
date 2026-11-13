@@ -304,15 +304,20 @@
     "openMenu": "Open menu",
     "mainNav": "Main navigation",
     "find": {
-      "button": "Find member",
-      "title": "Find a member",
-      "description": "Search by name, phone or member number",
-      "placeholder": "Name, phone or member number…",
-      "empty": "No member found.",
+      "button": "Search",
+      "title": "Search",
+      "description": "Members, payments, invoices, groups and payers",
+      "placeholder": "Name, phone, member number, receipt, transaction ID…",
+      "empty": "Nothing found.",
       "typeMore": "Type at least 2 characters.",
       "members": "Members",
       "actions": "Actions",
-      "addMember": "Add member"
+      "addMember": "Add member",
+      "payments": "Payments",
+      "invoices": "Invoices",
+      "groups": "Groups",
+      "payers": "Payers",
+      "draft": "Draft"
     },
     "waiting": "{count, plural, one {# waiting} other {# waiting}}",
     "admin": "GymPin admin"
