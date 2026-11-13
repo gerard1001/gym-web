@@ -25,14 +25,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useAttention } from '@/features/attention/queries';
 import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
+import { useLiveUpdates } from '@/features/live/queries';
 import { initials } from '@/lib/format';
 import { onScrollActivity } from '@/lib/scroll-activity';
 import { cn } from '@/lib/utils';
-import type { MeResponse } from '@/shared';
+import type { Attention, MeResponse } from '@/shared';
 
 import { MemberFinder } from './member-finder';
-import { MOBILE_PRIMARY, type NavItem, visibleNav } from './nav';
+import { MOBILE_PRIMARY, type NavItem, type NavKey, visibleNav } from './nav';
 
 /**
  * The signed-in gym app: dark sidebar on large screens; top bar + bottom navigation on phones,
@@ -40,6 +42,9 @@ import { MOBILE_PRIMARY, type NavItem, visibleNav } from './nav';
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: me } = useMe();
+  // One live event stream per browser; the badges poll only while it is down.
+  useLiveUpdates(me?.tenant?.id);
+  useAttention({ poll: !!me?.tenant });
   // The session gate seeds this before rendering, so it is always there.
   if (!me) return null;
   const groups = visibleNav(me.permissions);
@@ -76,6 +81,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 /* ─── Navigation ──────────────────────────────────────────────────────────── */
 
+/** Counts of things waiting for this person, per nav item (from GET /attention). */
+function badgeCounts(a: Attention | undefined): Partial<Record<NavKey, number>> {
+  if (!a) return {};
+  return {
+    payments: (a.paymentsToConfirm?.count ?? 0) + (a.refundRequests?.count ?? 0),
+    tasks: a.tasks.overdue + a.tasks.dueToday,
+    invoices: a.overdueInvoices?.count ?? 0,
+    equipment: a.equipmentOutOfOrder ?? 0,
+  };
+}
+
+function useNavBadges() {
+  return badgeCounts(useAttention().data);
+}
+
+/** A dot that says "something is waiting here"; the count is read out to screen readers only. */
+function CountBadge({ count, className }: { count: number | undefined; className?: string }) {
+  const t = useTranslations('shell');
+  if (!count) return null;
+  return (
+    <span className={cn('size-2 shrink-0 rounded-full bg-pop', className)}>
+      <span className="sr-only">{t('waiting', { count })}</span>
+    </span>
+  );
+}
+
 function useIsActive() {
   const pathname = usePathname();
   return (href?: string) => !!href && (pathname === href || pathname.startsWith(`${href}/`));
@@ -92,13 +123,20 @@ function SidebarNav({
 }) {
   const t = useTranslations('shell.nav');
   const isActive = useIsActive();
+  const badges = useNavBadges();
   return (
     <nav aria-label={t('overview')} className={cn('space-y-6', className)} onScroll={onScrollActivity}>
       {groups.map((group) => (
         <div key={group.key} className="space-y-1">
           <p className="px-3 pb-1 text-overline text-sidebar-foreground/50 uppercase">{t(group.key)}</p>
           {group.items.map((item) => (
-            <NavLink key={item.key} item={item} active={isActive(item.href)} onNavigate={onNavigate} />
+            <NavLink
+              key={item.key}
+              item={item}
+              active={isActive(item.href)}
+              count={badges[item.key]}
+              onNavigate={onNavigate}
+            />
           ))}
         </div>
       ))}
@@ -106,14 +144,28 @@ function SidebarNav({
   );
 }
 
-function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+function NavLink({
+  item,
+  active,
+  count,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  count?: number;
+  onNavigate?: () => void;
+}) {
   const t = useTranslations('shell.nav');
   const Icon = item.icon;
   const content = (
     <>
       <Icon className="size-[1.125rem] shrink-0" />
       <span className="flex-1 truncate">{t(item.key)}</span>
-      {item.href ? null : <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />}
+      {item.href ? (
+        <CountBadge count={count} />
+      ) : (
+        <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />
+      )}
     </>
   );
   const base =
@@ -160,6 +212,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
   const t = useTranslations('shell');
   const isActive = useIsActive();
   const [moreOpen, setMoreOpen] = useState(false);
+  const badges = useNavBadges();
   const all = groups.flatMap((g) => g.items);
   const primary = MOBILE_PRIMARY.map((key) => all.find((i) => i.key === key)).filter(
     (i): i is NavItem => !!i,
@@ -175,7 +228,10 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
         const active = isActive(item.href);
         const inner = (
           <>
-            <Icon className="size-5" />
+            <span className="relative">
+              <Icon className="size-5" />
+              <CountBadge count={badges[item.key]} className="absolute -top-0.5 -right-1 ring-2 ring-card" />
+            </span>
             <span className="text-[0.6875rem] font-bold">{t(`nav.${item.key}`)}</span>
           </>
         );
@@ -201,7 +257,15 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
             type="button"
             className="flex h-16 flex-col items-center justify-center gap-1 text-muted-foreground"
           >
-            <Menu className="size-5" />
+            <span className="relative">
+              <Menu className="size-5" />
+              <CountBadge
+                count={all
+                  .filter((i) => !MOBILE_PRIMARY.includes(i.key))
+                  .reduce((n, i) => n + (badges[i.key] ?? 0), 0)}
+                className="absolute -top-0.5 -right-1 ring-2 ring-card"
+              />
+            </span>
             <span className="text-[0.6875rem] font-bold">{t('nav.more')}</span>
           </button>
         </SheetTrigger>

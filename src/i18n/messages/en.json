@@ -297,7 +297,8 @@
       "members": "Members",
       "actions": "Actions",
       "addMember": "Add member"
-    }
+    },
+    "waiting": "{count, plural, one {# waiting} other {# waiting}}"
   },
   "dashboard": {
     "greetingMorning": "Good morning, {name}",
@@ -381,7 +382,8 @@
       "overdue": "{count} overdue",
       "today": "{count} due today",
       "open": "See my tasks"
-    }
+    },
+    "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymPin",
@@ -751,7 +753,24 @@
       "sendFailed": "WhatsApp didn’t take it: {reason} The new code is below; print or download it instead."
     },
     "addTask": "Add a task about this member",
-    "message": "Message"
+    "message": "Message",
+    "pageLink": {
+      "button": "Member page link",
+      "title": "Member’s personal page",
+      "subtitle": "A private link where {name} sees their membership, how to pay, and can tell you they paid. No login needed.",
+      "link": "Link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "create": "Create link",
+      "expires": "Works until {date}",
+      "sendTitle": "Send it to them",
+      "sendHint": "Uses the Member page message template.",
+      "sent": "Link sent to {name}",
+      "sendFailed": "Couldn’t send the link",
+      "revoke": "Turn off old links",
+      "revokeHint": "Every link sent before stops working. Use it if a link went to the wrong person.",
+      "revoked": "{count, plural, =0 {No links were active} one {# link turned off} other {# links turned off}}"
+    }
   },
   "plans": {
     "title": "Plans",
@@ -1219,6 +1238,24 @@
       "sector": "Sector",
       "location": "Location",
       "save": "Save public page"
+    },
+    "payTo": {
+      "title": "How members pay you",
+      "body": "Shown on each member’s personal page, so they can pay by MoMo, Airtel Money or bank and tell you the transaction ID.",
+      "enabled": "Members can send “I paid”",
+      "enabledHint": "Their claims land in Payments to confirm. Nothing is recorded until staff confirm it.",
+      "momoPayCode": "MoMo Pay code",
+      "momoNumber": "MoMo number",
+      "registeredName": "Registered name",
+      "airtelNumber": "Airtel Money number",
+      "bankName": "Bank",
+      "bankAccount": "Account number",
+      "bankAccountName": "Account name",
+      "note": "Note for members",
+      "notePlaceholder": "e.g. Put your member number as the reference",
+      "needOne": "Add at least one way to pay.",
+      "save": "Save payment details",
+      "saved": "Payment details saved"
     }
   },
   "branches": {
@@ -2716,5 +2753,145 @@
       "noBranch": "No branch",
       "noCategory": "No category"
     }
+  },
+  "portal": {
+    "hello": "Hi {name}",
+    "noPlan": "No membership yet",
+    "noMembership": "No active membership",
+    "validUntil": "Valid until {date}",
+    "owe": "You owe {amount}",
+    "payBalance": "Pay what I owe",
+    "getMembership": "Get a membership",
+    "payAtDesk": "Your gym takes payments at the front desk. Questions? Call {phone}.",
+    "tooManyPending": "You have payments waiting for the gym to confirm. You can send another once they're checked.",
+    "claimsTitle": "Payments you sent",
+    "paymentsTitle": "Recent receipts",
+    "linkValid": "This personal link works until {date}. Don't share it.",
+    "poweredBy": "Powered by {name}",
+    "deadTitle": "This link doesn't work any more",
+    "deadBody": "Links expire after 30 days or when the gym replaces them. Ask your gym for a new one.",
+    "errorTitle": "Something went wrong",
+    "retry": "Try again",
+    "methods": {
+      "MTN_MOMO": "MTN MoMo",
+      "AIRTEL_MONEY": "Airtel Money",
+      "BANK_TRANSFER": "Bank"
+    },
+    "pay": {
+      "back": "Back",
+      "title": "Pay the gym",
+      "claimTitle": "Tell the gym you paid",
+      "send": "Send {amount} to the gym with one of these:",
+      "momoCode": "MoMo pay code",
+      "dial": "Dial {code}",
+      "name": "Name: {name}",
+      "momoNumber": "MTN MoMo number",
+      "airtelNumber": "Airtel Money number",
+      "bank": "Bank account",
+      "copy": "Copy {what}",
+      "iPaid": "I paid"
+    },
+    "claim": {
+      "amount": "Amount you paid",
+      "method": "How you paid",
+      "reference": "Transaction ID (if your message has one)",
+      "referencePlaceholder": "e.g. 31895774143",
+      "referenceHint": "Paid with a MoMo Pay code? Your message shows TxId. Sent to a phone number? There is no ID, so leave this empty.",
+      "when": "When you paid",
+      "note": "Note for the gym (optional)",
+      "submit": "Send to the gym",
+      "afterNote": "You'll get a message when the gym confirms it.",
+      "sent": "Sent. The gym will confirm it soon.",
+      "cancelled": "Cancelled",
+      "renewal": "Membership",
+      "balance": "Balance",
+      "waiting": "Waiting for the gym to check it",
+      "cancel": "Cancel",
+      "rejectedBecause": "Not accepted: {reason}",
+      "status": {
+        "PENDING": "Waiting",
+        "CONFIRMED": "Confirmed",
+        "REJECTED": "Not accepted",
+        "CANCELLED": "Cancelled"
+      },
+      "errors": {
+        "CLAIMS_OFF": "Your gym isn't taking payments here right now. Please pay at the desk.",
+        "DUPLICATE_REFERENCE": "This transaction ID was already sent. Check the ID in your payment message.",
+        "TOO_MANY_PENDING": "You already have 3 payments waiting. Wait for the gym to check them.",
+        "NOTHING_OWED": "You don't owe anything right now.",
+        "MEMBER_ARCHIVED": "Your membership is closed. Please contact the gym.",
+        "DUPLICATE_CLAIM": "You already sent this payment. Check your payments above."
+      },
+      "whenHint": "The time in your payment message. The gym uses it to find your payment.",
+      "referencePlaceholderBank": "Transaction ID or slip number",
+      "referenceHintBank": "From your bank message or deposit slip.",
+      "payerPhone": "Number you paid from",
+      "payerName": "Name on that number (optional)",
+      "payerNameHint": "If the account isn’t in your name."
+    },
+    "renewLabel": "Renew my membership",
+    "renew": {
+      "back": "Back",
+      "title": "Choose your membership",
+      "noPlans": "No plans to choose here yet. Call the gym on {phone}.",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "promo": "Promo code (optional)",
+      "apply": "Apply",
+      "dates": "From {from} to {to}",
+      "saved": "You save {amount}",
+      "continue": "Continue to pay"
+    }
+  },
+  "claims": {
+    "back": "Payments",
+    "title": "Payments to confirm",
+    "subtitle": "Members who say they paid by MoMo, Airtel Money or bank from their personal page.",
+    "checkFirst": "Find each payment on your MoMo or bank statement before confirming. Confirming records the payment.",
+    "link": "Payments to confirm",
+    "statuses": {
+      "PENDING": "Waiting",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "all": "All"
+    },
+    "empty": "Nothing here",
+    "emptyPending": "Nothing waiting",
+    "emptyBody": "When a member sends “I paid” from their page, it shows up here.",
+    "renewal": "Renewal",
+    "balance": "Balance",
+    "paidAt": "Paid {when}",
+    "mismatch": "Plan price is {expected}",
+    "rejectedBecause": "Reason: {reason}",
+    "decided": "By {name}, {when}",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "needsSell": "Renewals need permission to sell memberships.",
+    "confirmTitle": "Confirm payment from {name}",
+    "confirmRenew": "This sells {plan} and records the payment.",
+    "confirmBalance": "This records the payment against what they owe.",
+    "checkRef": "Check that {method} transaction {ref} is on your statement.",
+    "amountReceived": "Amount received",
+    "expected": "Expected {amount}. Change the amount if they paid a different sum.",
+    "amountHint": "Change the amount if they paid a different sum.",
+    "notify": "Tell the member it’s confirmed",
+    "notifyReject": "Tell the member why",
+    "confirmed": "Payment from {name} confirmed",
+    "rejectTitle": "Reject claim from {name}",
+    "rejectPlaceholder": "Why? e.g. No such transaction on our statement",
+    "rejected": "Claim rejected",
+    "errors": {
+      "CLAIM_DECIDED": "Someone already handled this claim.",
+      "CLAIM_BUSY": "Someone else is handling this claim right now. Try again in a moment."
+    },
+    "owes": "Owed {amount} when they sent it",
+    "noReference": "No transaction ID (transfer to your number)",
+    "similar": "Maybe the same payment as {count, plural, one {another claim} other {# other claims}}. Check before confirming.",
+    "checkTransfer": "Find this {method} transfer in your messages: same amount, around this time, from a number ending in these 3 digits.",
+    "gymReference": "Your transaction ID (optional)",
+    "gymReferencePlaceholder": "FT Id from your \"You have received\" message",
+    "gymReferenceHint": "Saved as the payment reference, so the same transfer can’t be confirmed twice.",
+    "gymReferenceHintHas": "Leave empty to use the member’s ID.",
+    "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming."
   }
 }

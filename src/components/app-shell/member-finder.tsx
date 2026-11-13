@@ -40,7 +40,7 @@ export function MemberFinder({ variant = 'sidebar' }: { variant?: 'sidebar' | 'i
   useEffect(() => {
     if (!canView) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+      if (e.key?.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setOpen((o) => !o);
       }

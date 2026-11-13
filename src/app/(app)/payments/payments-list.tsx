@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Info, Receipt, RotateCcw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, HandCoins, Info, Receipt, RotateCcw, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsBoolean, parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
@@ -20,7 +20,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useMe } from '@/features/auth/queries';
+import { useCan, useMe } from '@/features/auth/queries';
+import { usePaymentClaims } from '@/features/claims/queries';
 import { usePayments, useRefunds } from '@/features/payments/queries';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -66,6 +67,9 @@ export function PaymentsList() {
   const { data: me } = useMe();
   // managers see how many refund requests wait for them
   const canDecide = me?.permissions.includes('payments.reverse') ?? false;
+  const tc = useTranslations('claims');
+  const canRecord = useCan('payments.record');
+  const toConfirm = usePaymentClaims({ status: 'PENDING', pageSize: 1 }, canRecord).data?.pending ?? 0;
   const waiting = useRefunds({ status: 'REQUESTED', pageSize: 1 }, canDecide).data?.total ?? 0;
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const currency = me?.tenant?.currency ?? 'RWF';
@@ -89,12 +93,20 @@ export function PaymentsList() {
         title={t('title')}
         description={t('subtitle')}
         actions={
-          <Button asChild variant="outline">
-            <Link href="/payments/refunds">
-              <RotateCcw data-icon="inline-start" /> {tr('link')}
-              {waiting ? <Badge variant="warning">{tr('waiting', { count: waiting })}</Badge> : null}
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/payments/confirm">
+                <HandCoins data-icon="inline-start" /> {tc('link')}
+                {toConfirm ? <Badge variant="warning">{toConfirm}</Badge> : null}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/payments/refunds">
+                <RotateCcw data-icon="inline-start" /> {tr('link')}
+                {waiting ? <Badge variant="warning">{tr('waiting', { count: waiting })}</Badge> : null}
+              </Link>
+            </Button>
+          </>
         }
       />
 

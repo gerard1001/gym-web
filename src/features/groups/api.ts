@@ -29,5 +29,6 @@ export const groupsApi = {
     api.post<GroupMembersAdded>(`/groups/${id}/members`, { memberIds }),
   removeMember: (id: string, memberId: string) => api.delete<OkResponse>(`/groups/${id}/members/${memberId}`),
   /** Sell (or with `dryRun: true`, preview) memberships for the group's members in one go. */
-  sell: (id: string, body: GroupSaleInput) => api.post<GroupSaleResponse>(`/groups/${id}/subscriptions`, body),
+  sell: (id: string, body: GroupSaleInput) =>
+    api.post<GroupSaleResponse>(`/groups/${id}/subscriptions`, body),
 };

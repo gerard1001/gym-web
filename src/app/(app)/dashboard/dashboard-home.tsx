@@ -491,6 +491,16 @@ function OwingCard({ ops }: { ops: DashboardOps }) {
       <CardHeader>
         <CardTitle>{t('owingTitle')}</CardTitle>
         <CardDescription className="flex flex-wrap gap-2">
+          {ops.paymentsToConfirm.count ? (
+            <Badge asChild variant="warning">
+              <Link href="/payments/confirm">
+                {t('paymentsToConfirm', {
+                  count: ops.paymentsToConfirm.count,
+                  amount: formatMoney(ops.paymentsToConfirm.amount, ops.currency),
+                })}
+              </Link>
+            </Badge>
+          ) : null}
           {ops.refundRequests.count ? (
             <Badge variant="warning">{t('refundRequests', { count: ops.refundRequests.count })}</Badge>
           ) : null}

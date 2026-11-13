@@ -42,6 +42,7 @@ import {
 } from '@/shared';
 
 import { MessagingCard } from './messaging-card';
+import { PaymentDetailsCard } from './payment-details-card';
 
 export function SettingsPage() {
   const t = useTranslations('settings');
@@ -56,6 +57,7 @@ export function SettingsPage() {
         <>
           <GeneralCard settings={settings} />
           <DoorCard settings={settings} />
+          <PaymentDetailsCard settings={settings} />
           <MessagingCard />
           <ImagesCard settings={settings} />
           <PublicCard settings={settings} />

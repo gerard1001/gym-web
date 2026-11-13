@@ -1,0 +1,55 @@
+'use client';
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { isApiError } from '@/lib/api/errors';
+
+import { type PortalClaimInput, type PortalPreviewInput, portalApi } from './api';
+import { portalKeys } from './keys';
+
+export { portalKeys };
+
+/** A dead link won't come back by retrying. */
+const noRetryOnLink = (count: number, error: unknown) =>
+  !(isApiError(error) && (error.code === 'LINK_INVALID' || error.code === 'LINK_EXPIRED')) && count < 2;
+
+export function usePortalMe(token: string) {
+  return useQuery({
+    queryKey: portalKeys.me(token),
+    queryFn: () => portalApi.me(token),
+    retry: noRetryOnLink,
+  });
+}
+
+export function usePortalPlans(token: string, enabled = true) {
+  return useQuery({
+    queryKey: portalKeys.plans(token),
+    queryFn: () => portalApi.plans(token),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    retry: noRetryOnLink,
+  });
+}
+
+/** Price and dates for a chosen option (null = nothing chosen yet). */
+export function usePortalPreview(token: string, input: PortalPreviewInput | null) {
+  return useQuery({
+    queryKey: portalKeys.preview(token, input ?? {}),
+    queryFn: () => portalApi.preview(token, input!),
+    enabled: !!input,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function usePortalClaimMutations(token: string) {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: portalKeys.me(token) });
+  return {
+    claim: useMutation({
+      mutationFn: (body: PortalClaimInput) => portalApi.claim(token, body),
+      onSuccess: refresh,
+    }),
+    cancel: useMutation({ mutationFn: (id: string) => portalApi.cancelClaim(token, id), onSuccess: refresh }),
+  };
+}

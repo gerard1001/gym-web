@@ -9,6 +9,7 @@ import {
   Camera,
   CreditCard,
   Layers,
+  Link2,
   ListTodo,
   Mail,
   MessageCircle,
@@ -68,6 +69,7 @@ import { MemberClasses } from './member-classes';
 import { MemberMessages } from './member-messages';
 import { MemberNotes } from './member-notes';
 import { TaskDialog } from '../../tasks/task-dialog';
+import { MemberLinkDialog } from './member-link-dialog';
 import { MemberQrDialog } from './member-qr-dialog';
 import { MembershipActions } from './membership-actions';
 import { MergeDialog } from './merge-dialog';
@@ -221,6 +223,16 @@ function Profile({ member }: { member: MemberDetail }) {
               trigger={
                 <Button variant="outline">
                   <MessageCircle data-icon="inline-start" /> {t('message')}
+                </Button>
+              }
+            />
+          ) : null}
+          {(canMessage || canEdit) && !member.archivedAt ? (
+            <MemberLinkDialog
+              member={member}
+              trigger={
+                <Button variant="outline" size="icon" aria-label={t('pageLink.button')}>
+                  <Link2 />
                 </Button>
               }
             />

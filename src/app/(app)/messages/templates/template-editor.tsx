@@ -42,6 +42,8 @@ function sampleValues(gymName: string): Record<TemplatePlaceholder, string> {
     amount: 'RWF 30,000',
     receiptNumber: 'R-000123',
     daysSinceVisit: '14',
+    memberPageLink: 'gympin.app/m/a1b2c3',
+    reason: 'No payment with this transaction ID',
   };
 }
 

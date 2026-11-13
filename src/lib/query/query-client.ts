@@ -6,7 +6,16 @@ import {
   isServer,
 } from '@tanstack/react-query';
 
+import { attentionKeys } from '@/features/attention/keys';
+import { dashboardKeys } from '@/features/dashboard/keys';
 import { isApiError } from '@/lib/api/errors';
+
+/**
+ * Summaries that depend on many areas (sidebar badges, dashboard). Any successful change in the
+ * app can move them, so every mutation marks them stale; only what is on screen refetches.
+ * Live events (features/live) do the same for changes made by other people.
+ */
+const SUMMARY_KEYS = [attentionKeys.all, dashboardKeys.all];
 
 /**
  * The session ended (401 UNAUTHENTICATED): send the user to sign in, then back here.
@@ -23,9 +32,14 @@ function handleUnauthenticated(error: unknown) {
 }
 
 function makeQueryClient() {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: handleUnauthenticated }),
-    mutationCache: new MutationCache({ onError: handleUnauthenticated }),
+    mutationCache: new MutationCache({
+      onError: handleUnauthenticated,
+      onSuccess: () => {
+        for (const queryKey of SUMMARY_KEYS) void client.invalidateQueries({ queryKey });
+      },
+    }),
     defaultOptions: {
       queries: {
         // Above zero so data prefetched on the server isn't immediately refetched on the client.
@@ -43,6 +57,7 @@ function makeQueryClient() {
       },
     },
   });
+  return client;
 }
 
 let browserQueryClient: QueryClient | undefined;
