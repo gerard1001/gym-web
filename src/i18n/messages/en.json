@@ -482,7 +482,44 @@
     "export": "Export CSV",
     "overlaps": "Overlaps",
     "import": "Import",
-    "renewalsLink": "Renewals"
+    "renewalsLink": "Renewals",
+    "print": {
+      "button": "Print list",
+      "title": "Print the member list",
+      "subtitle": "A PDF for the desk, for when the power or internet is down.",
+      "which": "Who",
+      "whichOptions": {
+        "covered": "Can come in",
+        "expiring": "Expiring soon",
+        "expired": "Expired",
+        "all": "Everyone"
+      },
+      "sort": "Order",
+      "sorts": {
+        "name": "Name (A–Z)",
+        "number": "Member number",
+        "validUntil": "Valid until"
+      },
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "ticks": "Tick boxes for a paper check-in log",
+      "noTicks": "None",
+      "tickCount": "{count} boxes",
+      "hint": "Download it ahead of time, so you have it during a power cut. Afterwards, enter the ticked visits with “Add a missed visit” on each member’s calendar.",
+      "open": "Open PDF",
+      "download": "Download",
+      "paper": "Paper: A4",
+      "orientations": {
+        "auto": "Auto",
+        "portrait": "Portrait",
+        "landscape": "Landscape"
+      },
+      "orientationHints": {
+        "auto": "Portrait when everything fits, landscape when the list is too wide.",
+        "portrait": "Always portrait. Wide lists get smaller text.",
+        "landscape": "Always landscape."
+      }
+    }
   },
   "imports": {
     "title": "Import members",

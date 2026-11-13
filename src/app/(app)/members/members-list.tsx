@@ -46,6 +46,8 @@ import { cn } from '@/lib/utils';
 import { MEMBER_LIST_FILTERS, type MemberListItem } from '@/shared';
 import { useHasFeature, useCanAct } from '@/features/saas/queries';
 
+import { PrintListDialog } from './print-list-dialog';
+
 const PAGE_SIZE = 25;
 
 const listParams = {
@@ -95,6 +97,7 @@ export function MembersList() {
                 </a>
               </Button>
             ) : null}
+            <PrintListDialog />
             {canAdjust ? (
               <Button asChild variant="ghost">
                 <Link href="/members/overlaps">

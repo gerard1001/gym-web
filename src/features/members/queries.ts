@@ -137,3 +137,6 @@ export function useNoteMutations(memberId: string) {
     }),
   };
 }
+
+/** Link to the printable member list (opened or downloaded by the browser). */
+export { memberPrintUrl, type MemberPrintQuery } from './api';

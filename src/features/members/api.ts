@@ -1,7 +1,8 @@
-import { api } from '@/lib/api/client';
+import { api, qs } from '@/lib/api/client';
 
 import type { CalendarRange } from './keys';
 import type {
+  memberPrintQuerySchema,
   DuplicateCheckResponse,
   MemberCreated,
   MemberCalendar,
@@ -51,3 +52,13 @@ export const membersApi = {
   deleteNote: (memberId: string, noteId: string) =>
     api.delete<OkResponse>(`/members/${memberId}/notes/${noteId}`),
 };
+
+export type MemberPrintQuery = Partial<z.input<typeof memberPrintQuerySchema>>;
+
+/**
+ * The printable member list (PDF) for the desk during power or internet cuts. A link, not a fetch:
+ * the browser opens or downloads it through the same-origin /api proxy with the session cookie.
+ */
+export function memberPrintUrl(query: MemberPrintQuery) {
+  return `/api/members/print.pdf${qs(query)}`;
+}
