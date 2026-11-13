@@ -1,10 +1,9 @@
 'use client';
 
-import { Circle, CircleCheck, Dumbbell, ListTodo, Plus, Repeat, Search, User } from 'lucide-react';
+import { Dumbbell, KanbanSquare, List, ListTodo, Plus, Repeat, Search, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/page-header';
 import { WaveTile } from '@/components/wave-tile';
@@ -22,21 +21,23 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCan } from '@/features/auth/queries';
 import { useStaff } from '@/features/staff/queries';
-import { useTaskActions, useTasks } from '@/features/tasks/queries';
+import { useTasks } from '@/features/tasks/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { errorMessage } from '@/lib/api/errors';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { TASK_PRIORITIES, TASK_STATUSES, type TaskItem, type TaskPriority } from '@/shared';
 
 import { TaskPriorityBadge, TaskStatusBadge } from './task-badges';
+import { MoveDialog, MoveMenu, TaskBoard, useTaskMove } from './task-board';
 import { TaskDetail } from './task-detail';
 import { TaskDialog } from './task-dialog';
 
 const STATUS_FILTERS = ['open', ...TASK_STATUSES, 'all'] as const;
 const DUE_FILTERS = ['overdue', 'today', 'week', 'none'] as const;
+const VIEWS = ['board', 'list'] as const;
 
 /** Staff to-dos: mine by default, everyone's for managers. Filters live in the URL. */
 export function TasksPage() {
@@ -46,6 +47,7 @@ export function TasksPage() {
   const { data: staff } = useStaff(canManage && canSeeStaff);
   const [params, setParams] = useQueryStates(
     {
+      view: parseAsStringLiteral(VIEWS).withDefault('board'),
       status: parseAsStringLiteral(STATUS_FILTERS).withDefault('open'),
       // managers: '' = everyone; others always see their own
       who: parseAsString.withDefault(''),
@@ -57,15 +59,21 @@ export function TasksPage() {
   );
   const [text, setText] = useState(params.q);
   const q = useDebouncedValue(text, 300);
-  const { data, isPending, isFetching } = useTasks({
-    status: params.status,
+  const board = params.view === 'board';
+  const filters = {
     assignedTo: canManage && params.who ? params.who : undefined,
     due: params.due ?? undefined,
     priority: params.priority ?? undefined,
     q: q || undefined,
+  };
+  // the board's columns are the statuses: open tasks, plus the latest finished ones for Done
+  const { data, isPending, isFetching } = useTasks({
+    ...filters,
+    status: board ? 'open' : params.status,
     pageSize: 100,
   });
-  const { complete } = useTaskActions();
+  const done = useTasks({ ...filters, status: 'COMPLETED', pageSize: 20 }, board);
+  const move = useTaskMove();
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<TaskItem | null>(null);
   const [viewing, setViewing] = useState<TaskItem | null>(null);
@@ -105,6 +113,21 @@ export function TasksPage() {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          value={params.view}
+          onValueChange={(v) =>
+            v && void setParams({ view: v === 'board' ? null : (v as (typeof VIEWS)[number]) })
+          }
+        >
+          <ToggleGroupItem value="board" className="px-3" aria-label={t('views.board')}>
+            <KanbanSquare /> {t('views.board')}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="list" className="px-3" aria-label={t('views.list')}>
+            <List /> {t('views.list')}
+          </ToggleGroupItem>
+        </ToggleGroup>
         <InputGroup className="sm:max-w-xs">
           <InputGroupAddon>
             <Search />
@@ -120,23 +143,25 @@ export function TasksPage() {
             aria-label={t('search')}
           />
         </InputGroup>
-        <Select
-          value={params.status}
-          onValueChange={(v) =>
-            void setParams({ status: v === 'open' ? null : (v as (typeof STATUS_FILTERS)[number]) })
-          }
-        >
-          <SelectTrigger className="w-full sm:w-40" aria-label={t('status')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {STATUS_FILTERS.map((s) => (
-              <SelectItem key={s} value={s}>
-                {s === 'open' || s === 'all' ? t(`filters.${s}`) : t(`statuses.${s}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {board ? null : (
+          <Select
+            value={params.status}
+            onValueChange={(v) =>
+              void setParams({ status: v === 'open' ? null : (v as (typeof STATUS_FILTERS)[number]) })
+            }
+          >
+            <SelectTrigger className="w-full sm:w-40" aria-label={t('status')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_FILTERS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s === 'open' || s === 'all' ? t(`filters.${s}`) : t(`statuses.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {canManage ? (
           <Select
             value={params.who || 'everyone'}
@@ -197,6 +222,15 @@ export function TasksPage() {
 
       {isPending || !data ? (
         <Skeleton className="h-64 rounded-2xl" />
+      ) : board ? (
+        <div className={cn('transition-opacity', (isFetching || done.isFetching) && 'opacity-70')}>
+          <TaskBoard
+            open={data.items}
+            done={done.data?.items ?? []}
+            showAssignee={canManage}
+            onOpen={setViewing}
+          />
+        </div>
       ) : !data.items.length ? (
         <Empty className="rounded-2xl border border-dashed bg-card py-14">
           <EmptyHeader>
@@ -217,42 +251,8 @@ export function TasksPage() {
           <ul className="divide-y">
             {data.items.map((x) => {
               const open = x.status !== 'COMPLETED' && x.status !== 'CANCELLED';
-              const busy = complete.isPending && complete.variables?.id === x.id;
               return (
                 <li key={x.id} className={cn('flex items-start gap-3 p-4', !open && 'opacity-60')}>
-                  {open && x.can.complete ? (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="mt-0.5 shrink-0 rounded-full text-muted-foreground hover:text-success"
-                      aria-label={t('markDone', { title: x.title })}
-                      loading={busy}
-                      onClick={() =>
-                        complete.mutate(
-                          { id: x.id },
-                          {
-                            onSuccess: (r) =>
-                              toast.success(
-                                r.next
-                                  ? t('doneNext', { date: formatDate(r.next.dueDate) })
-                                  : t('done', { title: x.title }),
-                              ),
-                            onError: (err) => toast.error(errorMessage(err)),
-                          },
-                        )
-                      }
-                    >
-                      {busy ? null : <Circle />}
-                    </Button>
-                  ) : (
-                    <span className="mt-1.5 shrink-0 text-success">
-                      {x.status === 'COMPLETED' ? (
-                        <CircleCheck className="size-5" />
-                      ) : (
-                        <Circle className="size-5 text-muted-foreground" />
-                      )}
-                    </span>
-                  )}
                   <button
                     type="button"
                     onClick={() => setViewing(x)}
@@ -295,9 +295,8 @@ export function TasksPage() {
                     </span>
                   </button>
                   <TaskPriorityBadge priority={x.priority} className="shrink-0" />
-                  {x.status !== 'TODO' ? (
-                    <TaskStatusBadge status={x.status} className="hidden shrink-0 sm:inline-flex" />
-                  ) : null}
+                  <TaskStatusBadge status={x.status} className="hidden shrink-0 sm:inline-flex" />
+                  {open ? <MoveMenu task={x} onMove={(to) => move.to(x, to)} /> : null}
                 </li>
               );
             })}
@@ -305,6 +304,7 @@ export function TasksPage() {
         </Card>
       )}
 
+      {move.pending ? <MoveDialog pending={move.pending} onClose={move.clear} /> : null}
       {creating ? <TaskDialog onClose={() => setCreating(false)} /> : null}
       {editing ? <TaskDialog task={editing} onClose={() => setEditing(null)} /> : null}
       {viewing ? <TaskDetail task={viewing} onEdit={setEditing} onClose={() => setViewing(null)} /> : null}

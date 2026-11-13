@@ -2054,6 +2054,29 @@
       "cancel": "Cancel task",
       "cancelSeries": "Stop repeating",
       "cancelled": "Task cancelled"
+    },
+    "views": {
+      "board": "Board",
+      "list": "List"
+    },
+    "board": {
+      "empty": {
+        "TODO": "Nothing to do",
+        "IN_PROGRESS": "Drag a task here when you start it",
+        "BLOCKED": "Nothing stuck",
+        "COMPLETED": "Finished tasks show here"
+      },
+      "moved": "“{title}” moved to {status}",
+      "moveTo": "Move to",
+      "moveLabel": "Move “{title}”",
+      "doneTitle": "Mark “{title}” as done?",
+      "doneRepeats": "It repeats: the next one is created straight away.",
+      "notePlaceholder": "A note (optional), e.g. what was done",
+      "markDone": "Mark done",
+      "blockedTitle": "Why is “{title}” blocked?",
+      "reasonPlaceholder": "e.g. Waiting for the spare part",
+      "markBlocked": "Mark blocked",
+      "blocked": "Marked as blocked"
     }
   },
   "messaging": {

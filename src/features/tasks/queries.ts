@@ -50,3 +50,23 @@ export function useTaskActions() {
     }),
   };
 }
+
+/**
+ * Move a task between board columns: TODO / IN_PROGRESS / BLOCKED (with a reason) through an
+ * update; a completed task moved back reopens it. Done goes through useTaskActions().complete.
+ */
+export function useMoveTask() {
+  const invalidate = useInvalidateTasks();
+  return useMutation({
+    mutationFn: ({
+      id,
+      status,
+      blockedReason,
+    }: {
+      id: string;
+      status: 'TODO' | 'IN_PROGRESS' | 'BLOCKED';
+      blockedReason?: string;
+    }) => tasksApi.update(id, { status, blockedReason: status === 'BLOCKED' ? blockedReason : undefined }),
+    onSuccess: invalidate,
+  });
+}
