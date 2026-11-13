@@ -481,7 +481,8 @@
     "page": "Page {page} of {pages}",
     "export": "Export CSV",
     "overlaps": "Overlaps",
-    "import": "Import"
+    "import": "Import",
+    "renewalsLink": "Renewals"
   },
   "imports": {
     "title": "Import members",
@@ -688,7 +689,8 @@
       "classes": "Classes",
       "messages": "Messages",
       "notes": "Notes",
-      "details": "Details"
+      "details": "Details",
+      "calendar": "Calendar"
     },
     "membershipsEmpty": "No memberships yet",
     "membershipsEmptyBody": "Sell this member their first membership.",
@@ -2858,7 +2860,8 @@
       "dates": "From {from} to {to}",
       "saved": "You save {amount}",
       "continue": "Continue to pay"
-    }
+    },
+    "myDays": "My days"
   },
   "claims": {
     "back": "Payments",
@@ -3357,5 +3360,137 @@
       "members": "e.g. Put your member number as the reference",
       "gyms": "e.g. Put your gym name as the reference"
     }
+  },
+  "calendar": {
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "previous": "Previous",
+    "next": "Next",
+    "month": "Month",
+    "year": "Year",
+    "coveredUntil": "Covered until {date} · {days, plural, =0 {last day today} one {# day left} other {# days left}}",
+    "notCovered": "Not covered today",
+    "stats": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}}",
+    "refused": "{count, plural, one {# turned away} other {# turned away}}",
+    "paid": "{amount} paid",
+    "states": {
+      "COVERED": "Covered",
+      "FROZEN": "Frozen",
+      "NONE": "No membership"
+    },
+    "visitsCount": "{count, plural, one {# visit} other {# visits}}",
+    "owing": "Money owing",
+    "owes": "Owes {amount}",
+    "checkedIn": "Checked in",
+    "turnedAway": "Turned away",
+    "paidOwes": "{paid} paid · owes {owes}",
+    "paidFull": "{paid} paid",
+    "visitsLeft": "{left} of {limit} visits left",
+    "legendVisit": "Visit",
+    "legendClass": "Class",
+    "legendPayment": "Payment",
+    "legendVisits": "Visits",
+    "yearLabel": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}} this year",
+    "selectDays": "Select days",
+    "doneSelecting": "Done",
+    "pickFirst": "Tap the first day.",
+    "pickLast": "Now tap the last day (or the same day again).",
+    "selected": "{count, plural, one {# day} other {# days}} selected",
+    "clear": "Clear selection",
+    "actions": {
+      "checkIn": "Check in now",
+      "checkedIn": "Checked in",
+      "alreadyIn": "Already checked in today",
+      "refused": "Turned away: {reason}",
+      "addVisit": "Add a missed visit",
+      "freezeFrom": "Freeze from this day",
+      "changeEnd": "Change end date",
+      "addDays": "Add days",
+      "unfreezeDay": "Unfreeze this day",
+      "backOn": "Back on this day",
+      "backOnDone": "Back from {date}",
+      "removeFreeze": "Remove the freeze",
+      "sellFrom": "Sell a membership from this day",
+      "removeVisit": "Remove",
+      "freezeThese": "Freeze these days",
+      "unfreezeThese": "Unfreeze these days",
+      "selectionHint": "Pick covered days of one membership to freeze, or frozen days to unfreeze.",
+      "freezeTitle": "Freeze days",
+      "unfreezeTitle": "Unfreeze days",
+      "unfreezeBody": "These days count again, and the membership ends earlier by the same number of days.",
+      "removeFreezeTitle": "Remove the whole freeze?",
+      "removeFreezeBody": "All its days count again, and the membership end moves back.",
+      "changeEndTitle": "Change the end date",
+      "addDaysTitle": "Add days to this membership",
+      "addVisitTitle": "Add a visit on {date}",
+      "addVisitBody": "For a visit that happened but wasn’t recorded (up to 60 days back). It counts against a visit pack.",
+      "removeVisitTitle": "Remove this visit?",
+      "removeVisitBody": "For a check-in entered by mistake. It no longer counts.",
+      "from": "From",
+      "to": "To",
+      "newEnd": "New last day",
+      "days": "Days to add",
+      "time": "Time they came",
+      "reason": "Reason",
+      "addVisitPlaceholder": "e.g. Power cut, from the paper list",
+      "done": "Done"
+    }
+  },
+  "renewals": {
+    "back": "Members",
+    "title": "Renewals calendar",
+    "subtitle": "Memberships ending each day, and who has already renewed.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "ending": "{count, plural, one {# ending} other {# ending}}",
+    "renewed": "{count} renewed",
+    "notRenewed": "{count} not renewed",
+    "expected": "{amount} expected",
+    "cellOpen": "{count} to renew",
+    "cellDone": "All renewed",
+    "notRenewedTitle": "Not renewed yet",
+    "notRenewedHint": "This month, oldest first. Pick a day to see everyone ending then.",
+    "dayHint": "Memberships ending this day.",
+    "nobodyThatDay": "No memberships end this day.",
+    "allRenewed": "Everyone ending this month has renewed.",
+    "ends": "ends {date}",
+    "renewedBadge": "Renewed",
+    "notRenewedBadge": "Not renewed",
+    "owes": "Still owes {amount}",
+    "call": "Call",
+    "callLabel": "Call {phone}",
+    "whatsapp": "WhatsApp",
+    "sell": "Sell renewal",
+    "week": {
+      "title": "Renewals this week",
+      "open": "Calendar",
+      "none": "No memberships end in the next 7 days.",
+      "ending": "{count, plural, one {# membership ends} other {# memberships end}}",
+      "notRenewed": "{count} not renewed yet",
+      "allRenewed": "All renewed",
+      "expected": "{amount} expected"
+    }
+  },
+  "inGym": {
+    "title": "In the gym now",
+    "empty": "Nobody checked in the last 2 hours.",
+    "noBranch": "No branch",
+    "minutesIn": "{minutes, plural, =0 {just now} other {# min}}"
+  },
+  "busy": {
+    "title": "Busy times",
+    "busiest": "Busiest: {day} {hour}",
+    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "less": "Less",
+    "more": "More"
   }
 }

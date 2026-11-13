@@ -67,6 +67,7 @@ import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } fr
 import { useHasFeature, useCanAct } from '@/features/saas/queries';
 import { HelpTip } from '@/components/help-tip';
 
+import { MemberCalendar } from './member-calendar';
 import { MemberClasses } from './member-classes';
 import { MemberMessages } from './member-messages';
 import { MemberNotes } from './member-notes';
@@ -312,6 +313,7 @@ function Profile({ member }: { member: MemberDetail }) {
         {/* six tabs: scroll sideways on phones rather than squash */}
         <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="memberships">{t('tabs.memberships')}</TabsTrigger>
+          <TabsTrigger value="calendar">{t('tabs.calendar')}</TabsTrigger>
           <TabsTrigger value="payments">{t('tabs.payments')}</TabsTrigger>
           <TabsTrigger value="visits">{t('tabs.visits')}</TabsTrigger>
           <TabsTrigger value="classes">{t('tabs.classes')}</TabsTrigger>
@@ -326,6 +328,9 @@ function Profile({ member }: { member: MemberDetail }) {
         </TabsList>
         <TabsContent value="memberships" className="pt-4">
           <Memberships member={member} />
+        </TabsContent>
+        <TabsContent value="calendar" className="pt-4">
+          <MemberCalendar memberId={member.id} today={today} currency={currency} timeZone={timezone} />
         </TabsContent>
         <TabsContent value="payments" className="pt-4">
           <Payments member={member} />

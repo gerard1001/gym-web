@@ -2,6 +2,7 @@
 
 import {
   ChevronLeft,
+  CalendarClock,
   ChevronRight,
   Clock,
   Download,
@@ -101,6 +102,11 @@ export function MembersList() {
                 </Link>
               </Button>
             ) : null}
+            <Button asChild variant="ghost">
+              <Link href="/members/renewals">
+                <CalendarClock data-icon="inline-start" /> {t('renewalsLink')}
+              </Link>
+            </Button>
             {canImport && hasImports ? (
               <Button asChild variant="ghost">
                 <Link href="/members/import">

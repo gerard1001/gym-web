@@ -1,7 +1,10 @@
 import { api } from '@/lib/api/client';
+
+import type { CalendarRange } from './keys';
 import type {
   DuplicateCheckResponse,
   MemberCreated,
+  MemberCalendar,
   MemberDetail,
   MemberIdResponse,
   MemberListItem,
@@ -24,6 +27,9 @@ export const membersApi = {
   search: (q: string, signal?: AbortSignal) =>
     api.get<MemberSearchResult[]>('/members/search', { query: { q }, signal }),
   get: (id: string) => api.get<MemberDetail>(`/members/${id}`),
+  /** Day by day: covered / frozen / none, visits, classes, payments (at most 400 days). */
+  calendar: (id: string, range: CalendarRange) =>
+    api.get<MemberCalendar>(`/members/${id}/calendar`, { query: range }),
   checkDuplicate: (phone: string, excludeId?: string) =>
     api.post<DuplicateCheckResponse>('/members/check-duplicate', { phone, excludeId }),
   create: (body: MemberCreateInput) => api.post<MemberCreated>('/members', body),

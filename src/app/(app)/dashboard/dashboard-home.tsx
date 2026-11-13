@@ -23,6 +23,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { FinanceSection } from '@/components/finance-charts';
+import { InGymNow } from '@/components/in-gym-now';
 import { WAVE_TONES, WaveBackdrop, type WaveTone } from '@/components/wave-surface';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
@@ -34,9 +35,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useMe, useRequestEmailVerification } from '@/features/auth/queries';
+import { useCan, useMe, useRequestEmailVerification } from '@/features/auth/queries';
 import type { DashboardPeriod } from '@/features/dashboard/api';
 import { useDashboard } from '@/features/dashboard/queries';
+
+import { RenewalsWeekCard } from './renewals-week-card';
 import { useTenantSettings } from '@/features/tenant/queries';
 import { formatDate, formatDateTime, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -65,6 +68,7 @@ export function DashboardHome() {
   const tr = useTranslations('roles');
   const { data: me } = useMe();
   const [periodKey, setPeriodKey] = useState<PeriodKey>('month');
+  const canSeeMembers = useCan('members.view');
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const { data, isPending, isFetching } = useDashboard(periodFor(periodKey, todayInTimezone(timezone)));
   if (!me?.tenant) return null;
@@ -107,6 +111,12 @@ export function DashboardHome() {
         <div className={cn('space-y-6 transition-opacity', isFetching && 'opacity-80')}>
           <SetupChecklist me={me} setup={data.setup} />
           <Kpis data={data} />
+          {canSeeMembers ? (
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              <InGymNow compact />
+              <RenewalsWeekCard today={todayInTimezone(timezone)} currency={me.tenant.currency} />
+            </div>
+          ) : null}
           <TasksAlert tasks={data.tasks} />
           {data.equipment ? <EquipmentAlert equipment={data.equipment} /> : null}
           <div className="grid items-start gap-4 lg:grid-cols-2">

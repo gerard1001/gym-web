@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
 
 import { ClaimForm } from './claim-form';
+import { MyDays } from './my-days';
 import { PayDetails } from '@/components/pay-details';
 
 type View = { step: 'home' } | { step: 'renew' } | { step: 'pay'; kind: 'RENEW' | 'BALANCE' };
@@ -228,6 +229,8 @@ function Home({
           </CardContent>
         </Card>
       ) : null}
+
+      <MyDays token={token} currency={currency} />
 
       {data.payments.length ? (
         <Card>

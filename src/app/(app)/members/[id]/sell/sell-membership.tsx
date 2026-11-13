@@ -1,5 +1,7 @@
 'use client';
 
+import { createParser, useQueryState } from 'nuqs';
+
 import { ArrowLeft, Info, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -132,6 +134,12 @@ export function SellMembership() {
   return <SaleForm member={member.data} plans={(plans.data ?? []).filter((p) => p.status === 'ACTIVE')} />;
 }
 
+/** YYYY-MM-DD only; anything else is ignored. */
+const parseAsIsoDate = createParser({
+  parse: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null),
+  serialize: (v: string) => v,
+});
+
 function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const t = useTranslations('sell');
   const router = useRouter();
@@ -140,7 +148,11 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const canManagePlans = useCan('plans.manage');
   const canPay = useCanAct('payments', 'payments.record');
   const sell = useSellMembership(member.id);
-  const [state, setState] = useState<SaleState>(INITIAL);
+  // From the member calendar: "sell from this day" → a custom start date
+  const [start] = useQueryState('start', parseAsIsoDate);
+  const [state, setState] = useState<SaleState>(() =>
+    start ? { ...INITIAL, startMode: 'CUSTOM', startDate: start } : INITIAL,
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = <K extends keyof SaleState>(key: K, value: SaleState[K]) => {
     setState((s) => ({ ...s, [key]: value }));

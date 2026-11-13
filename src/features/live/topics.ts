@@ -1,5 +1,6 @@
 import { attendanceKeys } from '@/features/attendance/keys';
 import { attentionKeys } from '@/features/attention/keys';
+import { calendarKeys } from '@/features/calendar/keys';
 import { claimKeys } from '@/features/claims/keys';
 import { classKeys } from '@/features/classes/keys';
 import { dashboardKeys } from '@/features/dashboard/keys';
@@ -20,8 +21,8 @@ export const TOPIC_QUERIES: Record<EventTopic, Key[]> = {
   claims: [claimKeys.all, memberKeys.all, attentionKeys.all],
   refunds: [paymentKeys.all, attentionKeys.all],
   payments: [paymentKeys.all, invoiceKeys.all, reportKeys.all, attentionKeys.all],
-  memberships: [memberKeys.all, reportKeys.all],
-  members: [memberKeys.all, groupKeys.all],
+  memberships: [memberKeys.all, reportKeys.all, calendarKeys.all],
+  members: [memberKeys.all, groupKeys.all, calendarKeys.all],
   attendance: [attendanceKeys.all],
   tasks: [taskKeys.all, attentionKeys.all],
   invoices: [invoiceKeys.all, attentionKeys.all],

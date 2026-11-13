@@ -21,6 +21,15 @@ export function usePortalMe(token: string) {
   });
 }
 
+export function usePortalCalendar(token: string, range: { from?: string; to?: string }) {
+  return useQuery({
+    queryKey: portalKeys.calendar(token, range),
+    queryFn: () => portalApi.calendar(token, range),
+    placeholderData: keepPreviousData,
+    retry: noRetryOnLink,
+  });
+}
+
 export function usePortalPlans(token: string, enabled = true) {
   return useQuery({
     queryKey: portalKeys.plans(token),
