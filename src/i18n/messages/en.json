@@ -770,6 +770,13 @@
       "revoke": "Turn off old links",
       "revokeHint": "Every link sent before stops working. Use it if a link went to the wrong person.",
       "revoked": "{count, plural, =0 {No links were active} one {# link turned off} other {# links turned off}}"
+    },
+    "paymentWaiting": {
+      "title": "{count, plural, one {Payment} other {# payments}} waiting for confirmation: {amount}",
+      "body": "Sent from the member’s page and not counted yet. Find it on your MoMo or bank statement, then confirm or reject it before selling or taking money at the desk.",
+      "warning": "This member says they already paid {amount} from their page{count, plural, one {} other { (# payments)}}. Confirm or reject that first so they aren’t charged twice.",
+      "review": "Review it",
+      "badge": "{count, plural, one {Payment waiting} other {# payments waiting}}"
     }
   },
   "plans": {

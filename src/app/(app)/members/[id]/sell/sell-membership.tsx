@@ -32,6 +32,8 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { PrerequisiteAlert } from '@/components/prerequisite-alert';
+
+import { PaymentWaitingWarning } from '../payment-waiting';
 import { useCan } from '@/features/auth/queries';
 import { useSaleDiscounts } from '@/features/discounts/queries';
 import { useMember } from '@/features/members/queries';
@@ -201,6 +203,11 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
         </Link>
       </Button>
       <PageHeader title={t('title')} description={t('subtitle', { name: member.fullName })} />
+      <PaymentWaitingWarning
+        member={member}
+        currency={member.subscriptions[0]?.currency ?? 'RWF'}
+        linkToProfile
+      />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">

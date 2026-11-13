@@ -17,7 +17,7 @@ type Key = readonly unknown[];
 
 /** Which cached queries a live event makes stale. The dashboard follows every change. */
 export const TOPIC_QUERIES: Record<EventTopic, Key[]> = {
-  claims: [claimKeys.all, attentionKeys.all],
+  claims: [claimKeys.all, memberKeys.all, attentionKeys.all],
   refunds: [paymentKeys.all, attentionKeys.all],
   payments: [paymentKeys.all, invoiceKeys.all, reportKeys.all, attentionKeys.all],
   memberships: [memberKeys.all, reportKeys.all],

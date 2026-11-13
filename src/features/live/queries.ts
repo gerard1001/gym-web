@@ -82,6 +82,9 @@ export function useLiveUpdates(scope: string | undefined) {
     const channelName = `gympin.live.${scope}`;
     const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(channelName) : null;
     let ended = false;
+    // Set by cleanup. The lock can be granted after cleanup ran (React mounts effects twice in
+    // development), so a late `lead` must not open a stream nobody will close.
+    let disposed = false;
     let source: EventSource | null = null;
     let releaseLock: (() => void) | null = null;
 
@@ -101,13 +104,14 @@ export function useLiveUpdates(scope: string | undefined) {
     const lead = () =>
       new Promise<void>((resolve) => {
         releaseLock = resolve;
-        if (ended) return resolve();
+        if (ended || disposed) return resolve();
         debug('this tab opens the stream');
         source = new EventSource('/api/events', { withCredentials: true });
         const names: LiveEventName[] = ['ready', 'change', 'resync', 'ping', 'ended'];
         for (const name of names) {
           source.addEventListener(name, (e) => {
             const msg: Relay = { name, topics: parse((e as MessageEvent<string>).data) };
+            if (disposed) return;
             handle(msg);
             channel?.postMessage(msg);
             if (name === 'ended') resolve();
@@ -134,6 +138,7 @@ export function useLiveUpdates(scope: string | undefined) {
     }, 10_000);
 
     return () => {
+      disposed = true;
       abort.abort();
       source?.close();
       releaseLock?.();

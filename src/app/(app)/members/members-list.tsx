@@ -3,6 +3,7 @@
 import {
   ChevronLeft,
   ChevronRight,
+  Clock,
   Download,
   FileUp,
   Layers,
@@ -39,7 +40,7 @@ import { useCan, useMe } from '@/features/auth/queries';
 import { useMembers } from '@/features/members/queries';
 import { qs } from '@/lib/api/client';
 import { usePlans } from '@/features/plans/queries';
-import { formatDate, formatPhone } from '@/lib/format';
+import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { MEMBER_LIST_FILTERS, type MemberListItem } from '@/shared';
 
@@ -369,7 +370,10 @@ function MembersTable({ members }: { members: MemberListItem[] }) {
               {m.archivedAt ? (
                 <Badge variant="neutral">{t('filters.archived')}</Badge>
               ) : (
-                <MembershipStatusBadge status={m.membership.status} detail={detail(m)} />
+                <div className="flex flex-col items-start gap-1">
+                  <MembershipStatusBadge status={m.membership.status} detail={detail(m)} />
+                  <PaymentWaitingBadge waiting={m.paymentWaiting} currency={currency} />
+                </div>
               )}
             </TableCell>
             <TableCell className="tabular-nums">{formatDate(m.membership.validUntil)}</TableCell>
@@ -402,6 +406,7 @@ function MemberCards({ members }: { members: MemberListItem[] }) {
               <div className="flex flex-wrap items-center gap-1.5">
                 <MembershipStatusBadge status={m.membership.status} detail={detail(m)} />
                 {m.balance !== 0 ? <Balance amount={m.balance} currency={currency} /> : null}
+                <PaymentWaitingBadge waiting={m.paymentWaiting} currency={currency} />
               </div>
               {m.membership.currentPlan ? (
                 <p className="text-caption text-muted-foreground">{m.membership.currentPlan}</p>
@@ -428,5 +433,24 @@ function ListSkeleton() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** A member said "I paid" from their page and staff haven't checked it yet. Not money received. */
+function PaymentWaitingBadge({
+  waiting,
+  currency,
+}: {
+  waiting: MemberListItem['paymentWaiting'];
+  currency: string;
+}) {
+  const t = useTranslations('member.paymentWaiting');
+  if (!waiting) return null;
+  return (
+    <Badge variant="warning">
+      <Clock data-icon="inline-start" />
+      {t('badge', { count: waiting.count })}
+      {waiting.count === 1 ? ` · ${formatMoney(waiting.amount, currency)}` : null}
+    </Badge>
   );
 }

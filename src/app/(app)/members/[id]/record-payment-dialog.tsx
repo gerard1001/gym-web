@@ -19,6 +19,8 @@ import { errorMessage, idempotencyKey, isApiError } from '@/lib/api/errors';
 import { formatDate, formatMoney } from '@/lib/format';
 import type { MemberDetail, PaymentMethod } from '@/shared';
 
+import { PaymentWaitingWarning } from './payment-waiting';
+
 /** Money received from a member, towards a membership or their oldest unpaid ones. */
 export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail; trigger: React.ReactNode }) {
   const t = useTranslations('recordPayment');
@@ -114,6 +116,7 @@ export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail;
       }
     >
       <FieldGroup className="-mx-1 max-h-[60dvh] overflow-x-hidden overflow-y-auto px-1 pb-1">
+        <PaymentWaitingWarning member={member} currency={currency} />
         <Field data-invalid={!!errors.amount}>
           <FieldLabel htmlFor="pay-amount">{t('amount')}</FieldLabel>
           <MoneyInput id="pay-amount" currency={currency} value={amount} onChange={setAmount} autoFocus />

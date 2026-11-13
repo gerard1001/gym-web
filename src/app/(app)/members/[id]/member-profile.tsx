@@ -73,6 +73,7 @@ import { MemberLinkDialog } from './member-link-dialog';
 import { MemberQrDialog } from './member-qr-dialog';
 import { MembershipActions } from './membership-actions';
 import { MergeDialog } from './merge-dialog';
+import { PaymentWaitingBanner } from './payment-waiting';
 import { RecordPaymentDialog } from './record-payment-dialog';
 
 export function MemberProfile() {
@@ -154,6 +155,8 @@ function Profile({ member }: { member: MemberDetail }) {
           ) : null}
         </Alert>
       ) : null}
+
+      <PaymentWaitingBanner member={member} currency={currency} timezone={timezone} />
 
       {/* header */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
