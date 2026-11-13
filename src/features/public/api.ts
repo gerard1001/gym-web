@@ -13,4 +13,7 @@ export const publicApi = {
     api.get<Paginated<PublicGymListItem>>('/public/gyms', { query, signal }),
   /** A message to the GymPin team (rate limited: 5 a minute). */
   contact: (body: ContactInput) => api.post<OkResponse>('/public/contact', body),
+  /** A visitor flags a post for GymPin to look at. */
+  reportPost: (slug: string, postId: string, reason: string) =>
+    api.post<OkResponse>(`/public/gyms/${slug}/posts/${postId}/report`, { reason }),
 };

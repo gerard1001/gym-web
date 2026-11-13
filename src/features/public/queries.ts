@@ -21,3 +21,10 @@ export function usePublicGyms(query: PublicGymsQuery) {
 export function useSendContact() {
   return useMutation({ mutationFn: (body: ContactInput) => publicApi.contact(body) });
 }
+
+export function useReportPost(slug: string) {
+  return useMutation({
+    mutationFn: ({ postId, reason }: { postId: string; reason: string }) =>
+      publicApi.reportPost(slug, postId, reason),
+  });
+}

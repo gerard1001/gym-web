@@ -18,6 +18,8 @@ export function usePortalMe(token: string) {
     queryKey: portalKeys.me(token),
     queryFn: () => portalApi.me(token),
     retry: noRetryOnLink,
+    // logo / cover / photo links are signed for about an hour: refresh before they expire
+    refetchInterval: 45 * 60 * 1000,
   });
 }
 
@@ -26,6 +28,14 @@ export function usePortalCalendar(token: string, range: { from?: string; to?: st
     queryKey: portalKeys.calendar(token, range),
     queryFn: () => portalApi.calendar(token, range),
     placeholderData: keepPreviousData,
+    retry: noRetryOnLink,
+  });
+}
+
+export function usePortalPosts(token: string) {
+  return useQuery({
+    queryKey: portalKeys.posts(token),
+    queryFn: () => portalApi.posts(token),
     retry: noRetryOnLink,
   });
 }

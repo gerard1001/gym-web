@@ -39,8 +39,10 @@ import { cn } from '@/lib/utils';
 import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
 
 import { ClaimForm } from './claim-form';
+import { GymNews } from './gym-news';
 import { MyDays } from './my-days';
 import { PayDetails } from '@/components/pay-details';
+import { accentFor } from '@/lib/brand-color';
 
 type View = { step: 'home' } | { step: 'renew' } | { step: 'pay'; kind: 'RENEW' | 'BALANCE' };
 
@@ -83,7 +85,7 @@ export function MemberPage() {
   const back = () => setView({ step: 'home' });
 
   return (
-    <Shell gym={data.gym.name}>
+    <Shell gym={data.gym}>
       {view.step === 'home' ? (
         <Home
           data={data}
@@ -118,11 +120,31 @@ export function MemberPage() {
   );
 }
 
-function Shell({ gym, children }: { gym?: string; children: React.ReactNode }) {
+type ShellGym = { name: string; logoUrl: string | null; coverUrl: string | null; brandColor: string | null };
+
+/** The member page frame, in the gym's colours: cover photo, logo and name on top. */
+function Shell({ gym, children }: { gym?: ShellGym; children: React.ReactNode }) {
   const t = useTranslations('portal');
   return (
-    <main className="mx-auto min-h-dvh max-w-md space-y-5 px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      {gym ? <p className="overline">{gym}</p> : null}
+    <main
+      className="mx-auto min-h-dvh max-w-md space-y-5 px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]"
+      style={{ '--gym-accent': accentFor(gym?.brandColor) } as React.CSSProperties}
+    >
+      {gym ? (
+        <div className="space-y-3">
+          {gym.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+            <img src={gym.coverUrl} alt="" className="h-28 w-full rounded-2xl object-cover" />
+          ) : null}
+          <p className="flex items-center gap-2">
+            {gym.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+              <img src={gym.logoUrl} alt="" className="size-8 rounded-lg object-cover" />
+            ) : null}
+            <span className="overline">{gym.name}</span>
+          </p>
+        </div>
+      ) : null}
       {children}
       <p className="flex items-center justify-center gap-1.5 pt-4 text-caption text-muted-foreground">
         <LogoMark className="h-5" /> {t('poweredBy', { name: site.name })}
@@ -229,6 +251,8 @@ function Home({
           </CardContent>
         </Card>
       ) : null}
+
+      <GymNews token={token} />
 
       <MyDays token={token} currency={currency} />
 

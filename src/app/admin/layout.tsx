@@ -25,6 +25,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Logo variant="inverse" size="sm" />
           </Link>
           <span className="rounded-full bg-white/10 px-2 py-0.5 text-caption font-bold">{t('badge')}</span>
+          <nav className="ml-4 hidden items-center gap-1 sm:flex">
+            <Link
+              href="/admin/billing"
+              className="rounded-md px-2 py-1 text-caption font-semibold hover:bg-white/10"
+            >
+              {t('navBilling')}
+            </Link>
+            <Link
+              href="/admin/posts"
+              className="rounded-md px-2 py-1 text-caption font-semibold hover:bg-white/10"
+            >
+              {t('navPosts')}
+            </Link>
+          </nav>
           <Link
             href="/select-gym"
             className="ml-auto text-caption font-semibold text-sidebar-foreground/80 hover:text-white"

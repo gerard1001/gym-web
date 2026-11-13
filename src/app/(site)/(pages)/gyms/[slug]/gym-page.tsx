@@ -6,10 +6,12 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { accentFor } from '@/lib/brand-color';
 import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { type PublicGymDetail, type PublicPromotion, durationLabel } from '@/shared';
 
 import { BranchesMap } from './branches-map';
+import { Amenities, Gallery, Posts, SocialLinks, Team, Timetable } from './gym-extras';
 
 const directions = (lat: number, lng: number) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
@@ -35,12 +37,21 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+    <div
+      className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6"
+      // the gym's own colour when white text reads on it, else GymPin's tangerine
+      style={{ '--gym-accent': accentFor(g.brandColor) } as React.CSSProperties}
+    >
       <Button asChild variant="ghost" size="sm" className="-ml-2">
         <Link href="/gyms">
           <ArrowLeft data-icon="inline-start" /> {t('back')}
         </Link>
       </Button>
+
+      {g.coverUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API
+        <img src={g.coverUrl} alt="" className="h-44 w-full rounded-2xl object-cover sm:h-64" />
+      ) : null}
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         {g.logoUrl ? (
@@ -67,7 +78,10 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="pop">
+          <Button
+            asChild
+            className="bg-[var(--gym-accent)] text-white hover:bg-[var(--gym-accent)] hover:opacity-90"
+          >
             <a href={`tel:${g.phone}`}>
               <Phone data-icon="inline-start" /> {t('call')}
             </a>
@@ -94,6 +108,9 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
               </CardContent>
             </Card>
           ) : null}
+
+          <Amenities gym={g} />
+          <Gallery gym={g} />
 
           {promotions.length ? (
             <section className="space-y-3">
@@ -187,6 +204,8 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
               </ul>
             )}
           </section>
+          <Posts gym={g} />
+          <Team gym={g} />
         </div>
 
         <aside className="space-y-6">
@@ -207,8 +226,11 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
                   <p className="whitespace-pre-line">{g.openingHours}</p>
                 </div>
               ) : null}
+              <SocialLinks gym={g} />
             </CardContent>
           </Card>
+
+          <Timetable gym={g} />
 
           {mapped.length ? (
             <Card>

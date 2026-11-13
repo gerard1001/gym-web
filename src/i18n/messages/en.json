@@ -144,7 +144,31 @@
       "sale": "Sale",
       "contact": "Contact",
       "where": "Where to find us",
-      "branches": "{count} branches"
+      "branches": "{count} branches",
+      "facilities": "Facilities & activities",
+      "photos": "Photos",
+      "photoAlt": "{name}, photo {n}",
+      "classes": "Classes this week",
+      "openClass": "Open",
+      "full": "Full",
+      "spotsLeft": "{count, plural, one {# place left} other {# places left}}",
+      "team": "Our team",
+      "news": "News",
+      "allPosts": "All {count} posts",
+      "pinned": "Pinned",
+      "newsTitle": "News from {name}",
+      "noPosts": "No posts yet.",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {page} of {pages}",
+      "report": {
+        "link": "Report",
+        "title": "Report this post",
+        "body": "Tell GymPin what’s wrong with it. The gym isn’t told who reported it.",
+        "placeholder": "e.g. Misleading offer, offensive content…",
+        "send": "Send report",
+        "thanks": "Thanks, GymPin will look at it."
+      }
     },
     "contact": {
       "title": "Contact us",
@@ -293,7 +317,8 @@
       "settings": "Gym settings",
       "audit": "Activity log",
       "more": "More",
-      "locked": "Not in your plan"
+      "locked": "Not in your plan",
+      "gymPage": "My gym page"
     },
     "switchGym": "Switch gym",
     "account": "My account",
@@ -2920,7 +2945,12 @@
       "saved": "You save {amount}",
       "continue": "Continue to pay"
     },
-    "myDays": "My days"
+    "myDays": "My days",
+    "news": {
+      "title": "News from your gym",
+      "pinned": "Pinned",
+      "membersOnly": "Members only"
+    }
   },
   "claims": {
     "back": "Payments",
@@ -3339,6 +3369,25 @@
         "SUSPENDED": "The grace days are over and the invoice is still unpaid. Ticked areas pause until it’s paid. By default everything but check-in, so the door keeps working.",
         "CANCELLED": "The plan has ended (cancelled, or ended automatically after staying unpaid). Ticked areas stay paused until the gym chooses a plan. Its data is kept."
       }
+    },
+    "navBilling": "Billing",
+    "navPosts": "Reported posts",
+    "posts": {
+      "title": "Reported posts",
+      "subtitle": "Posts visitors flagged on gym pages. Take one down with a reason the gym will see, or dismiss the report.",
+      "showResolved": "Show handled reports too",
+      "empty": "No reports waiting",
+      "hidden": "Taken down",
+      "resolved": "Handled",
+      "reason": "Reported: “{reason}”",
+      "hiddenBecause": "Taken down: {reason}",
+      "hide": "Take down",
+      "unhide": "Put back",
+      "unhidden": "Post is visible again",
+      "dismiss": "Dismiss",
+      "dismissed": "Report dismissed",
+      "hideTitle": "Take down this post from {gym}?",
+      "hideBody": "It disappears from the gym page. The gym sees your reason in their editor."
     }
   },
   "help": {
@@ -3563,5 +3612,152 @@
     "visits": "{count, plural, one {# visit} other {# visits}}",
     "less": "Less",
     "more": "More"
+  },
+  "gymPage": {
+    "title": "My gym page",
+    "subtitle": "What people see on your public GymPin page, and news for visitors and members.",
+    "basics": "Name, logo & cover",
+    "viewPage": "View page",
+    "notListed": "Your page isn’t listed in the GymPin directory yet. You can still share its link.",
+    "tabs": {
+      "page": "Page",
+      "posts": "Posts"
+    },
+    "amenitiesTitle": "Amenities",
+    "amenitiesBody": "Tick what your gym offers. Each shows with an icon on your page.",
+    "amenities": {
+      "showers": "Showers",
+      "changing_rooms": "Changing rooms",
+      "lockers": "Lockers",
+      "towels": "Towels",
+      "parking": "Parking",
+      "wifi": "Wi-Fi",
+      "air_conditioning": "Air conditioning",
+      "sauna": "Sauna",
+      "steam_room": "Steam room",
+      "pool": "Swimming pool",
+      "massage": "Massage",
+      "physiotherapy": "Physiotherapy",
+      "personal_training": "Personal training",
+      "group_classes": "Group classes",
+      "cardio_area": "Cardio area",
+      "free_weights": "Free weights",
+      "boxing_ring": "Boxing ring",
+      "kids_area": "Kids area",
+      "women_only_area": "Women-only area",
+      "cafe": "Café",
+      "juice_bar": "Juice bar",
+      "shop": "Shop",
+      "wheelchair_access": "Wheelchair access",
+      "open_24h": "Open 24 hours"
+    },
+    "activitiesTitle": "Activities",
+    "activitiesBody": "What people can do at your gym, as short tags (up to 12).",
+    "activitiesPlaceholder": "e.g. Boxing, Zumba, Powerlifting…",
+    "removeTag": "Remove {tag}",
+    "linksTitle": "Links & colour",
+    "linksBody": "Shown as buttons on your page. Use full links starting with https://.",
+    "networks": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "x": "X (Twitter)",
+      "youtube": "YouTube",
+      "website": "Website",
+      "whatsapp": "WhatsApp number"
+    },
+    "networkPlaceholders": {
+      "instagram": "https://instagram.com/yourgym",
+      "facebook": "https://facebook.com/yourgym",
+      "tiktok": "https://tiktok.com/@yourgym",
+      "x": "https://x.com/yourgym",
+      "youtube": "https://youtube.com/@yourgym",
+      "website": "https://yourgym.rw"
+    },
+    "color": "Page colour",
+    "colorSample": "Join now",
+    "colorReset": "Use GymPin’s colour",
+    "colorHint": "Used for buttons and highlights on your page and your members’ page.",
+    "colorTooLight": "Too light for white text, so your page uses GymPin’s tangerine instead. Pick a darker shade.",
+    "save": "Save changes",
+    "saved": "Page updated",
+    "photos": {
+      "title": "Photos",
+      "body": "{count} of {max}. The first one shows first.",
+      "add": "Add photos",
+      "uploading": "{count, plural, one {Uploading # photo…} other {Uploading # photos…}}",
+      "moveLeft": "Move earlier",
+      "moveRight": "Move later",
+      "remove": "Remove photo",
+      "caption": "Caption (optional)",
+      "empty": "No photos yet. Add a few of your space, equipment and classes."
+    },
+    "team": {
+      "title": "Team",
+      "body": "Choose who appears on your page, with a photo, a short bio and what they specialise in.",
+      "show": "On the page",
+      "addPhoto": "Add photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "bio": "Short bio",
+      "bioPlaceholder": "e.g. 8 years coaching strength and boxing.",
+      "specialties": "Specialties",
+      "specialtiesPlaceholder": "e.g. Weight loss, Boxing…",
+      "removeTag": "Remove {tag}",
+      "save": "Save",
+      "saved": "{name}’s card saved"
+    },
+    "posts": {
+      "new": "New post",
+      "empty": "No posts here yet.",
+      "filters": {
+        "all": "All",
+        "published": "Published",
+        "scheduled": "Scheduled",
+        "draft": "Drafts",
+        "expired": "Expired",
+        "hidden": "Taken down"
+      },
+      "statuses": {
+        "DRAFT": "Draft",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHED": "Published",
+        "EXPIRED": "Expired",
+        "HIDDEN": "Taken down"
+      },
+      "pinned": "Pinned",
+      "membersOnly": "Members only",
+      "membersOnlyHint": "Shown on your members’ personal page, not on the public page.",
+      "pin": "Pin to the top",
+      "pinHint": "Stays first until you unpin it.",
+      "scheduledFor": "Goes live {when}",
+      "publishedOn": "Published {when}",
+      "notPublished": "Not published",
+      "until": "until {when}",
+      "hiddenBy": "Taken down by GymPin: {reason}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleted": "Post deleted",
+      "newTitle": "New post",
+      "editTitle": "Edit post",
+      "postTitle": "Title",
+      "postBody": "Text",
+      "postBodyHint": "Plain text. Line breaks are kept.",
+      "photos": "Photos (up to {max})",
+      "addPhoto": "Add photo",
+      "removePhoto": "Remove photo",
+      "when": "When",
+      "whenNow": "Publish now",
+      "whenSchedule": "Schedule",
+      "whenDraft": "Save as draft",
+      "expires": "Hide after (optional)",
+      "expiresHint": "E.g. for an offer that ends.",
+      "publish": "Publish",
+      "schedule": "Schedule",
+      "saveDraft": "Save draft",
+      "savedPublished": "Post published",
+      "savedScheduled": "Post scheduled",
+      "savedDraft": "Draft saved"
+    }
   }
 }
