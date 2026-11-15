@@ -16,10 +16,12 @@ export type PortalPreviewInput = z.input<typeof portalPreviewSchema>;
 export type PortalClaimInput = z.input<typeof portalClaimSchema>;
 
 /**
- * The member page (/m/<token>): no login, the personal link's token goes in X-Member-Link on
- * every call. Errors are 404 LINK_INVALID / LINK_EXPIRED, never a sign-in redirect.
+ * The member page: by personal link (/m/<token>, the token goes in X-Member-Link) or signed in by
+ * phone (/m, cookie; pass MEMBER_SESSION as the token). Errors are 404 LINK_INVALID / LINK_EXPIRED, never a sign-in redirect.
  */
-const withToken = (token: string) => ({ headers: { 'X-Member-Link': token } });
+/** Empty token = the signed-in member (cookie from /member-auth); the selected gym is used. */
+export const MEMBER_SESSION = '';
+const withToken = (token: string) => (token ? { headers: { 'X-Member-Link': token } } : {});
 
 export const portalApi = {
   me: (token: string) => api.get<PortalMe>('/portal/me', withToken(token)),

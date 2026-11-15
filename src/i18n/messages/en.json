@@ -3026,7 +3026,8 @@
       "signedUp": "You’re in!",
       "waitlisted": "You’re on the waitlist",
       "cancelled": "Place cancelled"
-    }
+    },
+    "loginInstead": "Log in with your phone"
   },
   "claims": {
     "back": "Payments",
@@ -3952,5 +3953,48 @@
     "started": "This event has already started, so the place can’t be cancelled here. Contact the gym.",
     "missing": "This link is incomplete.",
     "askGeneric": "Cancel your place at this event? Someone on the waitlist will get it."
+  },
+  "memberLogin": {
+    "title": "Log in to your gym",
+    "subtitle": "We’ll send a 6-digit code to the phone number your gym has for you.",
+    "phone": "Phone number",
+    "sendBy": "Send the code by",
+    "sendCode": "Send code",
+    "codeTitle": "Enter the code",
+    "codeSentSms": "We sent a code by SMS to {to}.",
+    "codeSentWhatsapp": "We sent a code on WhatsApp to {to}.",
+    "code": "Login code",
+    "digit": "Digit {n}",
+    "changeNumber": "Change number",
+    "resend": "Send a new code",
+    "resendIn": "New code in {seconds}s",
+    "pickGym": "Which gym?",
+    "pickGymBody": "You’re a member of several gyms. You can switch any time.",
+    "noPlan": "No membership",
+    "daysLeft": "{count, plural, =0 {last day today} one {# day left} other {# days left}}",
+    "footer": "No account to create: your gym already has your number.",
+    "errors": {
+      "wrong": "That code isn’t right. {left, plural, =0 {Ask for a new code.} one {# try left.} other {# tries left.}}",
+      "expired": "That code has expired. Send a new one.",
+      "noMembership": "This number isn’t a member at any gym on GymPin. Check the number, or ask your gym.",
+      "tooMany": "Too many codes for this number. Try again in an hour.",
+      "recent": "A code was just sent. Wait {seconds} seconds before asking again."
+    },
+    "account": {
+      "signedIn": "Signed in as {phone}",
+      "account": "Account",
+      "switchGym": "Switch gym",
+      "devices": "Signed-in devices",
+      "devicesBody": "Where you’re signed in. Sign out a device you don’t recognise.",
+      "thisDevice": "this device",
+      "lastUsed": "Last used {when}",
+      "signOutDevice": "Sign out this device",
+      "logout": "Log out",
+      "platforms": {
+        "ios": "iPhone app",
+        "android": "Android app",
+        "web": "Web browser"
+      }
+    }
   }
 }

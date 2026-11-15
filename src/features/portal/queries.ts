@@ -8,10 +8,21 @@ import { type PortalClaimInput, type PortalPreviewInput, portalApi } from './api
 import { portalKeys } from './keys';
 
 export { portalKeys };
+export { MEMBER_SESSION } from './api';
 
 /** A dead link won't come back by retrying. */
+/** A dead link or a signed-out member won't come back by retrying. */
 const noRetryOnLink = (count: number, error: unknown) =>
-  !(isApiError(error) && (error.code === 'LINK_INVALID' || error.code === 'LINK_EXPIRED')) && count < 2;
+  !(
+    isApiError(error) &&
+    [
+      'LINK_INVALID',
+      'LINK_EXPIRED',
+      'MEMBER_UNAUTHENTICATED',
+      'MEMBER_REQUIRED',
+      'NOT_YOUR_MEMBERSHIP',
+    ].includes(error.code)
+  ) && count < 2;
 
 export function usePortalMe(token: string) {
   return useQuery({

@@ -11,9 +11,10 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { LogoMark } from '@/components/brand/logo-mark';
@@ -27,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WaveBackdrop, WAVE_TONES } from '@/components/wave-surface';
 import type { PortalPreviewInput } from '@/features/portal/api';
 import {
+  MEMBER_SESSION,
   usePortalClaimMutations,
   usePortalMe,
   usePortalPlans,
@@ -38,6 +40,7 @@ import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
 
+import { AccountBar } from '../account-bar';
 import { ClaimForm } from './claim-form';
 import { GymEvents } from './gym-events';
 import { GymNews } from './gym-news';
@@ -47,15 +50,29 @@ import { accentFor } from '@/lib/brand-color';
 
 type View = { step: 'home' } | { step: 'renew' } | { step: 'pay'; kind: 'RENEW' | 'BALANCE' };
 
-/** The member's own page: status, what's owed, renew or pay the gym directly, then "I paid". */
-export function MemberPage() {
+/**
+ * The member's own page: status, what's owed, renew or pay the gym directly, then "I paid".
+ * Opened from a personal link (/m/<token>) or signed in by phone (/m, `session`).
+ */
+export function MemberPage({ session = false }: { session?: boolean }) {
   const t = useTranslations('portal');
-  const { token } = useParams<{ token: string }>();
+  const params = useParams<{ token?: string }>();
+  const router = useRouter();
+  const token = session ? MEMBER_SESSION : (params.token ?? MEMBER_SESSION);
   const me = usePortalMe(token);
+  const needsLogin =
+    session &&
+    isApiError(me.error) &&
+    (me.error.code === 'MEMBER_UNAUTHENTICATED' || me.error.status === 401);
+  const needsGym = session && isApiError(me.error) && me.error.code === 'MEMBER_REQUIRED';
+  useEffect(() => {
+    if (needsLogin) router.replace('/m/login');
+    else if (needsGym) router.replace('/m/login?step=gym');
+  }, [needsLogin, needsGym, router]);
   const [view, setView] = useState<View>({ step: 'home' });
   const [choice, setChoice] = useState<PortalPreviewInput | null>(null);
 
-  if (me.isPending)
+  if (me.isPending || needsLogin || needsGym)
     return (
       <Shell>
         <Skeleton className="h-96 rounded-2xl" />
@@ -71,6 +88,11 @@ export function MemberPage() {
             <Link2Off className="mx-auto size-10 text-muted-foreground" />
             <p className="text-title">{dead ? t('deadTitle') : t('errorTitle')}</p>
             <p className="text-body text-muted-foreground">{dead ? t('deadBody') : errorMessage(me.error)}</p>
+            {dead ? (
+              <Button asChild>
+                <Link href="/m/login">{t('loginInstead')}</Link>
+              </Button>
+            ) : null}
             {!dead ? (
               <Button variant="outline" onClick={() => void me.refetch()}>
                 <RefreshCw data-icon="inline-start" /> {t('retry')}
@@ -87,6 +109,7 @@ export function MemberPage() {
 
   return (
     <Shell gym={data.gym}>
+      {session ? <AccountBar /> : null}
       {view.step === 'home' ? (
         <Home
           data={data}
