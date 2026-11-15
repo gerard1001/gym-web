@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
   // <Link href> and router.push() are type-checked against real routes.
   typedRoutes: true,
   poweredByHeader: false,
+  // A separate output folder for check builds (NEXT_DIST_DIR=.next-check pnpm build), so building
+  // while `pnpm dev` runs never swaps files under the dev server.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
 
   // Logos, covers and member photos are served by the backend through the /api proxy.
   images: {

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useInvoiceDocument } from '@/features/invoices/queries';
 import { formatDate, formatPhone } from '@/lib/format';
+import { accentFor } from '@/lib/brand-color';
 
 /** A4-friendly invoice (the app shell is hidden when printing; "Save as PDF" gives the PDF). */
 export function InvoicePrint() {
@@ -32,7 +33,12 @@ export function InvoicePrint() {
         </Button>
       </div>
 
-      <article className="relative space-y-8 overflow-hidden rounded-2xl bg-white p-8 text-neutral-950 ring-1 ring-foreground/8 print:rounded-none print:p-0 print:ring-0">
+      <article
+        className="relative space-y-8 overflow-hidden rounded-2xl bg-white p-8 pt-10 text-neutral-950 ring-1 ring-foreground/8 [print-color-adjust:exact] print:rounded-none print:p-0 print:pt-4 print:ring-0"
+        // the gym's colour (or tangerine when white text wouldn't read on it)
+        style={{ '--doc-accent': accentFor(doc.gym.brandColor) } as React.CSSProperties}
+      >
+        <span aria-hidden className="absolute inset-x-0 top-0 h-2 bg-[var(--doc-accent)]" />
         {isVoid ? (
           <p
             aria-hidden
@@ -54,7 +60,7 @@ export function InvoicePrint() {
             </p>
           </div>
           <div className="text-right">
-            <p className="text-overline text-neutral-500 uppercase">{t('invoice')}</p>
+            <p className="text-overline font-bold text-[var(--doc-accent)] uppercase">{t('invoice')}</p>
             <p className="text-h2 tabular-nums">{doc.invoiceNumber ?? ti('draft')}</p>
             <p className="text-caption">
               {t('issued')}: {formatDate(doc.issuedOn)}
@@ -85,7 +91,7 @@ export function InvoicePrint() {
 
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-neutral-300 text-left text-caption text-neutral-500">
+            <tr className="border-b-2 border-[var(--doc-accent)] text-left text-caption text-neutral-500">
               <th className="py-2 font-semibold">{td('item')}</th>
               <th className="py-2 font-semibold">{td('member')}</th>
               <th className="py-2 text-right font-semibold">{td('lineTotal')}</th>
@@ -116,7 +122,7 @@ export function InvoicePrint() {
               <dd>− {doc.labels.discountTotal}</dd>
             </div>
           ) : null}
-          <div className="flex justify-between border-t border-neutral-300 pt-1 text-title">
+          <div className="flex justify-between border-t-2 border-[var(--doc-accent)] pt-1 text-title">
             <dt>{ti('total')}</dt>
             <dd>{doc.labels.total}</dd>
           </div>

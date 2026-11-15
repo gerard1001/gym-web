@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useReceipt } from '@/features/payments/queries';
 import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { accentFor } from '@/lib/brand-color';
 
 /** Printable receipt (A5/A4 or an 80 mm receipt printer; the shell is hidden when printing). */
 export function Receipt() {
@@ -31,7 +32,12 @@ export function Receipt() {
         </Button>
       </div>
 
-      <article className="relative overflow-hidden rounded-2xl bg-white p-6 text-neutral-950 ring-1 ring-foreground/8 print:rounded-none print:p-0 print:ring-0">
+      <article
+        className="relative overflow-hidden rounded-2xl bg-white p-6 pt-8 text-neutral-950 ring-1 ring-foreground/8 [print-color-adjust:exact] print:rounded-none print:p-0 print:pt-4 print:ring-0"
+        // the gym's colour (or tangerine when white text wouldn't read on it)
+        style={{ '--doc-accent': accentFor(r.gym.brandColor) } as React.CSSProperties}
+      >
+        <span aria-hidden className="absolute inset-x-0 top-0 h-2 bg-[var(--doc-accent)]" />
         {reversed ? (
           <p
             aria-hidden
@@ -54,7 +60,9 @@ export function Receipt() {
         </header>
 
         <section className="space-y-1 border-b border-dashed border-neutral-300 py-4 text-caption">
-          <p className="text-center text-title tabular-nums">{t('title', { number: r.receiptNumber })}</p>
+          <p className="text-center text-title text-[var(--doc-accent)] tabular-nums">
+            {t('title', { number: r.receiptNumber })}
+          </p>
           <Line label={t('date')} value={formatDate(r.paidOn)} />
           <Line
             label={t('receivedFrom')}
@@ -91,7 +99,7 @@ export function Receipt() {
         <section className="space-y-3 pt-4 text-center">
           <div className={cn('flex items-baseline justify-between', reversed && 'line-through')}>
             <span className="text-title">{t('total')}</span>
-            <span className="text-h2 tabular-nums">{r.totalLabel}</span>
+            <span className="text-h2 text-[var(--doc-accent)] tabular-nums">{r.totalLabel}</span>
           </div>
           {r.notes ? <p className="text-caption text-neutral-600">{r.notes}</p> : null}
           {r.receivedBy ? (

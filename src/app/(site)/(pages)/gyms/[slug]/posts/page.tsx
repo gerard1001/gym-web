@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -33,6 +33,7 @@ async function Posts({ params, searchParams }: Props) {
   const page = Math.max(1, Number((await searchParams).page) || 1);
   const [gym, posts] = await Promise.all([getPublicGym(slug), getPublicGymPosts(slug, page)]);
   if (!gym || !posts) notFound();
+  if (gym.slug !== slug) permanentRedirect(`/gyms/${gym.slug}/posts`);
   const t = await getTranslations('site.gym');
   const pages = Math.max(1, Math.ceil(posts.total / posts.pageSize));
   return (

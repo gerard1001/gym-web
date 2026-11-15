@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,7 @@ async function Post({ params }: Props) {
   const { slug, id } = await params;
   const [gym, post] = await Promise.all([getPublicGym(slug), getPublicGymPost(slug, id)]);
   if (!gym || !post) notFound();
+  if (gym.slug !== slug) permanentRedirect(`/gyms/${gym.slug}/posts/${id}`);
   return (
     <div
       className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6"

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       gym.tagline ?? `${gym.name}${place ? ` in ${place}` : ''}: plans, opening hours and how to get there.`,
     openGraph: gym.logoUrl ? { images: [gym.logoUrl] } : undefined,
+    alternates: { canonical: `/gyms/${gym.slug}` },
   };
 }
 
@@ -34,5 +35,7 @@ async function GymContent({ params }: Props) {
   const { slug } = await params;
   const [gym, promotions] = await Promise.all([getPublicGym(slug), getPublicPromotions(slug)]);
   if (!gym) notFound();
+  // an earlier address: send people (and search engines) to the current one
+  if (gym.slug !== slug) permanentRedirect(`/gyms/${gym.slug}`);
   return <GymPage gym={gym} promotions={promotions ?? []} />;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -31,6 +31,7 @@ async function Events({ params }: Props) {
   const { slug } = await params;
   const [gym, events] = await Promise.all([getPublicGym(slug), getPublicGymEvents(slug)]);
   if (!gym || !events) notFound();
+  if (gym.slug !== slug) permanentRedirect(`/gyms/${gym.slug}/events`);
   const t = await getTranslations('site.gym.event');
   return (
     <div

@@ -29,6 +29,7 @@ import { applyServerErrors } from '@/lib/forms';
 import { cn } from '@/lib/utils';
 import { GYM_AMENITIES, GYM_SOCIAL_NETWORKS, type GymPageEditor, gymPageSchema } from '@/shared';
 
+import { AddressSection } from './address-section';
 import { EventsSection } from './events-section';
 import { PhotosSection } from './photos-section';
 import { PostsSection } from './posts-section';
@@ -85,6 +86,7 @@ export function GymPageEditorScreen() {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="page" className="space-y-6 pt-4">
+            <AddressSection editor={data} />
             <DetailsForm editor={data} />
             <PhotosSection editor={data} />
             <TeamSection editor={data} />

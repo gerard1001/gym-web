@@ -26,6 +26,18 @@ export function useGymPage() {
   return useQuery({ queryKey: gymPageKeys.editor(), queryFn: gymPageApi.get });
 }
 
+/** Debounce `slug` before passing it. */
+export function useSlugCheck(slug: string, enabled: boolean) {
+  return useQuery({
+    queryKey: gymPageKeys.slugCheck(slug),
+    queryFn: ({ signal }) => gymPageApi.checkSlug(slug, signal),
+    enabled: enabled && slug.length >= 3,
+    staleTime: 10_000,
+  });
+}
+
+export { PAGE_QR_URL } from './api';
+
 export function useGymPosts(status: GymPostStatusFilter = 'all') {
   return useQuery({ queryKey: gymPageKeys.posts(status ?? 'all'), queryFn: () => gymPageApi.posts(status) });
 }
@@ -37,6 +49,7 @@ export function useGymPageMutations() {
   const m = <A>(fn: (a: A) => Promise<GymPageEditor>) => ({ mutationFn: fn, onSuccess: set });
   return {
     update: useMutation(m((b: GymPageInput) => gymPageApi.update(b))),
+    setSlug: useMutation(m((slug: string) => gymPageApi.setSlug(slug))),
     addPhoto: useMutation(m((f: File) => gymPageApi.addPhoto(f))),
     orderPhotos: useMutation(m((ids: string[]) => gymPageApi.orderPhotos(ids))),
     captionPhoto: useMutation(

@@ -3,6 +3,7 @@ import type {
   GymEventDetail,
   GymEventInfo,
   GymPageEditor,
+  PageSlugCheck,
   GymPostInfo,
   GymPostList,
   eventListQuerySchema,
@@ -30,6 +31,11 @@ export type TrainerCardInput = z.input<typeof staffPageProfileSchema>;
 export const gymPageApi = {
   get: () => api.get<GymPageEditor>('/page'),
   update: (body: GymPageInput) => api.patch<GymPageEditor>('/page', body),
+  /** Is this page address free? (format, reserved words, another gym, already yours) */
+  checkSlug: (slug: string, signal?: AbortSignal) =>
+    api.get<PageSlugCheck>('/page/slug/check', { query: { slug }, signal }),
+  /** Change the address; the old one keeps working. 409 SLUG_TAKEN. */
+  setSlug: (slug: string) => api.put<GymPageEditor>('/page/slug', { slug }),
 
   addPhoto: (file: File) => api.upload<GymPageEditor>('/page/gallery', file),
   orderPhotos: (ids: string[]) => api.put<GymPageEditor>('/page/gallery/order', { ids }),
@@ -76,3 +82,6 @@ export const eventsApi = {
   signupAction: (id: string, signupId: string, action: SignupAction) =>
     api.post<GymEventDetail>(`/page/events/${id}/signups/${signupId}/${action}`),
 };
+
+/** 1024 px QR code opening the public page (a link: the browser downloads it with the session cookie). */
+export const PAGE_QR_URL = '/api/page/qr.png';

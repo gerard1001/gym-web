@@ -1,7 +1,7 @@
 import { CalendarDays, MapPin, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -41,6 +41,7 @@ async function EventPage({ params }: Props) {
   const { slug, id } = await params;
   const [gym, e] = await Promise.all([getPublicGym(slug), getPublicGymEvent(slug, id)]);
   if (!gym || !e) notFound();
+  if (gym.slug !== slug) permanentRedirect(`/gyms/${gym.slug}/events/${id}`);
   const t = await getTranslations('site.gym.event');
   return (
     <div

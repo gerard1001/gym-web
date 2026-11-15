@@ -3929,6 +3929,19 @@
       "force": "Add even if full or closed",
       "add": "Add",
       "added": "{name} added"
+    },
+    "address": {
+      "title": "Page address",
+      "body": "The link to your public page. Use your gym’s name, so it’s easy to remember.",
+      "label": "Address",
+      "hint": "Lowercase letters, numbers and dashes. Your old address will keep working.",
+      "checking": "Checking…",
+      "available": "{url} is free",
+      "save": "Use this address",
+      "saved": "Address changed. The old one keeps working.",
+      "oldTitle": "Earlier addresses",
+      "oldHint": "They still open your page, so posters and shared links never break.",
+      "qr": "Download QR for posters"
     }
   },
   "eventCancel": {
