@@ -5,6 +5,7 @@ export const portalKeys = {
   me: (token: string) => [...portalKeys.all(token), 'me'] as const,
   plans: (token: string) => [...portalKeys.all(token), 'plans'] as const,
   posts: (token: string) => [...portalKeys.all(token), 'posts'] as const,
+  messages: (token: string) => [...portalKeys.all(token), 'messages'] as const,
   events: (token: string) => [...portalKeys.all(token), 'events'] as const,
   calendar: (token: string, range: { from?: string; to?: string }) =>
     [...portalKeys.all(token), 'calendar', range] as const,

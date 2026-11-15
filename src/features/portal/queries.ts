@@ -104,3 +104,11 @@ export function usePortalEventMutations(token: string) {
     cancel: useMutation({ mutationFn: (id: string) => portalApi.eventCancel(token, id), onSuccess: refresh }),
   };
 }
+
+export function usePortalMessages(token: string) {
+  return useQuery({
+    queryKey: portalKeys.messages(token),
+    queryFn: () => portalApi.messages(token),
+    retry: noRetryOnLink,
+  });
+}

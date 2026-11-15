@@ -43,6 +43,7 @@ import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
 import { AccountBar } from '../account-bar';
 import { ClaimForm } from './claim-form';
 import { GymEvents } from './gym-events';
+import { GymMessages } from './gym-messages';
 import { GymNews } from './gym-news';
 import { MyDays } from './my-days';
 import { PayDetails } from '@/components/pay-details';
@@ -281,6 +282,8 @@ function Home({
       <GymNews token={token} />
 
       <MyDays token={token} currency={currency} />
+
+      <GymMessages token={token} />
 
       {data.payments.length ? (
         <Card>

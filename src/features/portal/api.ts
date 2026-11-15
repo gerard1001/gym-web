@@ -3,6 +3,7 @@ import type {
   GymPostInfo,
   MemberCalendar,
   MemberGymEvent,
+  PortalMessage,
   PortalClaim,
   PortalMe,
   PortalPlan,
@@ -32,6 +33,8 @@ export const portalApi = {
     api.post<{ status: string }>(`/portal/events/${id}/signup`, body, withToken(token)),
   eventCancel: (token: string, id: string) =>
     api.post<unknown>(`/portal/events/${id}/cancel`, undefined, withToken(token)),
+  /** What the gym sent this member (app, WhatsApp, SMS), newest first, 90 days. */
+  messages: (token: string) => api.get<PortalMessage[]>('/portal/messages', withToken(token)),
   /** The gym's posts for members (public + members-only). */
   posts: (token: string) => api.get<GymPostInfo[]>('/portal/posts', withToken(token)),
   /** "My days": the member's own calendar (same shape as staff see). */

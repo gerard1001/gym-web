@@ -17,13 +17,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useMe } from '@/features/auth/queries';
 import { useMessages, useMessagingStatus } from '@/features/messaging/queries';
 import { cn } from '@/lib/utils';
-import { MESSAGE_CHANNELS, MESSAGE_STATUSES, type MessageStatus, addDays, todayInTimezone } from '@/shared';
+import { MESSAGE_STATUSES, OUTBOUND_CHANNELS, type MessageStatus, addDays, todayInTimezone } from '@/shared';
 
 const KINDS = ['all', 'manual', 'test'] as const;
 
 /** Every WhatsApp/SMS the gym sent, with delivery status. Send from a member's profile. */
 export function MessagesPage() {
   const t = useTranslations('messaging');
+  const tch = useTranslations('messaging.channels');
   const { data: me } = useMe();
   const today = todayInTimezone(me?.tenant?.timezone ?? 'Africa/Kigali');
   const { data: status } = useMessagingStatus();
@@ -31,7 +32,7 @@ export function MessagesPage() {
     {
       from: parseAsString.withDefault(''),
       to: parseAsString.withDefault(''),
-      channel: parseAsStringLiteral(MESSAGE_CHANNELS),
+      channel: parseAsStringLiteral(OUTBOUND_CHANNELS),
       status: parseAsStringLiteral(MESSAGE_STATUSES),
       kind: parseAsStringLiteral(KINDS).withDefault('all'),
       page: parseAsInteger.withDefault(1),
@@ -104,7 +105,10 @@ export function MessagesPage() {
         <Select
           value={params.channel ?? 'all'}
           onValueChange={(v) =>
-            void setParams({ channel: v === 'all' ? null : (v as 'WHATSAPP' | 'SMS'), page: null })
+            void setParams({
+              channel: v === 'all' ? null : (v as (typeof OUTBOUND_CHANNELS)[number]),
+              page: null,
+            })
           }
         >
           <SelectTrigger className="w-36" aria-label={t('channel')}>
@@ -114,6 +118,7 @@ export function MessagesPage() {
             <SelectItem value="all">{t('allChannels')}</SelectItem>
             <SelectItem value="WHATSAPP">WhatsApp</SelectItem>
             <SelectItem value="SMS">SMS</SelectItem>
+            <SelectItem value="PUSH">{tch('PUSH')}</SelectItem>
           </SelectContent>
         </Select>
         <Select

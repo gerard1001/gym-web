@@ -2175,7 +2175,13 @@
       "testSent": "Test message sent",
       "testFailed": "Test failed: {reason}",
       "templates": "Edit message templates",
-      "reminders": "Automatic reminders"
+      "reminders": "Automatic reminders",
+      "push": "App notifications",
+      "membersWithApp": "{count, plural, =0 {no members have the GymPin app yet} one {# member has the GymPin app} other {# members have the GymPin app}}",
+      "pushFirst": "Send automatic messages as app notifications first",
+      "pushFirstHint": "Members with the GymPin app get reminders and receipts as app notifications (free). WhatsApp or SMS is used only if that fails.",
+      "pushFirstOn": "App notifications first",
+      "pushFirstOff": "Automatic messages go by WhatsApp/SMS"
     },
     "templates": {
       "back": "Messages",
@@ -2330,7 +2336,10 @@
         "unreachable": "Can't be reached"
       }
     },
-    "remindersLink": "Reminders"
+    "remindersLink": "Reminders",
+    "channels": {
+      "PUSH": "App"
+    }
   },
   "refunds": {
     "title": "Refunds",
@@ -3027,7 +3036,16 @@
       "waitlisted": "You’re on the waitlist",
       "cancelled": "Place cancelled"
     },
-    "loginInstead": "Log in with your phone"
+    "loginInstead": "Log in with your phone",
+    "messages": {
+      "title": "Messages from your gym",
+      "showAll": "Show all {count}",
+      "channels": {
+        "PUSH": "App",
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS"
+      }
+    }
   },
   "claims": {
     "back": "Payments",
