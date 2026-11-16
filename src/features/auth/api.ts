@@ -3,6 +3,7 @@ import type {
   AcceptInvitationResponse,
   InvitationCodeSent,
   InvitationDescription,
+  Language,
   LoginResponse,
   MeResponse,
   RegisterGymInput,
@@ -28,7 +29,7 @@ export const authApi = {
   verifyEmail: (token: string) => api.post<{ ok: true }>('/auth/verify-email', { token }),
   requestEmailVerification: () => api.post<{ ok: true }>('/auth/verify-email/request'),
 
-  updateProfile: (body: { fullName?: string; phone?: string | null }) =>
+  updateProfile: (body: { fullName?: string; phone?: string | null; language?: Language | null }) =>
     api.patch<MeResponse['user']>('/auth/me', body),
   changePassword: (body: { currentPassword: string; newPassword: string }) =>
     api.post<{ ok: true }>('/auth/change-password', body),

@@ -17,6 +17,9 @@ import { useMe } from '@/features/auth/queries';
 import { useTemplateMutations } from '@/features/messaging/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import {
+  type Language,
+  LANGUAGE_NAMES,
+  longDateIn,
   type MessagePurpose,
   type MessageTemplate,
   TEMPLATE_PLACEHOLDERS,
@@ -28,7 +31,7 @@ import {
 const PLACEHOLDERS = Object.keys(TEMPLATE_PLACEHOLDERS) as TemplatePlaceholder[];
 
 /** Example values so the preview reads like a real message. */
-function sampleValues(gymName: string): Record<TemplatePlaceholder, string> {
+function sampleValues(gymName: string, language: Language): Record<TemplatePlaceholder, string> {
   return {
     firstName: 'Jane',
     fullName: 'Jane Uwase',
@@ -36,7 +39,7 @@ function sampleValues(gymName: string): Record<TemplatePlaceholder, string> {
     gymName,
     gymPhone: '0788 123 456',
     planName: 'Monthly',
-    validUntil: '30 Nov 2026',
+    validUntil: longDateIn('2026-11-30', language),
     daysLeft: '3',
     balance: 'RWF 10,000',
     amount: 'RWF 30,000',
@@ -47,17 +50,28 @@ function sampleValues(gymName: string): Record<TemplatePlaceholder, string> {
   };
 }
 
-/** Edit a built-in message, or create/edit one of the gym's own. */
-export function TemplateEditor({ template, onClose }: { template?: MessageTemplate; onClose: () => void }) {
+export interface EditorTarget {
+  /** Editing this text (a built-in in `language`, or one language of a custom template). */
+  template?: MessageTemplate;
+  /** Adding `language`'s text to this custom template (same name). */
+  translationOf?: MessageTemplate;
+  language: Language;
+}
+
+/** Edit a built-in message in one language, or create/edit one of the gym's own. */
+export function TemplateEditor({ target, onClose }: { target: EditorTarget; onClose: () => void }) {
+  const { template, translationOf, language } = target;
   const t = useTranslations('messaging.templates.editor');
   const tc = useTranslations('common');
   const { data: me } = useMe();
   const m = useTemplateMutations();
   const builtin = !!template && template.key !== 'CUSTOM';
   const ref = useRef<HTMLTextAreaElement>(null);
-  const [name, setName] = useState(template?.name ?? '');
-  const [body, setBody] = useState(template?.body ?? '');
-  const [purpose, setPurpose] = useState<MessagePurpose>(template?.purpose ?? 'UTILITY');
+  const source = template ?? translationOf;
+  const [name, setName] = useState(source?.name ?? '');
+  // a translation starts from the other language's text, to translate in place
+  const [body, setBody] = useState(source?.body ?? '');
+  const [purpose, setPurpose] = useState<MessagePurpose>(source?.purpose ?? 'UTILITY');
   const [isActive, setIsActive] = useState(template?.isActive ?? true);
   const [sid, setSid] = useState(template?.whatsappContentSid ?? '');
   const [vars, setVars] = useState((template?.whatsappVariables ?? []).join(', '));
@@ -65,7 +79,7 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
   const [error, setError] = useState<string | null>(null);
 
   const unknown = unknownPlaceholders(body);
-  const preview = renderTemplate(body, sampleValues(me?.tenant?.name ?? 'Your gym'));
+  const preview = renderTemplate(body, sampleValues(me?.tenant?.name ?? 'Your gym', language));
   const variables = vars
     .split(',')
     .map((v) => v.trim().replace(/^\{\{|\}\}$/g, ''))
@@ -103,7 +117,7 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
       m.updateBuiltin.mutate(
         {
           key: template.key as Exclude<MessageTemplate['key'], 'CUSTOM'>,
-          body: { body, isActive, ...whatsapp },
+          body: { language, body, isActive, ...whatsapp },
         },
         { onSuccess: done, onError },
       );
@@ -113,7 +127,7 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
         { onSuccess: done, onError },
       );
     } else {
-      m.createCustom.mutate({ name, body, purpose, ...whatsapp }, { onSuccess: done, onError });
+      m.createCustom.mutate({ name, body, purpose, language, ...whatsapp }, { onSuccess: done, onError });
     }
   };
   const saving = m.updateBuiltin.isPending || m.updateCustom.isPending || m.createCustom.isPending;
@@ -122,8 +136,19 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
     <ResponsiveDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={template ? t('editTitle', { name: template.name }) : t('createTitle')}
-      description={template?.description ?? undefined}
+      title={
+        template
+          ? t('editTitle', { name: template.name })
+          : translationOf
+            ? t('translateTitle', { name: translationOf.name })
+            : t('createTitle')
+      }
+      description={[
+        LANGUAGE_NAMES[language],
+        template?.description ?? (translationOf ? t('translateHint') : null),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       footer={
         <>
           <ResponsiveDialogClose>
@@ -151,6 +176,7 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
               <FieldLabel htmlFor="tpl-name">{t('name')}</FieldLabel>
               <Input
                 id="tpl-name"
+                disabled={!!translationOf}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('namePlaceholder')}
@@ -185,6 +211,7 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
           </div>
           <Textarea
             id="tpl-body"
+            lang={language}
             ref={ref}
             rows={5}
             maxLength={1000}
@@ -223,10 +250,13 @@ export function TemplateEditor({ template, onClose }: { template?: MessageTempla
         </div>
 
         {template ? (
-          <label className="flex items-center gap-3 font-semibold">
-            <Switch checked={isActive} onCheckedChange={setIsActive} />
-            {isActive ? t('on') : t('off')}
-          </label>
+          <div className="space-y-1">
+            <label className="flex items-center gap-3 font-semibold">
+              <Switch checked={isActive} onCheckedChange={setIsActive} />
+              {isActive ? t('on') : t('off')}
+            </label>
+            {builtin ? <p className="text-caption text-muted-foreground">{t('onAllLanguages')}</p> : null}
+          </div>
         ) : null}
 
         <label className="flex items-center gap-3 text-caption font-semibold">

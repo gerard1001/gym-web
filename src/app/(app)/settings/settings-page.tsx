@@ -61,7 +61,7 @@ export function SettingsPage() {
           <GeneralCard settings={settings} />
           <DoorCard settings={settings} />
           <PaymentDetailsCard settings={settings} />
-          <MessagingCard />
+          <MessagingCard settings={settings} />
           <ImagesCard settings={settings} />
           <PublicCard settings={settings} />
         </>

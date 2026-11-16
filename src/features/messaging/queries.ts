@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { MessageTemplateList, TemplateKey } from '@/shared';
+import type { Language, MessageTemplateList, TemplateKey } from '@/shared';
 
 import {
   type BuiltinTemplateUpdate,
@@ -73,10 +73,11 @@ export function useTestMessage() {
   });
 }
 
-export function useMessageTemplates(enabled = true) {
+/** `language` omitted = the gym's default language (what pickers want). */
+export function useMessageTemplates(enabled = true, language?: Language) {
   return useQuery({
-    queryKey: messagingKeys.templates(),
-    queryFn: messagingApi.templates,
+    queryKey: messagingKeys.templateList(language ?? 'default'),
+    queryFn: () => messagingApi.templates(language),
     staleTime: 60 * 1000,
     enabled,
   });
@@ -96,8 +97,12 @@ type BuiltinKey = Exclude<TemplateKey, 'CUSTOM'>;
 
 export function useTemplateMutations() {
   const qc = useQueryClient();
-  const setList = (list: MessageTemplateList) => qc.setQueryData(messagingKeys.templates(), list);
+  // any language's list may show the changed text (the gym-default one too), so refetch them all
   const refetch = () => qc.invalidateQueries({ queryKey: messagingKeys.templates() });
+  const setList = (list: MessageTemplateList) => {
+    qc.setQueryData(messagingKeys.templateList(list.language), list);
+    return refetch();
+  };
   return {
     updateBuiltin: useMutation({
       mutationFn: ({ key, body }: { key: BuiltinKey; body: BuiltinTemplateUpdate }) =>
@@ -105,7 +110,8 @@ export function useTemplateMutations() {
       onSuccess: setList,
     }),
     resetBuiltin: useMutation({
-      mutationFn: (key: BuiltinKey) => messagingApi.resetBuiltin(key),
+      mutationFn: ({ key, language }: { key: BuiltinKey; language: Language }) =>
+        messagingApi.resetBuiltin(key, language),
       onSuccess: setList,
     }),
     createCustom: useMutation({

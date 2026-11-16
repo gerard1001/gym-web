@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { isApiError } from '@/lib/api/errors';
+import type { Language } from '@/shared';
 
 import { type MemberCodeInput, type MemberVerifyInput, memberAuthApi } from './api';
 import { memberAuthKeys } from './keys';
@@ -45,6 +46,10 @@ export function useMemberAuth() {
     select: useMutation({
       mutationFn: (memberId: string) => memberAuthApi.select(memberId),
       onSuccess: reset,
+    }),
+    setLanguage: useMutation({
+      mutationFn: (language: Language) => memberAuthApi.setLanguage(language),
+      onSuccess: () => qc.invalidateQueries({ queryKey: memberAuthKeys.me() }),
     }),
     signOutDevice: useMutation({
       mutationFn: (id: string) => memberAuthApi.signOutDevice(id),

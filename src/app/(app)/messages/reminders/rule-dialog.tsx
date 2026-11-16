@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { groupCustomTemplates } from '@/features/messaging/group';
 import { useMessageTemplates, useReminderMutations } from '@/features/messaging/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import {
@@ -195,7 +196,7 @@ export function RuleDialog({ rule, onClose }: { rule?: ReminderRule; onClose: ()
                     {tpl.isActive ? '' : ` (${t('off')})`}
                   </SelectItem>
                 ))}
-              {(templates?.custom ?? []).map((tpl) => (
+              {groupCustomTemplates(templates?.custom ?? [], templates?.language).map(({ main: tpl }) => (
                 <SelectItem key={tpl.id} value={`CUSTOM:${tpl.name}`}>
                   {tpl.name}
                   {tpl.isActive ? '' : ` (${t('off')})`}

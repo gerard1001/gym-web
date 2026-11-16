@@ -502,7 +502,9 @@
     "signOutDevice": "Sign out",
     "signOutOthers": "Sign out all other devices",
     "signedOutOthers": "{count, plural, =0 {No other devices were signed in} one {Signed out # other device} other {Signed out # other devices}}",
-    "unknownDevice": "Unknown device"
+    "unknownDevice": "Unknown device",
+    "language": "Emails from GymPin in",
+    "languageHint": "The emails GymPin sends you (invitations, password resets…)."
   },
   "members": {
     "title": "Members",
@@ -762,7 +764,10 @@
     "duplicateBody": "This phone number already belongs to:",
     "duplicateConfirm": "It's a different person (for example a shared family phone)",
     "duplicateArchived": "archived",
-    "duplicateConfirmRequired": "Confirm it's a different person, or open the existing member."
+    "duplicateConfirmRequired": "Confirm it's a different person, or open the existing member.",
+    "language": "Messages in",
+    "languageDefault": "Gym default",
+    "languageHint": "WhatsApp and SMS from the gym come in this language."
   },
   "member": {
     "back": "Members",
@@ -823,7 +828,8 @@
       "source": "Added via",
       "branch": "Branch",
       "notes": "Private notes",
-      "groups": "Groups"
+      "groups": "Groups",
+      "language": "Messages in"
     },
     "sources": {
       "MANUAL": "Front desk",
@@ -2181,7 +2187,10 @@
       "pushFirst": "Send automatic messages as app notifications first",
       "pushFirstHint": "Members with the GymPin app get reminders and receipts as app notifications (free). WhatsApp or SMS is used only if that fails.",
       "pushFirstOn": "App notifications first",
-      "pushFirstOff": "Automatic messages go by WhatsApp/SMS"
+      "pushFirstOff": "Automatic messages go by WhatsApp/SMS",
+      "language": "Messages to members in",
+      "languageHint": "For members who haven’t picked their own language. Edit each language’s texts in Templates.",
+      "languageSaved": "Members’ messages now default to {language}"
     },
     "templates": {
       "back": "Messages",
@@ -2225,8 +2234,17 @@
         "variables": "Fills '{{1}}, {{2}}'… with",
         "variablesHint": "Placeholder names in order, separated by commas, e.g. firstName, validUntil",
         "save": "Save template",
-        "saved": "Template saved"
-      }
+        "saved": "Template saved",
+        "translateTitle": "Translate \"{name}\"",
+        "translateHint": "Starts from the text in another language: write it over in this one.",
+        "onAllLanguages": "Switches this message on or off in every language."
+      },
+      "deleteLanguage": "Delete the {language} text",
+      "noText": "No {language} text yet.",
+      "alsoIn": "Also in {list}",
+      "addText": "Add {language}",
+      "languageHint": "Each member gets messages in their own language (set on their profile), or else in your gym’s: {language}.",
+      "changeDefault": "Change"
     },
     "templatesLink": "Templates",
     "reminders": {
@@ -4012,7 +4030,10 @@
         "ios": "iPhone app",
         "android": "Android app",
         "web": "Web browser"
-      }
+      },
+      "language": "Messages in",
+      "languageHint": "For all your gyms",
+      "languageSaved": "Your messages will come in {language}"
     }
   }
 }

@@ -4,17 +4,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { formatDistanceToNow } from 'date-fns';
 import { BadgeCheck, CircleAlert, Laptop, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { type z } from 'zod';
 
 import { FormError } from '@/components/form-error';
 import { PasswordInput } from '@/components/password-input';
+import { LanguageSelect } from '@/components/language-select';
 import { PhoneInput } from '@/components/phone-input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -59,6 +60,7 @@ function ProfileCard({ me }: { me: MeResponse }) {
   const verify = useRequestEmailVerification();
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting, isDirty },
@@ -66,13 +68,21 @@ function ProfileCard({ me }: { me: MeResponse }) {
   } = useForm<z.input<typeof profileSchema>, unknown, z.output<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
     // show the stored +250… number the way people type it
-    defaultValues: { fullName: me.user.fullName, phone: me.user.phone ? formatPhone(me.user.phone) : '' },
+    defaultValues: {
+      fullName: me.user.fullName,
+      phone: me.user.phone ? formatPhone(me.user.phone) : '',
+      language: me.user.language,
+    },
   });
 
   const onSubmit = handleSubmit(async (values) => {
     try {
       const user = await update.mutateAsync(values);
-      reset({ fullName: user.fullName, phone: user.phone ? formatPhone(user.phone) : '' });
+      reset({
+        fullName: user.fullName,
+        phone: user.phone ? formatPhone(user.phone) : '',
+        language: user.language,
+      });
       toast.success(t('profileSaved'));
     } catch (err) {
       applyServerErrors(err, setError);
@@ -137,6 +147,17 @@ function ProfileCard({ me }: { me: MeResponse }) {
                 </FieldLabel>
                 <PhoneInput id="phone" aria-invalid={!!errors.phone} {...register('phone')} />
                 <FieldError errors={[errors.phone]} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="language">{t('language')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="language"
+                  render={({ field }) => (
+                    <LanguageSelect id="language" value={field.value ?? 'en'} onChange={field.onChange} />
+                  )}
+                />
+                <FieldDescription>{t('languageHint')}</FieldDescription>
               </Field>
             </div>
             <FormError message={errors.root?.server?.message} />

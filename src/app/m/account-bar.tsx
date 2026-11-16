@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LogOut, MonitorSmartphone, Smartphone, X } from 'lucide-react';
+import { ChevronDown, Languages, LogOut, MonitorSmartphone, Smartphone, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -13,12 +13,18 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useMemberAuth, useMemberDevices, useMemberMe } from '@/features/member-auth/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime } from '@/lib/format';
+import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@/shared';
 
 /** Signed-in member: which gym (if several), signed-in devices, sign out. */
 export function AccountBar() {
@@ -58,6 +64,36 @@ export function AccountBar() {
               <DropdownMenuSeparator />
             </>
           ) : null}
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <Languages />
+              <span className="min-w-0 flex-1 truncate">
+                {t('language')}
+                {me.language ? (
+                  <span className="text-muted-foreground"> · {LANGUAGE_NAMES[me.language]}</span>
+                ) : null}
+              </span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuLabel>{t('languageHint')}</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={me.language ?? ''}
+                onValueChange={(v) =>
+                  auth.setLanguage.mutate(v as Language, {
+                    onSuccess: () =>
+                      toast.success(t('languageSaved', { language: LANGUAGE_NAMES[v as Language] })),
+                    onError: (e) => toast.error(errorMessage(e)),
+                  })
+                }
+              >
+                {LANGUAGES.map((l) => (
+                  <DropdownMenuRadioItem key={l} value={l} lang={l}>
+                    {LANGUAGE_NAMES[l]}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
           <DropdownMenuItem onSelect={() => setDevicesOpen(true)}>
             <MonitorSmartphone /> {t('devices')}
           </DropdownMenuItem>

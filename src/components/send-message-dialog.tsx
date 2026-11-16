@@ -21,6 +21,7 @@ import {
   useSendMessage,
   useTemplatePreview,
 } from '@/features/messaging/queries';
+import { groupCustomTemplates } from '@/features/messaging/group';
 import { errorMessage, idempotencyKey, isApiError } from '@/lib/api/errors';
 import { formatPhone } from '@/lib/format';
 import type { MessageChannel, MessagePurpose, MessageTemplate } from '@/shared';
@@ -50,7 +51,9 @@ export function SendMessageDialog({
   // '' = own text; otherwise a template id: the built-in key, or "CUSTOM:<name>"
   const [templateId, setTemplateId] = useState('');
   const { data: templates } = useMessageTemplates(open);
-  const usable: MessageTemplate[] = [...(templates?.builtins ?? []), ...(templates?.custom ?? [])].filter(
+  // a custom template is listed once per language; the member gets theirs when it's sent
+  const custom = groupCustomTemplates(templates?.custom ?? [], templates?.language).map((g) => g.main);
+  const usable: MessageTemplate[] = [...(templates?.builtins ?? []), ...custom].filter(
     (tpl) => tpl.isActive && tpl.key !== 'QR_CODE' && (tpl.purpose !== 'MARKETING' || canMarket),
   );
   const idOf = (tpl: MessageTemplate) => (tpl.key === 'CUSTOM' ? `CUSTOM:${tpl.name}` : tpl.key);

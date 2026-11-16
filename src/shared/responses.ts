@@ -7,6 +7,7 @@
  * (src/common/response-contract.ts), so a change on either side fails the backend typecheck.
  */
 import type { CalendarDate } from './dates';
+import type { Language } from './languages';
 import type {
   ReminderTrigger,
   MessageChannel,
@@ -127,6 +128,8 @@ export interface MeResponse {
     emailVerifiedAt: IsoDateTime | null;
     phoneVerifiedAt: IsoDateTime | null;
     isPlatformAdmin: boolean;
+    /** Language of GymPin's emails to them; null = English. */
+    language: Language | null;
   };
   /** The gym this session works in; null when signed in without one. */
   tenant: {
@@ -202,6 +205,8 @@ export interface TenantSettings {
   checkInGraceMinutes: number;
   /** Automatic messages go as app notifications to members with the GymPin app. Default true. */
   pushFirst: boolean;
+  /** Members without their own language get messages in this one. Default en. */
+  defaultLanguage: Language;
   /** How members pay the gym directly (member page); null = not set. */
   paymentDetails: GymPaymentDetails | null;
   logoUrl: string | null;
@@ -516,6 +521,8 @@ export interface MemberDetail {
   address: string | null;
   emergencyContactName: string | null;
   emergencyContactPhone: string | null;
+  /** Language of their messages; null = the gym's default. */
+  language: Language | null;
   photoUrl: string | null;
   registrationDate: CalendarDate;
   registrationSource: RegistrationSource;
@@ -2235,6 +2242,8 @@ export interface MessageTemplate {
   whatsappContentSid: string | null;
   /** Placeholder for each WhatsApp variable in order ({{1}}, {{2}}…). */
   whatsappVariables: TemplatePlaceholder[] | null;
+  /** The language of this text (built-ins: the one listed; custom: one entry per name and language). */
+  language: Language;
   description: string | null;
   /** Built-ins: changed by the gym (DELETE /message-templates/:key resets to defaultBody). */
   isCustomized: boolean;
@@ -2245,7 +2254,9 @@ export interface MessageTemplate {
 
 /** GET /message-templates; also PUT / DELETE /message-templates/:key. */
 export interface MessageTemplateList {
-  /** Always all 8, in a fixed order. */
+  /** The language the built-ins are shown in (?language=, default the gym's). */
+  language: Language;
+  /** Always all built-ins, in a fixed order. */
   builtins: MessageTemplate[];
   custom: MessageTemplate[];
 }
@@ -3006,10 +3017,32 @@ export interface MemberLogin {
  */
 export interface MemberMe {
   phone: string;
+  /** The member's language (from their gyms; null = none set, each gym's default applies). */
+  language: Language | null;
   selectedMemberId: string | null;
   sessionId: string;
   expiresAt: IsoDateTime;
   memberships: MemberMembership[];
+}
+
+/**
+ * GET /member-auth/cards: this device's membership cards (one per gym). The app stores them and
+ * shows a QR code that changes every `stepSeconds`, made offline:
+ *   step = floor((Date.now() + (serverTime - time of fetch)) / 1000 / stepSeconds)
+ *   mac  = base64url(HMAC-SHA256(base64url-decode(secret), `${prefix}.${step}`)).slice(0, macLength)
+ *   QR   = `${prefix}.${step}.${mac}`
+ * The door scans it into POST /attendance/check-in {qr}. 404 QR_EXPIRED = older than ~1 minute
+ * (a screenshot); QR_INVALID = signed out, another gym, or not a GymPin code. Refetch when
+ * online to update the status shown on the card; the secret only changes with a new sign-in.
+ */
+export interface MemberCards {
+  serverTime: IsoDateTime;
+  format: string;
+  stepSeconds: number;
+  macLength: 16;
+  /** Cards stop working when this device signs out or the sign-in ends. */
+  validUntil: IsoDateTime;
+  cards: (MemberMembership & { prefix: string; secret: string })[];
 }
 
 /** GET /member-auth/sessions: the member's signed-in devices. */
@@ -3055,4 +3088,59 @@ export interface PortalMessage {
   body: string | null;
   sentAt: IsoDateTime | null;
   createdAt: IsoDateTime;
+}
+
+// ---------- Door offline (staff app) ----------
+
+/**
+ * GET /attendance/door-list: everything the staff app needs to run the door without internet.
+ * Refresh whenever online (e.g. every 15 minutes and on opening the door screen); statuses are
+ * as of `today` and ignore opening hours. App cards (GPA1.<session>.<member id>…): the member id
+ * is the 3rd dot-separated part, base64url of the 16 uuid bytes. Printed cards (GP1-…): look up
+ * sha256 hex of the scanned text in `printedCards`.
+ */
+export interface DoorList {
+  generatedAt: IsoDateTime;
+  today: CalendarDate;
+  policies: { expired: DoorPolicy; owing: DoorPolicy };
+  members: DoorListMember[];
+  printedCards: { codeHash: string; memberId: string }[];
+}
+
+export interface DoorListMember {
+  id: string;
+  memberNumber: string;
+  fullName: string;
+  photoUrl: string | null;
+  branchId: string | null;
+  /** What the door says today under the gym's rules (opening hours not included). */
+  status: DoorStatus;
+  allowed: boolean;
+  warning: boolean;
+  blocked: boolean;
+  message: string;
+  validUntil: CalendarDate | null;
+}
+
+/**
+ * Per scan of POST /attendance/offline-sync. RECORDED = visit saved at scannedAt;
+ * ALREADY_SYNCED = this id was uploaded before (safe to retry); DUPLICATE_VISIT = a visit is
+ * already recorded within 10 minutes (e.g. checked in online too); INVALID_CODE = the code did
+ * not verify for that time (forged, expired screenshot, signed-out phone): nothing recorded;
+ * TOO_OLD = more than 72 hours ago, or in the future; NOT_FOUND / ARCHIVED = no such member.
+ */
+export interface OfflineScanResult {
+  id: string;
+  result: 'RECORDED' | 'ALREADY_SYNCED' | 'DUPLICATE_VISIT' | 'INVALID_CODE' | 'TOO_OLD' | 'NOT_FOUND' | 'ARCHIVED';
+  message: string;
+  attendanceId: string | null;
+  member: { id: string; fullName: string; memberNumber: string } | null;
+}
+
+/** POST /attendance/offline-sync. Remove RECORDED / ALREADY_SYNCED / DUPLICATE_VISIT from the queue; show the others to staff. */
+export interface OfflineSyncResult {
+  recorded: number;
+  /** Scans that were let in but could not be recorded (worth a look). */
+  problems: number;
+  results: OfflineScanResult[];
 }

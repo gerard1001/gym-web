@@ -63,7 +63,7 @@ import {
 import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
+import { LANGUAGE_NAMES, type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
 import { useHasFeature, useCanAct } from '@/features/saas/queries';
 import { HelpTip } from '@/components/help-tip';
 
@@ -627,6 +627,7 @@ function Details({ member }: { member: MemberDetail }) {
             .join(' · ')
         : null,
     ],
+    [t('details.language'), member.language ? LANGUAGE_NAMES[member.language] : tf('languageDefault')],
     [t('details.registered'), formatDate(member.registrationDate)],
     [t('details.source'), t(`sources.${member.registrationSource}`)],
     [t('details.branch'), member.branch?.name],
