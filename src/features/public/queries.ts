@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 
+import { usePageLanguage } from '@/lib/page-language';
 import type { ContactInput } from '@/shared';
 
 import { type EventSignupInput, type PublicGymsQuery, publicApi } from './api';
@@ -30,7 +31,11 @@ export function useReportPost(slug: string) {
 }
 
 export function useEventSignup(slug: string, eventId: string) {
-  return useMutation({ mutationFn: (body: EventSignupInput) => publicApi.eventSignup(slug, eventId, body) });
+  // the visitor's emails (signed up, place opened, cancelled) come in the page's language
+  const language = usePageLanguage();
+  return useMutation({
+    mutationFn: (body: EventSignupInput) => publicApi.eventSignup(slug, eventId, { language, ...body }),
+  });
 }
 
 export function useCancelEventSignup() {

@@ -4,6 +4,7 @@ import { Download, ExternalLink, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { LanguageSelect } from '@/components/language-select';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useBranches } from '@/features/branches/queries';
 import { type MemberPrintQuery, memberPrintUrl } from '@/features/members/queries';
+import type { Language } from '@/shared';
 
 const WHICH = ['covered', 'expiring', 'expired', 'all'] as const;
 const SORTS = ['name', 'number', 'validUntil'] as const;
@@ -27,7 +29,10 @@ export function PrintListDialog() {
   const { data: branches = [] } = useBranches();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<
-    Required<Pick<MemberPrintQuery, 'which' | 'sort' | 'ticks' | 'orientation'>> & { branchId?: string }
+    Required<Pick<MemberPrintQuery, 'which' | 'sort' | 'ticks' | 'orientation'>> & {
+      branchId?: string;
+      language?: Language;
+    }
   >({
     which: 'covered',
     sort: 'name',
@@ -121,6 +126,15 @@ export function PrintListDialog() {
               </Select>
             </Field>
           ) : null}
+          <Field>
+            <FieldLabel htmlFor="pl-language">{t('language')}</FieldLabel>
+            <LanguageSelect
+              id="pl-language"
+              value={query.language ?? null}
+              onChange={(language) => set({ language: language ?? undefined })}
+              unsetLabel={t('languageMine')}
+            />
+          </Field>
         </div>
         <Field>
           <FieldLabel>{t('ticks')}</FieldLabel>

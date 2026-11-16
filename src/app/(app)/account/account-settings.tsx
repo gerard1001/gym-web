@@ -154,7 +154,12 @@ function ProfileCard({ me }: { me: MeResponse }) {
                   control={control}
                   name="language"
                   render={({ field }) => (
-                    <LanguageSelect id="language" value={field.value ?? 'en'} onChange={field.onChange} />
+                    <LanguageSelect
+                      id="language"
+                      value={field.value ?? null}
+                      onChange={field.onChange}
+                      unsetLabel={t('languageGym')}
+                    />
                   )}
                 />
                 <FieldDescription>{t('languageHint')}</FieldDescription>

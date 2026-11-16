@@ -503,8 +503,9 @@
     "signOutOthers": "Sign out all other devices",
     "signedOutOthers": "{count, plural, =0 {No other devices were signed in} one {Signed out # other device} other {Signed out # other devices}}",
     "unknownDevice": "Unknown device",
-    "language": "Emails from GymPin in",
-    "languageHint": "The emails GymPin sends you (invitations, password resets…)."
+    "language": "GymPin speaks to me in",
+    "languageHint": "Emails, app notifications and PDFs like the member list. The screens here are in English for now.",
+    "languageGym": "The gym’s language"
   },
   "members": {
     "title": "Members",
@@ -585,7 +586,9 @@
         "auto": "Portrait when everything fits, landscape when the list is too wide.",
         "portrait": "Always portrait. Wide lists get smaller text.",
         "landscape": "Always landscape."
-      }
+      },
+      "language": "Language",
+      "languageMine": "My language"
     }
   },
   "imports": {

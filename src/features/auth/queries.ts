@@ -2,6 +2,7 @@
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { usePageLanguage } from '@/lib/page-language';
 import type { Permission } from '@/shared';
 
 import { type AcceptInvitationInput, authApi } from './api';
@@ -39,9 +40,15 @@ export function useLogin() {
   });
 }
 
+/** The sign-up page's language becomes the gym's default and the owner's own. */
 export function useRegisterGym() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: authApi.registerGym, onSuccess: () => qc.clear() });
+  const language = usePageLanguage();
+  return useMutation({
+    mutationFn: (body: Parameters<typeof authApi.registerGym>[0]) =>
+      authApi.registerGym({ language, ...body }),
+    onSuccess: () => qc.clear(),
+  });
 }
 
 export function useLogout() {
@@ -58,7 +65,8 @@ export function useSwitchGym() {
 /* ─── Password & email ────────────────────────────────────────────────────── */
 
 export function useForgotPassword() {
-  return useMutation({ mutationFn: authApi.forgotPassword });
+  const language = usePageLanguage();
+  return useMutation({ mutationFn: (email: string) => authApi.forgotPassword(email, language) });
 }
 
 export function useResetPassword() {
