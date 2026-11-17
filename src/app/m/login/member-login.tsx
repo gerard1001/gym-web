@@ -7,6 +7,7 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useEffect, useRef, useState } from 'react';
 
 import { LogoMark } from '@/components/brand/logo-mark';
+import { ThemeMenu } from '@/components/theme-menu';
 import { FormError } from '@/components/form-error';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
@@ -39,8 +40,9 @@ export function MemberLogin() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md space-y-6 px-4 pt-10 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <div className="flex justify-center">
+      <div className="relative flex justify-center">
         <LogoMark className="h-10" title={site.name} />
+        <ThemeMenu className="absolute top-0 right-0" />
       </div>
       {isPending ? null : step === 'gym' && me ? (
         <GymPicker memberships={me.memberships} onDone={() => router.replace('/m')} />

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Logo } from '@/components/brand/logo';
+import { ThemeMenu } from '@/components/theme-menu';
 import { Button } from '@/components/ui/button';
 import { getPublicSaasPlans } from '@/features/public/server';
 import { site } from '@/lib/site';
@@ -23,15 +24,13 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
         <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/gyms">{t('findGym')}</Link>
         </Button>
-        <Button asChild variant="ghost" size="sm" className={ghost}>
-          <Link href="/#for-gyms">{t('forGyms')}</Link>
-        </Button>
         <PricingLink className={ghost} label={t('pricing')} />
         <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/contact">{t('contact')}</Link>
         </Button>
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <ThemeMenu className={ghost} />
         <Button asChild variant="ghost" size="sm" className={cn('md:hidden', ghost)}>
           <Link href="/gyms">{t('findGym')}</Link>
         </Button>

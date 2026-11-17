@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
 import { MoneyInput } from '@/components/money-input';
+import { StartDatePicker } from '@/components/start-date-picker';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,8 +17,9 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useClaimDecisions } from '@/features/claims/queries';
+import { useSalePreview } from '@/features/subscriptions/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
-import { formatDateTime, formatMoney, formatPhone } from '@/lib/format';
+import { formatDate, formatDateTime, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, type PaymentClaim } from '@/shared';
 import { useCanAct } from '@/features/saas/queries';
@@ -71,6 +73,11 @@ export function ClaimItem({
             <span className="font-bold tabular-nums">{formatMoney(c.amount, currency)}</span>{' '}
             {PAYMENT_METHOD_LABELS[c.method]}
           </p>
+          {c.kind === 'RENEW' && c.status === 'PENDING' ? (
+            <p className="text-caption text-muted-foreground">
+              {c.startDate ? t('startsOn', { date: formatDate(c.startDate) }) : t('startsAfter')}
+            </p>
+          ) : null}
           <p className="flex flex-wrap items-center gap-x-3 text-caption text-muted-foreground">
             {c.reference ? (
               <span className="inline-flex items-center gap-1 font-mono text-foreground">
@@ -225,6 +232,23 @@ function ConfirmDialog({
   const [amount, setAmount] = useState<number | null>(c.amount);
   const [reference, setReference] = useState('');
   const [notify, setNotify] = useState(true);
+  // RENEW: another start day than the member chose (e.g. theirs got taken meanwhile)
+  const [startDate, setStartDate] = useState<string | null>(null);
+  const overlap = isApiError(confirm.error) && confirm.error.code === 'OVERLAP';
+  const [picking, setPicking] = useState(false);
+  const showPicker = c.kind === 'RENEW' && (picking || overlap);
+  const preview = useSalePreview(
+    c.member.id,
+    showPicker && (c.priceOptionId || c.planId)
+      ? {
+          priceOptionId: c.priceOptionId ?? undefined,
+          planId: c.priceOptionId ? undefined : (c.planId ?? undefined),
+          startMode: 'CUSTOM',
+          startDate: startDate ?? c.startDate ?? undefined,
+        }
+      : null,
+  );
+  const p = preview.data;
   return (
     <ResponsiveDialog
       open
@@ -247,6 +271,7 @@ function ConfirmDialog({
                     amount: amount !== c.amount ? (amount ?? undefined) : undefined,
                     reference: reference.trim() || undefined,
                     notify,
+                    startDate: startDate ?? undefined,
                   },
                 },
                 {
@@ -303,11 +328,46 @@ function ConfirmDialog({
               : t('amountHint')}
           </FieldDescription>
         </Field>
+        {c.kind === 'RENEW' ? (
+          <Field>
+            <FieldLabel>{t('starts')}</FieldLabel>
+            <div className="flex flex-wrap items-center gap-2 text-body">
+              <span className="font-semibold">
+                {startDate
+                  ? formatDate(startDate)
+                  : c.startDate
+                    ? t('memberChose', { date: formatDate(c.startDate) })
+                    : t('startsAfter')}
+              </span>
+              {!showPicker ? (
+                <Button type="button" variant="link" size="sm" onClick={() => setPicking(true)}>
+                  {t('changeStart')}
+                </Button>
+              ) : null}
+            </div>
+            {overlap ? (
+              <p className="text-caption font-semibold text-warning-soft-foreground">{t('startTaken')}</p>
+            ) : null}
+            {showPicker ? (
+              <StartDatePicker
+                value={startDate ?? c.startDate}
+                onChange={setStartDate}
+                taken={p?.takenRanges ?? []}
+                firstFreeDate={p?.firstFreeDate}
+                range={
+                  p && p.startDate === (startDate ?? c.startDate)
+                    ? { start: p.startDate, end: p.endDate }
+                    : null
+                }
+              />
+            ) : null}
+          </Field>
+        ) : null}
         <label className="flex items-center gap-3 font-semibold">
           <Switch checked={notify} onCheckedChange={setNotify} />
           {t('notify')}
         </label>
-        <FormError message={decisionError(confirm.error, t)} />
+        <FormError message={overlap ? undefined : decisionError(confirm.error, t)} />
       </div>
     </ResponsiveDialog>
   );

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Logo } from '@/components/brand/logo';
+import { ThemeMenu } from '@/components/theme-menu';
 
 /**
  * Sign-in, registration, password and invitation screens: brand panel on large screens,
@@ -54,9 +55,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       <main className="flex flex-col px-4 py-8 sm:px-8">
-        <Link href="/" className="mb-10 w-fit lg:hidden">
-          <Logo />
-        </Link>
+        <div className="mb-10 flex items-center justify-between gap-2 lg:mb-0">
+          <Link href="/" className="w-fit lg:invisible">
+            <Logo />
+          </Link>
+          <ThemeMenu />
+        </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center pb-10">{children}</div>
       </main>
     </div>

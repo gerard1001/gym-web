@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { LogoMark } from '@/components/brand/logo-mark';
+import { StartDatePicker } from '@/components/start-date-picker';
 import { MembershipStatusBadge } from '@/components/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -38,7 +39,14 @@ import { errorMessage, isApiError } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatMoney, formatPhone } from '@/lib/format';
 import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
+import {
+  MEMBER_START_AHEAD_DAYS,
+  type PortalClaim,
+  type PortalMe,
+  type PortalPreview,
+  addDays,
+  durationLabel,
+} from '@/shared';
 
 import { AccountBar } from '../account-bar';
 import { ClaimForm } from './claim-form';
@@ -350,6 +358,11 @@ function ClaimRow({
       <p className="text-caption text-muted-foreground tabular-nums">
         {formatDateTime(c.paidAt)} · {c.reference ?? formatPhone(c.payerPhone)}
       </p>
+      {c.kind === 'RENEW' && c.startDate ? (
+        <p className="text-caption text-muted-foreground">
+          {t('claim.startsOn', { date: formatDate(c.startDate) })}
+        </p>
+      ) : null}
       {c.status === 'REJECTED' && c.rejectReason ? (
         <p className="text-caption text-destructive-soft-foreground">
           {t('claim.rejectedBecause', { reason: c.rejectReason })}
@@ -387,9 +400,12 @@ function Renew({
   const plans = usePortalPlans(token);
   const preview = usePortalPreview(token, choice);
   const [code, setCode] = useState(choice?.promotionCode ?? '');
+  // the last good preview: its taken days stay on the calendar while a chosen day doesn't fit
+  const [known, setKnown] = useState<PortalPreview | undefined>(preview.data);
+  if (preview.data && preview.data !== known) setKnown(preview.data);
 
   const pick = (priceOptionId: string) =>
-    onChoose({ priceOptionId, promotionCode: code.trim() || undefined });
+    onChoose({ priceOptionId, promotionCode: code.trim() || undefined, startDate: choice?.startDate });
 
   return (
     <>
@@ -465,13 +481,19 @@ function Renew({
         </Button>
       </div>
 
+      {choice && known ? (
+        <StartChoice
+          preview={known}
+          value={choice.startDate ?? null}
+          onChange={(startDate) => onChoose({ ...choice, startDate: startDate ?? undefined })}
+        />
+      ) : null}
+
       {choice ? (
         preview.isPending ? (
           <Skeleton className="h-32 rounded-2xl" />
         ) : preview.error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{errorMessage(preview.error)}</AlertDescription>
-          </Alert>
+          <StartError error={preview.error} onUse={(startDate) => onChoose({ ...choice, startDate })} />
         ) : preview.data ? (
           <Card className={cn('transition-opacity', preview.isFetching && 'opacity-60')}>
             <CardContent className="space-y-2">
@@ -503,6 +525,86 @@ function Renew({
         ) : null
       ) : null}
     </>
+  );
+}
+
+/** When the new membership starts: after the current one (default) or on a day they pick. */
+function StartChoice({
+  preview,
+  value,
+  onChange,
+}: {
+  preview: PortalPreview;
+  value: string | null;
+  onChange: (startDate: string | null) => void;
+}) {
+  const t = useTranslations('portal.renew');
+  const today = addDays(preview.latestStartDate, -MEMBER_START_AHEAD_DAYS);
+  const options = [
+    { custom: false, label: t('startAfter') },
+    { custom: true, label: t('startPick') },
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="font-bold">{t('starts')}</p>
+      <div role="radiogroup" aria-label={t('starts')} className="grid grid-cols-2 gap-2">
+        {options.map((o) => {
+          const on = (value !== null) === o.custom;
+          return (
+            <button
+              key={String(o.custom)}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o.custom ? (value ?? preview.firstFreeDate) : null)}
+              className={cn(
+                'rounded-xl border p-3 text-left text-sm font-semibold transition-colors',
+                on ? 'border-primary bg-accent ring-1 ring-primary' : 'bg-card hover:bg-muted/50',
+              )}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+      {value !== null ? (
+        <StartDatePicker
+          value={value}
+          onChange={onChange}
+          taken={preview.takenRanges}
+          firstFreeDate={preview.firstFreeDate}
+          min={today}
+          max={preview.latestStartDate}
+          range={preview.startDate === value ? { start: preview.startDate, end: preview.endDate } : null}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** A chosen day that doesn't fit: say why, and offer the first free day. */
+function StartError({ error, onUse }: { error: unknown; onUse: (startDate: string) => void }) {
+  const t = useTranslations('portal.renew');
+  if (isApiError(error) && error.code === 'OVERLAP') {
+    const free = typeof error.data.firstFreeDate === 'string' ? error.data.firstFreeDate : null;
+    return (
+      <Alert variant="warning">
+        <AlertDescription className="space-y-2">
+          <p>{t('overlap')}</p>
+          {free ? (
+            <Button size="sm" variant="outline" onClick={() => onUse(free)}>
+              {t('useFirstFree', { date: formatDate(free) })}
+            </Button>
+          ) : null}
+        </AlertDescription>
+      </Alert>
+    );
+  }
+  const field = isApiError(error) ? error.fieldErrors.startDate : undefined;
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>{field ?? errorMessage(error)}</AlertDescription>
+    </Alert>
   );
 }
 
@@ -554,6 +656,7 @@ function Pay({
                   planId: choice?.planId,
                   priceOptionId: choice?.priceOptionId,
                   promotionCode: choice?.promotionCode,
+                  startDate: choice?.startDate,
                 }
               : { kind }
           }

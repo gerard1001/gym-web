@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
+import { StartDatePicker } from '@/components/start-date-picker';
 import { Money } from '@/components/money';
 import { MoneyInput } from '@/components/money-input';
 import { PageHeader } from '@/components/page-header';
@@ -322,7 +323,12 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                     type="single"
                     variant="outline"
                     value={state.startMode}
-                    onValueChange={(v) => v && set('startMode', v as StartMode)}
+                    onValueChange={(v) => {
+                      if (!v) return;
+                      set('startMode', v as StartMode);
+                      // a chosen day starts on the first free one, never overlapping
+                      if (v === 'CUSTOM' && !state.startDate && p) set('startDate', p.firstFreeDate);
+                    }}
                     className="flex-wrap"
                   >
                     {(['DEFAULT', 'IMMEDIATE', 'AFTER_CURRENT', 'CUSTOM'] as const)
@@ -342,12 +348,17 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                 {state.startMode === 'CUSTOM' ? (
                   <Field data-invalid={!!fieldError('startDate')}>
                     <FieldLabel htmlFor="startDate">{t('startDate')}</FieldLabel>
-                    <Input
-                      id="startDate"
-                      type="date"
-                      className="max-w-xs"
-                      value={state.startDate}
-                      onChange={(e) => set('startDate', e.target.value)}
+                    <StartDatePicker
+                      value={state.startDate || null}
+                      onChange={(d) => set('startDate', d)}
+                      taken={p?.takenRanges ?? []}
+                      firstFreeDate={p?.firstFreeDate}
+                      range={
+                        p && state.startDate && p.startDate === state.startDate
+                          ? { start: p.startDate, end: p.endDate }
+                          : null
+                      }
+                      allowTaken
                     />
                     <FieldError>{fieldError('startDate')}</FieldError>
                   </Field>

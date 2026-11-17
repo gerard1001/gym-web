@@ -1,4 +1,15 @@
-import { ArrowLeft, Check, Clock, Dumbbell, Mail, MapPin, Navigation, Phone, Tag } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Clock,
+  Dumbbell,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Phone,
+  Tag,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -21,6 +32,10 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
   const t = useTranslations('site.gym');
   const place = [g.address, g.sector, g.district, g.city].filter(Boolean).join(', ');
   const located = g.latitude !== null && g.longitude !== null;
+  // their WhatsApp number if they gave one, else the gym phone (in Rwanda it's almost always on WhatsApp)
+  const whatsapp = `https://wa.me/${(g.socialLinks.whatsapp ?? g.phone).replace(/\D/g, '')}?text=${encodeURIComponent(
+    t('whatsappText', { gym: g.name }),
+  )}`;
   const mapped = [
     ...(located
       ? [{ id: 'main', name: g.name, address: g.address, latitude: g.latitude!, longitude: g.longitude! }]
@@ -78,10 +93,16 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          {/* writing first: easier than a call for most people, and it can wait for the desk */}
           <Button
             asChild
             className="bg-[var(--gym-accent)] text-white hover:bg-[var(--gym-accent)] hover:opacity-90"
           >
+            <a href={whatsapp} target="_blank" rel="noreferrer">
+              <MessageCircle data-icon="inline-start" /> {t('whatsapp')}
+            </a>
+          </Button>
+          <Button asChild variant="outline">
             <a href={`tel:${g.phone}`}>
               <Phone data-icon="inline-start" /> {t('call')}
             </a>

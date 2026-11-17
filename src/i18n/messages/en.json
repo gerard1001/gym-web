@@ -40,7 +40,6 @@
     "nav": {
       "label": "Site",
       "findGym": "Find a gym",
-      "forGyms": "For gym owners",
       "contact": "Contact",
       "signIn": "Sign in",
       "listGym": "List your gym",
@@ -203,7 +202,9 @@
         "noEvents": "No upcoming events.",
         "eventsTitle": "Events at {name}",
         "payNote": "Pay at the gym on the day."
-      }
+      },
+      "whatsapp": "WhatsApp",
+      "whatsappText": "Hello {gym}, I found you on GymPin. "
     },
     "contact": {
       "title": "Contact us",
@@ -3019,7 +3020,8 @@
       "referenceHintBank": "From your bank message or deposit slip.",
       "payerPhone": "Number you paid from",
       "payerName": "Name on that number (optional)",
-      "payerNameHint": "If the account isn’t in your name."
+      "payerNameHint": "If the account isn’t in your name.",
+      "startsOn": "Starts {date}"
     },
     "renewLabel": "Renew my membership",
     "renew": {
@@ -3031,7 +3033,12 @@
       "apply": "Apply",
       "dates": "From {from} to {to}",
       "saved": "You save {amount}",
-      "continue": "Continue to pay"
+      "continue": "Continue to pay",
+      "starts": "Starts",
+      "startAfter": "After my current membership",
+      "startPick": "On a day I choose",
+      "overlap": "That day doesn’t fit: the new membership would run into one you already have.",
+      "useFirstFree": "Start on {date}"
     },
     "myDays": "My days",
     "news": {
@@ -3118,7 +3125,13 @@
     "gymReferencePlaceholder": "FT Id from your \"You have received\" message",
     "gymReferenceHint": "Saved as the payment reference, so the same transfer can’t be confirmed twice.",
     "gymReferenceHintHas": "Leave empty to use the member’s ID.",
-    "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming."
+    "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming.",
+    "startsOn": "Starts {date} (chosen by the member)",
+    "startsAfter": "Starts after their current membership",
+    "starts": "Starts",
+    "memberChose": "{date}, as the member chose",
+    "changeStart": "Change day",
+    "startTaken": "That day is now covered by another membership. Pick another day, e.g. the first free one."
   },
   "plan": {
     "banner": {
@@ -4038,5 +4051,12 @@
       "languageHint": "For all your gyms",
       "languageSaved": "Your messages will come in {language}"
     }
+  },
+  "startPicker": {
+    "taken": "Already covered: {plan}",
+    "takenRange": "{plan}: {from} – {to}",
+    "legendTaken": "Already covered",
+    "legendNew": "New membership",
+    "firstFree": "First free day: {date}"
   }
 }
