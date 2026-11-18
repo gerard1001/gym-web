@@ -51,6 +51,16 @@ export function usePortalPosts(token: string) {
   });
 }
 
+/** One whole post (null = none open). */
+export function usePortalPost(token: string, id: string | null) {
+  return useQuery({
+    queryKey: portalKeys.post(token, id ?? ''),
+    queryFn: () => portalApi.post(token, id!),
+    enabled: !!id,
+    retry: noRetryOnLink,
+  });
+}
+
 export function usePortalPlans(token: string, enabled = true) {
   return useQuery({
     queryKey: portalKeys.plans(token),

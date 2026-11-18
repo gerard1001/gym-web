@@ -204,7 +204,8 @@
         "payNote": "Pay at the gym on the day."
       },
       "whatsapp": "WhatsApp",
-      "whatsappText": "Hello {gym}, I found you on GymPin. "
+      "whatsappText": "Hello {gym}, I found you on GymPin. ",
+      "readMore": "Read more"
     },
     "contact": {
       "title": "Contact us",
@@ -3875,8 +3876,7 @@
       "editTitle": "Edit post",
       "postTitle": "Title",
       "postBody": "Text",
-      "postBodyHint": "Plain text. Line breaks are kept.",
-      "photos": "Photos (up to {max})",
+      "photos": "More photos (up to {max}), shown under the text",
       "addPhoto": "Add photo",
       "removePhoto": "Remove photo",
       "when": "When",
@@ -3890,7 +3890,13 @@
       "saveDraft": "Save draft",
       "savedPublished": "Post published",
       "savedScheduled": "Post scheduled",
-      "savedDraft": "Draft saved"
+      "savedDraft": "Draft saved",
+      "cover": "Cover photo",
+      "addCover": "Add a cover photo",
+      "changeCover": "Change",
+      "removeCover": "Remove",
+      "coverHint": "Shown on the news cards and at the top of the post. Wide photos work best.",
+      "postBodyPlaceholder": "Write your post…"
     },
     "events": {
       "new": "New event",
@@ -4061,5 +4067,21 @@
     "legendTaken": "Already covered",
     "legendNew": "New membership",
     "firstFree": "First free day: {date}"
+  },
+  "richText": {
+    "h2": "Heading",
+    "h3": "Subheading",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "bullets": "Bullet list",
+    "numbers": "Numbered list",
+    "quote": "Quote",
+    "link": "Link",
+    "linkUrl": "Link address",
+    "linkApply": "Add",
+    "unlink": "Remove link",
+    "undo": "Undo",
+    "redo": "Redo"
   }
 }

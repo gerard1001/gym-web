@@ -34,6 +34,7 @@ export function ResponsiveDialog({
   footer,
   open,
   onOpenChange,
+  wide = false,
 }: {
   trigger?: React.ReactNode;
   title: React.ReactNode;
@@ -43,6 +44,8 @@ export function ResponsiveDialog({
   footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Desktop: a wider dialog (writing articles). */
+  wide?: boolean;
 }) {
   const isDesktop = useIsDesktop();
 
@@ -50,7 +53,7 @@ export function ResponsiveDialog({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-        <DialogContent className="gap-5 p-6 sm:max-w-xl">
+        <DialogContent className={wide ? 'gap-5 p-6 sm:max-w-3xl' : 'gap-5 p-6 sm:max-w-xl'}>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}

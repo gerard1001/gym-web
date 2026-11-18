@@ -392,3 +392,45 @@
     }
   }
 }
+
+/* Rich text (posts): the editor and what it shows, the same everywhere. */
+@layer components {
+  .rich-text {
+    @apply text-body leading-relaxed break-words;
+  }
+  .rich-text > * + * {
+    @apply mt-3;
+  }
+  .rich-text h2 {
+    @apply mt-6 text-h3;
+  }
+  .rich-text h3 {
+    @apply mt-5 text-title;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text li + li {
+    @apply mt-1;
+  }
+  .rich-text li > p {
+    @apply m-0;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-[var(--gym-accent,var(--primary))] pl-4 text-muted-foreground italic;
+  }
+  .rich-text a {
+    @apply font-semibold text-link underline underline-offset-2;
+  }
+  .rich-text hr {
+    @apply my-6 border-border;
+  }
+  /* Tiptap's placeholder on an empty editor */
+  .rich-text p.is-editor-empty:first-child::before {
+    @apply pointer-events-none float-left h-0 text-muted-foreground;
+    content: attr(data-placeholder);
+  }
+}

@@ -2,16 +2,21 @@
 
 import { Lock, Pin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
+import { ResponsiveDialog } from '@/components/responsive-dialog';
+import { RichText } from '@/components/rich-text/rich-text';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { usePortalPosts } from '@/features/portal/queries';
+import { Skeleton } from '@/components/ui/skeleton';
+import { usePortalPost, usePortalPosts } from '@/features/portal/queries';
 import { formatDate } from '@/lib/format';
 
-/** The gym's posts on the member page, members-only ones included. Plain text, never HTML. */
+/** The gym's posts on the member page (members-only ones included): cards that open the post. */
 export function GymNews({ token }: { token: string }) {
   const t = useTranslations('portal.news');
   const { data: posts } = usePortalPosts(token);
+  const [open, setOpen] = useState<string | null>(null);
   if (!posts?.length) return null;
   return (
     <Card>
@@ -19,42 +24,106 @@ export function GymNews({ token }: { token: string }) {
         <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ul className="divide-y">
+        <ul className="-mx-2 space-y-1">
           {posts.map((p) => (
-            <li key={p.id} className="space-y-1.5 py-3">
-              <p className="flex flex-wrap items-center gap-2 font-semibold">
-                {p.pinned ? (
-                  <Pin className="size-3.5 text-[var(--gym-accent)]" aria-label={t('pinned')} />
+            <li key={p.id}>
+              <button
+                type="button"
+                onClick={() => setOpen(p.id)}
+                className="flex w-full gap-3 rounded-xl p-2 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <span className="min-w-0 flex-1 space-y-1">
+                  <span className="flex flex-wrap items-center gap-2 font-semibold">
+                    {p.pinned ? (
+                      <Pin className="size-3.5 text-[var(--gym-accent)]" aria-label={t('pinned')} />
+                    ) : null}
+                    <span className="line-clamp-2">{p.title}</span>
+                    {p.visibility === 'MEMBERS' ? (
+                      <Badge variant="secondary">
+                        <Lock data-icon="inline-start" /> {t('membersOnly')}
+                      </Badge>
+                    ) : null}
+                  </span>
+                  {p.publishAt ? (
+                    <span className="block text-caption text-muted-foreground">
+                      {formatDate(p.publishAt)}
+                    </span>
+                  ) : null}
+                  <span className="line-clamp-2 block text-caption text-muted-foreground">{p.excerpt}</span>
+                </span>
+                {p.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+                  <img
+                    src={p.cover.url}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/3] w-24 shrink-0 self-center rounded-lg object-cover"
+                  />
                 ) : null}
-                {p.title}
-                {p.visibility === 'MEMBERS' ? (
-                  <Badge variant="secondary">
-                    <Lock data-icon="inline-start" /> {t('membersOnly')}
-                  </Badge>
-                ) : null}
-              </p>
-              {p.publishAt ? (
-                <p className="text-caption text-muted-foreground">{formatDate(p.publishAt)}</p>
-              ) : null}
-              <p className="text-body whitespace-pre-line">{p.body}</p>
-              {p.images.length ? (
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  {p.images.map((img) => (
-                    // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
-                    <img
-                      key={img.name}
-                      src={img.url}
-                      alt=""
-                      loading="lazy"
-                      className="aspect-[4/3] w-full rounded-xl object-cover"
-                    />
-                  ))}
-                </div>
-              ) : null}
+              </button>
             </li>
           ))}
         </ul>
       </CardContent>
+      {open ? (
+        <PostDialog
+          token={token}
+          id={open}
+          title={posts.find((p) => p.id === open)?.title ?? ''}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </Card>
+  );
+}
+
+function PostDialog({
+  token,
+  id,
+  title,
+  onClose,
+}: {
+  token: string;
+  id: string;
+  title: string;
+  onClose: () => void;
+}) {
+  const { data: post } = usePortalPost(token, id);
+  return (
+    <ResponsiveDialog
+      open
+      wide
+      onOpenChange={(o) => !o && onClose()}
+      title={title}
+      description={post?.publishAt ? formatDate(post.publishAt) : undefined}
+    >
+      <div className="-mx-1 max-h-[70dvh] space-y-4 overflow-y-auto px-1 pb-1">
+        {!post ? (
+          <Skeleton className="h-64 rounded-xl" />
+        ) : (
+          <>
+            {post.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+              <img src={post.cover.url} alt="" className="aspect-[16/9] w-full rounded-xl object-cover" />
+            ) : null}
+            <RichText html={post.content} />
+            {post.images.length ? (
+              <div className="grid grid-cols-2 gap-2">
+                {post.images.map((img) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+                  <img
+                    key={img.name}
+                    src={img.url}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-xl object-cover"
+                  />
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </ResponsiveDialog>
   );
 }

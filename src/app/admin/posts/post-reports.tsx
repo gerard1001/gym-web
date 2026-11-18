@@ -69,8 +69,8 @@ export function PostReports() {
                   </p>
                   <div className="space-y-1 rounded-xl p-3 ring-1 ring-border">
                     <p className="font-semibold">{r.post.title}</p>
-                    {/* plain text: never rendered as HTML */}
-                    <p className="text-body whitespace-pre-line">{r.post.body}</p>
+                    {/* the plain-text version: what was written, without any formatting */}
+                    <p className="text-body whitespace-pre-line">{r.post.text}</p>
                     {r.post.images.length ? (
                       <div className="flex gap-2 pt-1">
                         {r.post.images.map((img) => (

@@ -1,5 +1,6 @@
 import { api } from '@/lib/api/client';
 import type {
+  GymPostCard,
   GymPostInfo,
   MemberCalendar,
   MemberGymEvent,
@@ -36,7 +37,9 @@ export const portalApi = {
   /** What the gym sent this member (app, WhatsApp, SMS), newest first, 90 days. */
   messages: (token: string) => api.get<PortalMessage[]>('/portal/messages', withToken(token)),
   /** The gym's posts for members (public + members-only). */
-  posts: (token: string) => api.get<GymPostInfo[]>('/portal/posts', withToken(token)),
+  posts: (token: string) => api.get<GymPostCard[]>('/portal/posts', withToken(token)),
+  /** One post, public or members-only, while it's live. */
+  post: (token: string, id: string) => api.get<GymPostInfo>(`/portal/posts/${id}`, withToken(token)),
   /** "My days": the member's own calendar (same shape as staff see). */
   calendar: (token: string, range: { from?: string; to?: string }) =>
     api.get<MemberCalendar>('/portal/calendar', { ...withToken(token), query: range }),

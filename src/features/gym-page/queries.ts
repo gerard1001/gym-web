@@ -42,6 +42,14 @@ export function useGymPosts(status: GymPostStatusFilter = 'all') {
   return useQuery({ queryKey: gymPageKeys.posts(status ?? 'all'), queryFn: () => gymPageApi.posts(status) });
 }
 
+export function useGymPost(id: string | null) {
+  return useQuery({
+    queryKey: gymPageKeys.post(id ?? ''),
+    queryFn: () => gymPageApi.post(id!),
+    enabled: !!id,
+  });
+}
+
 /** Editor changes answer with the whole editor: put it straight in the cache. */
 export function useGymPageMutations() {
   const qc = useQueryClient();
@@ -85,6 +93,14 @@ export function usePostMutations() {
     }),
     removeImage: useMutation({
       mutationFn: ({ id, name }: { id: string; name: string }) => gymPageApi.removePostImage(id, name),
+      onSuccess: refresh,
+    }),
+    setCover: useMutation({
+      mutationFn: ({ id, file }: { id: string; file: File }) => gymPageApi.setPostCover(id, file),
+      onSuccess: refresh,
+    }),
+    removeCover: useMutation({
+      mutationFn: (id: string) => gymPageApi.removePostCover(id),
       onSuccess: refresh,
     }),
   };

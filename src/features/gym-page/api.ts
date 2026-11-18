@@ -52,7 +52,12 @@ export const gymPageApi = {
   posts: (status: GymPostStatusFilter = 'all') => api.get<GymPostList>('/page/posts', { query: { status } }),
   createPost: (body: GymPostInput) => api.post<GymPostInfo>('/page/posts', body),
   updatePost: (id: string, body: GymPostUpdate) => api.patch<GymPostInfo>(`/page/posts/${id}`, body),
+  /** The whole post (content, photos) for the editor; lists only have cards. */
+  post: (id: string) => api.get<GymPostInfo>(`/page/posts/${id}`),
   deletePost: (id: string) => api.delete<unknown>(`/page/posts/${id}`),
+  /** Sets or replaces the cover photo. */
+  setPostCover: (id: string, file: File) => api.upload<GymPostInfo>(`/page/posts/${id}/cover`, file),
+  removePostCover: (id: string) => api.delete<GymPostInfo>(`/page/posts/${id}/cover`),
   addPostImage: (id: string, file: File) => api.upload<GymPostInfo>(`/page/posts/${id}/images`, file),
   removePostImage: (id: string, name: string) =>
     api.delete<GymPostInfo>(`/page/posts/${id}/images/${encodeURIComponent(name)}`),

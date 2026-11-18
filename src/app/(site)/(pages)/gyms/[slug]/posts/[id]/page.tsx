@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getPublicGym, getPublicGymPost } from '@/features/public/server';
 import { accentFor } from '@/lib/brand-color';
 
-import { PostCard } from '../../gym-extras';
+import { PostArticle } from '../../gym-extras';
 
 type Props = { params: Promise<{ slug: string; id: string }> };
 
@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!gym || !post) return { title: 'Post not found' };
   return {
     title: `${post.title} · ${gym.name}`,
-    description: post.body.slice(0, 160),
-    openGraph: post.images[0] ? { images: [post.images[0].url] } : undefined,
+    description: post.excerpt.slice(0, 160),
+    openGraph: (post.cover ?? post.images[0]) ? { images: [(post.cover ?? post.images[0])!.url] } : undefined,
   };
 }
 
@@ -45,7 +45,7 @@ async function Post({ params }: Props) {
       <Button asChild variant="ghost" size="sm" className="-ml-2">
         <Link href={`/gyms/${slug}`}>← {gym.name}</Link>
       </Button>
-      <PostCard post={post} slug={slug} link={false} />
+      <PostArticle post={post} slug={slug} />
     </div>
   );
 }

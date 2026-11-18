@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getPublicGym, getPublicGymPosts } from '@/features/public/server';
 import { accentFor } from '@/lib/brand-color';
 
-import { PostCard } from '../gym-extras';
+import { PostTeaser } from '../gym-extras';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> };
 
@@ -48,7 +48,7 @@ async function Posts({ params, searchParams }: Props) {
       {posts.items.length ? (
         <div className="space-y-3">
           {posts.items.map((p) => (
-            <PostCard key={p.id} post={p} slug={slug} />
+            <PostTeaser key={p.id} post={p} slug={slug} />
           ))}
         </div>
       ) : (

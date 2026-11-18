@@ -1,12 +1,24 @@
 'use client';
 
-import { CalendarClock, EyeOff, ImagePlus, Lock, Pencil, Pin, Plus, Trash2, X } from 'lucide-react';
+import {
+  CalendarClock,
+  EyeOff,
+  ImagePlus,
+  Lock,
+  Pencil,
+  Pin,
+  Plus,
+  RefreshCw,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,14 +27,13 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useMe } from '@/features/auth/queries';
 import type { GymPostStatusFilter } from '@/features/gym-page/api';
-import { useGymPosts, usePostMutations } from '@/features/gym-page/queries';
+import { useGymPost, useGymPosts, usePostMutations } from '@/features/gym-page/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDateTime, toLocalInput, zonedIso } from '@/lib/format';
-import type { GymPageEditor, GymPostInfo, GymPostStatus } from '@/shared';
+import { type GymPageEditor, type GymPostInfo, type GymPostStatus, richTextToPlain } from '@/shared';
 
 const FILTERS = ['all', 'published', 'scheduled', 'draft', 'expired', 'hidden'] as const;
 const MAX_IMAGES = 4;
@@ -43,7 +54,8 @@ export function PostsSection({ editor }: { editor: GymPageEditor }) {
   const [filter, setFilter] = useState<GymPostStatusFilter>('all');
   const { data, isPending } = useGymPosts(filter);
   const m = usePostMutations();
-  const [editing, setEditing] = useState<GymPostInfo | 'new' | null>(null);
+  // the post's id ('new' = a new one); the editor loads the whole post
+  const [editing, setEditing] = useState<string | null>(null);
   const counts: Partial<Record<(typeof FILTERS)[number], number>> = {
     published: editor.posts.published,
     scheduled: editor.posts.scheduled,
@@ -115,23 +127,19 @@ export function PostsSection({ editor }: { editor: GymPageEditor }) {
                       <AlertDescription>{t('hiddenBy', { reason: p.hiddenReason })}</AlertDescription>
                     </Alert>
                   ) : null}
-                  {/* plain text: line breaks kept, never HTML */}
-                  <p className="line-clamp-3 text-body whitespace-pre-line">{p.body}</p>
-                  {p.images.length ? (
-                    <div className="flex gap-2">
-                      {p.images.map((img) => (
-                        // eslint-disable-next-line @next/next/no-img-element -- staff file URLs, resized WebP
-                        <img
-                          key={img.name}
-                          src={img.url}
-                          alt=""
-                          className="size-16 rounded-lg object-cover"
-                        />
-                      ))}
-                    </div>
-                  ) : null}
+                  <div className="flex gap-3">
+                    <p className="line-clamp-3 min-w-0 flex-1 text-body text-muted-foreground">{p.excerpt}</p>
+                    {p.cover ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- staff file URL, resized WebP
+                      <img
+                        src={p.cover.url}
+                        alt=""
+                        className="aspect-[4/3] w-24 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : null}
+                  </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setEditing(p)}>
+                    <Button size="sm" variant="outline" onClick={() => setEditing(p.id)}>
                       <Pencil data-icon="inline-start" /> {t('edit')}
                     </Button>
                     <Button
@@ -155,17 +163,29 @@ export function PostsSection({ editor }: { editor: GymPageEditor }) {
         </ul>
       )}
       {editing ? (
-        <PostDialog
-          post={editing === 'new' ? null : editing}
-          timeZone={tz}
-          onClose={() => setEditing(null)}
-        />
+        editing === 'new' ? (
+          <PostDialog post={null} timeZone={tz} onClose={() => setEditing(null)} />
+        ) : (
+          <EditPost id={editing} timeZone={tz} onClose={() => setEditing(null)} />
+        )
       ) : null}
     </div>
   );
 }
 
 type When = 'now' | 'schedule' | 'draft';
+
+/** Lists only carry cards: load the whole post, then open the editor on it. */
+function EditPost({ id, timeZone, onClose }: { id: string; timeZone: string; onClose: () => void }) {
+  const t = useTranslations('gymPage.posts');
+  const { data: post, error } = useGymPost(id);
+  if (post) return <PostDialog key={post.id} post={post} timeZone={timeZone} onClose={onClose} />;
+  return (
+    <ResponsiveDialog open wide onOpenChange={(o) => !o && onClose()} title={t('editTitle')}>
+      {error ? <FormError message={errorMessage(error)} /> : <Skeleton className="h-96 rounded-xl" />}
+    </ResponsiveDialog>
+  );
+}
 
 function PostDialog({
   post,
@@ -180,8 +200,12 @@ function PostDialog({
   const tc = useTranslations('common');
   const m = usePostMutations();
   const fileInput = useRef<HTMLInputElement>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(post?.title ?? '');
-  const [body, setBody] = useState(post?.body ?? '');
+  const [content, setContent] = useState(post?.content ?? '');
+  const [cover, setCover] = useState(post?.cover ?? null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [membersOnly, setMembersOnly] = useState(post?.visibility === 'MEMBERS');
   const [pinned, setPinned] = useState(post?.pinned ?? false);
   const [when, setWhen] = useState<When>(
@@ -198,14 +222,17 @@ function PostDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const room = MAX_IMAGES - images.length - newFiles.length;
-  const valid = title.trim().length >= 2 && body.trim().length >= 1 && (when !== 'schedule' || !!publishAt);
+  const valid =
+    title.trim().length >= 2 &&
+    richTextToPlain(content).trim().length >= 1 &&
+    (when !== 'schedule' || !!publishAt);
 
   const save = async () => {
     setBusy(true);
     setError(null);
     const values = {
       title: title.trim(),
-      body: body.trim(),
+      content,
       visibility: membersOnly ? ('MEMBERS' as const) : ('PUBLIC' as const),
       pinned,
       publishAt:
@@ -222,6 +249,7 @@ function PostDialog({
       const saved = post
         ? await m.update.mutateAsync({ id: post.id, body: values })
         : await m.create.mutateAsync(values);
+      if (coverFile) await m.setCover.mutateAsync({ id: saved.id, file: coverFile });
       for (const file of newFiles) await m.addImage.mutateAsync({ id: saved.id, file });
       toast.success(
         when === 'draft' ? t('savedDraft') : when === 'schedule' ? t('savedScheduled') : t('savedPublished'),
@@ -237,6 +265,7 @@ function PostDialog({
   return (
     <ResponsiveDialog
       open
+      wide
       onOpenChange={(o) => !o && onClose()}
       title={post ? t('editTitle') : t('newTitle')}
       footer={
@@ -252,19 +281,79 @@ function PostDialog({
     >
       <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-y-auto px-1 pb-1">
         <Field>
+          <FieldLabel>{t('cover')}</FieldLabel>
+          <input
+            ref={coverInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              setCoverFile(file);
+              setCoverPreview(URL.createObjectURL(file));
+            }}
+          />
+          {coverPreview || cover ? (
+            <div className="relative overflow-hidden rounded-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local preview or staff file URL */}
+              <img src={coverPreview ?? cover!.url} alt="" className="aspect-[16/9] w-full object-cover" />
+              <div className="absolute right-2 bottom-2 flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => coverInput.current?.click()}
+                >
+                  <RefreshCw data-icon="inline-start" /> {t('changeCover')}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  loading={m.removeCover.isPending}
+                  onClick={() => {
+                    if (coverPreview) {
+                      setCoverFile(null);
+                      setCoverPreview(null);
+                    } else if (post) {
+                      m.removeCover.mutate(post.id, {
+                        onSuccess: () => setCover(null),
+                        onError: (e) => toast.error(errorMessage(e)),
+                      });
+                    }
+                  }}
+                >
+                  <Trash2 data-icon="inline-start" /> {t('removeCover')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => coverInput.current?.click()}
+              className="grid aspect-[16/9] max-h-56 w-full place-items-center rounded-xl border-2 border-dashed text-muted-foreground hover:bg-muted"
+            >
+              <span className="flex flex-col items-center gap-1 text-caption font-semibold">
+                <ImagePlus className="size-6" /> {t('addCover')}
+              </span>
+            </button>
+          )}
+          <FieldDescription>{t('coverHint')}</FieldDescription>
+        </Field>
+        <Field>
           <FieldLabel htmlFor="post-title">{t('postTitle')}</FieldLabel>
           <Input id="post-title" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} />
         </Field>
         <Field>
           <FieldLabel htmlFor="post-body">{t('postBody')}</FieldLabel>
-          <Textarea
+          <RichTextEditor
             id="post-body"
-            rows={6}
-            maxLength={5000}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
+            value={content}
+            onChange={setContent}
+            placeholder={t('postBodyPlaceholder')}
           />
-          <FieldDescription>{t('postBodyHint')}</FieldDescription>
         </Field>
 
         <Field>

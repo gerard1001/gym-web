@@ -3,9 +3,16 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { AMENITY_ICONS } from '@/components/gym-page/amenity-icon';
+import { RichText } from '@/components/rich-text/rich-text';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDayShort, formatTime } from '@/lib/format';
-import { GYM_SOCIAL_NETWORKS, type PublicGymDetail, type PublicGymPost, dateInTimezone } from '@/shared';
+import {
+  GYM_SOCIAL_NETWORKS,
+  type PublicGymDetail,
+  type PublicGymPost,
+  type PublicGymPostCard,
+  dateInTimezone,
+} from '@/shared';
 
 import { EventCard } from './event-card';
 import { ReportPost } from './report-post';
@@ -174,42 +181,70 @@ export function Team({ gym: g }: { gym: PublicGymDetail }) {
   );
 }
 
-/** One post: title, plain-text body (line breaks kept, never HTML), photos, a Report link. */
-export function PostCard({
-  post: p,
-  slug,
-  link = true,
-}: {
-  post: PublicGymPost;
-  slug: string;
-  link?: boolean;
-}) {
+/** A post in a list: cover photo, title, date and the first lines; the whole card opens the post. */
+export function PostTeaser({ post: p, slug }: { post: PublicGymPostCard; slug: string }) {
   const t = useTranslations('site.gym');
+  const cover = p.cover;
   return (
-    <article className="space-y-2 rounded-2xl bg-card p-4 ring-1 ring-foreground/8">
-      <header className="flex items-start gap-2">
-        {p.pinned ? (
-          <Pin className="mt-1 size-4 shrink-0 text-[var(--gym-accent)]" aria-label={t('pinned')} />
-        ) : null}
-        <h3 className="min-w-0 flex-1 text-title">
-          {link ? (
-            <Link href={`/gyms/${slug}/posts/${p.id}`} className="hover:underline">
-              {p.title}
-            </Link>
-          ) : (
-            p.title
-          )}
+    <Link
+      href={`/gyms/${slug}/posts/${p.id}`}
+      className="group flex gap-4 rounded-2xl bg-card p-3 ring-1 ring-foreground/8 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <div className="min-w-0 flex-1 space-y-1 py-1 pl-1">
+        <h3 className="flex items-start gap-1.5 text-title group-hover:underline">
+          {p.pinned ? (
+            <Pin className="mt-1 size-4 shrink-0 text-[var(--gym-accent)]" aria-label={t('pinned')} />
+          ) : null}
+          <span className="line-clamp-2">{p.title}</span>
         </h3>
-      </header>
-      {p.publishAt ? (
-        <p className="text-caption text-muted-foreground">
-          {formatDayShort(dateInTimezone(new Date(p.publishAt), TZ))}
-        </p>
+        {p.publishAt ? (
+          <p className="text-caption text-muted-foreground">
+            {formatDayShort(dateInTimezone(new Date(p.publishAt), TZ))}
+          </p>
+        ) : null}
+        <p className="line-clamp-2 text-body text-muted-foreground">{p.excerpt}</p>
+        <p className="text-caption font-semibold text-link">{t('readMore')}</p>
+      </div>
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API
+        <img
+          src={cover.url}
+          alt=""
+          loading="lazy"
+          className="aspect-[4/3] w-28 shrink-0 self-center rounded-xl object-cover sm:w-40"
+        />
       ) : null}
-      <p className="text-body whitespace-pre-line">{p.body}</p>
-      {p.images.length ? (
+    </Link>
+  );
+}
+
+/** The whole post (its own page): cover, title, date, the article (rich text), more photos. */
+export function PostArticle({ post: p, slug }: { post: PublicGymPost; slug: string }) {
+  const t = useTranslations('site.gym');
+  const { cover, images: photos } = p;
+  return (
+    <article className="space-y-5">
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API
+        <img src={cover.url} alt="" className="aspect-[16/9] w-full rounded-2xl object-cover" />
+      ) : null}
+      <header className="space-y-1">
+        <h1 className="flex items-start gap-2 text-h1 text-balance">
+          {p.pinned ? (
+            <Pin className="mt-2 size-5 shrink-0 text-[var(--gym-accent)]" aria-label={t('pinned')} />
+          ) : null}
+          {p.title}
+        </h1>
+        {p.publishAt ? (
+          <p className="text-body text-muted-foreground">
+            {formatDayShort(dateInTimezone(new Date(p.publishAt), TZ))}
+          </p>
+        ) : null}
+      </header>
+      <RichText html={p.content} />
+      {photos.length ? (
         <div className="grid grid-cols-2 gap-2">
-          {p.images.map((img) => (
+          {photos.map((img) => (
             // eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API
             <img
               key={img.name}
@@ -245,7 +280,7 @@ export function Posts({ gym: g }: { gym: PublicGymDetail }) {
       </div>
       <div className="space-y-3">
         {g.posts.map((p) => (
-          <PostCard key={p.id} post={p} slug={g.slug} />
+          <PostTeaser key={p.id} post={p} slug={g.slug} />
         ))}
       </div>
     </section>
