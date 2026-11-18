@@ -33,6 +33,7 @@ import type { GymPostStatusFilter } from '@/features/gym-page/api';
 import { useGymPost, useGymPosts, usePostMutations } from '@/features/gym-page/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDateTime, toLocalInput, zonedIso } from '@/lib/format';
+import { uuid } from '@/lib/uuid';
 import {
   type GymPageEditor,
   type GymPostInfo,
@@ -235,7 +236,7 @@ function PostDialog({
     return () => map.forEach((p) => URL.revokeObjectURL(p.src));
   }, []);
   const addInlineImage = (file: File) => {
-    const name = `local-${crypto.randomUUID()}`;
+    const name = `local-${uuid()}`;
     const src = URL.createObjectURL(file);
     pending.current.set(name, { file, src });
     return { src, name };
