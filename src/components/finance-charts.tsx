@@ -6,7 +6,6 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { formatMoney } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import { type DashboardFinance, PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/shared';
 
 /**
@@ -138,7 +137,7 @@ export function FinanceSection({ finance }: { finance: DashboardFinance }) {
 /** Payment methods always wear the same colour (MoMo first: the most common in Rwanda). */
 const METHOD_SLOTS: PaymentMethod[] = ['MTN_MOMO', 'CASH', 'BANK_TRANSFER', 'AIRTEL_MONEY', 'CARD'];
 
-const SERIES = [1, 2, 3, 4, 5].map((n) => ({ bg: `bg-series-${n}`, fill: `var(--series-${n})` }));
+const SERIES = [1, 2, 3, 4, 5].map((n) => ({ fill: `var(--series-${n})` }));
 
 interface ShareRow {
   key: string;
@@ -175,7 +174,7 @@ export function ShareCard({
     .sort((a, b) => b.value - a.value);
   const rest = rows.filter((r) => r.value > 0 && !coloured.includes(r));
   const parts = [
-    ...coloured.map((r) => ({ ...r, color: SERIES[slotOf(r.key)]!.bg, fill: SERIES[slotOf(r.key)]!.fill })),
+    ...coloured.map((r) => ({ ...r, fill: SERIES[slotOf(r.key)]!.fill })),
     ...(rest.length
       ? [
           {
@@ -183,7 +182,6 @@ export function ShareCard({
             label: rest.length === 1 ? rest[0]!.label : t('otherShare', { count: rest.length }),
             value: rest.reduce((s, r) => s + r.value, 0),
             display: rest.length === 1 ? rest[0]!.display : null,
-            color: 'bg-series-other',
             fill: 'var(--series-other)',
           },
         ]
@@ -249,7 +247,7 @@ export function ShareCard({
             <ul className="space-y-2.5">
               {parts.map((p) => (
                 <li key={p.key} className="flex items-center gap-2.5 text-caption">
-                  <span className={cn('size-2.5 shrink-0 rounded-[3px]', p.color)} aria-hidden />
+                  <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.fill }} aria-hidden />
                   <span className="min-w-0 flex-1 truncate font-semibold">{p.label}</span>
                   {p.display ? <span className="shrink-0 font-bold tabular-nums">{p.display}</span> : null}
                   <span className="w-10 shrink-0 text-right text-muted-foreground tabular-nums">
