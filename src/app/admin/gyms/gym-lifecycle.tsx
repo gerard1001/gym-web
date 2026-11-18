@@ -117,49 +117,78 @@ export function GymLifecycle() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <Card className="overflow-x-auto py-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="px-4">{t('gym')}</TableHead>
-                <TableHead>{t('state')}</TableHead>
-                <TableHead className="text-right">{t('members')}</TableHead>
-                <TableHead className="text-right">{t('staff')}</TableHead>
-                <TableHead>{t('created')}</TableHead>
-                <TableHead className="w-12 px-4" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((g) => (
-                <TableRow key={g.id}>
-                  <TableCell className="px-4">
-                    <p className="font-semibold">{g.name}</p>
-                    {!g.deletedAt ? (
-                      <p className="text-caption text-muted-foreground">
-                        {g.owner ? `${g.owner.fullName} · ${g.owner.email}` : (g.email ?? '—')}
-                      </p>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="max-w-sm whitespace-normal">
-                    <GymState gym={g} />
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {g.deletedAt ? '—' : g.counts.members}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {g.deletedAt ? '—' : g.counts.staff}
-                  </TableCell>
-                  <TableCell className="text-caption text-muted-foreground">
-                    {formatDate(g.createdAt)}
-                  </TableCell>
-                  <TableCell className="px-4">
+        <>
+          {/* phones: one card per gym */}
+          <ul className="space-y-2 md:hidden">
+            {rows.map((g) => (
+              <li key={g.id}>
+                <Card className="gap-3 p-4">
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{g.name}</p>
+                      {!g.deletedAt ? (
+                        <p className="truncate text-caption text-muted-foreground">
+                          {g.owner ? `${g.owner.fullName} · ${g.owner.email}` : (g.email ?? '—')}
+                        </p>
+                      ) : null}
+                    </div>
                     <RowMenu gym={g} open={setDialog} />
-                  </TableCell>
+                  </div>
+                  <GymState gym={g} />
+                  {!g.deletedAt ? (
+                    <p className="text-caption text-muted-foreground">
+                      {t('cardCounts', { members: g.counts.members, staff: g.counts.staff })} ·{' '}
+                      {t('joined', { date: formatDate(g.createdAt) })}
+                    </p>
+                  ) : null}
+                </Card>
+              </li>
+            ))}
+          </ul>
+          <Card className="hidden overflow-x-auto py-0 md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-4">{t('gym')}</TableHead>
+                  <TableHead>{t('state')}</TableHead>
+                  <TableHead className="text-right">{t('members')}</TableHead>
+                  <TableHead className="text-right">{t('staff')}</TableHead>
+                  <TableHead>{t('created')}</TableHead>
+                  <TableHead className="w-12 px-4" />
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+              </TableHeader>
+              <TableBody>
+                {rows.map((g) => (
+                  <TableRow key={g.id}>
+                    <TableCell className="px-4">
+                      <p className="font-semibold">{g.name}</p>
+                      {!g.deletedAt ? (
+                        <p className="text-caption text-muted-foreground">
+                          {g.owner ? `${g.owner.fullName} · ${g.owner.email}` : (g.email ?? '—')}
+                        </p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="max-w-sm whitespace-normal">
+                      <GymState gym={g} />
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {g.deletedAt ? '—' : g.counts.members}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {g.deletedAt ? '—' : g.counts.staff}
+                    </TableCell>
+                    <TableCell className="text-caption text-muted-foreground">
+                      {formatDate(g.createdAt)}
+                    </TableCell>
+                    <TableCell className="px-4">
+                      <RowMenu gym={g} open={setDialog} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </>
       )}
 
       {dialog?.kind === 'status' ? (
@@ -174,7 +203,7 @@ export function GymLifecycle() {
 }
 
 /** Status = colour + icon + word, then what is coming (planned stop, deletion countdown). */
-function GymState({ gym: g }: { gym: AdminGymRow }) {
+export function GymState({ gym: g }: { gym: AdminGymRow }) {
   const t = useTranslations('admin.lifecycle');
   if (g.deletedAt) {
     return (

@@ -326,7 +326,7 @@
     "subtitle": "You work at more than one gym. Pick where you're working now.",
     "none": "You don't have access to any gym right now.",
     "noneBody": "Ask the gym's owner to invite you again, or contact support.",
-    "admin": "You're signed in as a platform administrator. The admin console is coming soon.",
+    "admin": "You are a GymPin admin and don’t work in a gym right now.",
     "switching": "Opening…",
     "openAdmin": "Open GymPin admin",
     "stoppedTitle": "{count, plural, one {Your gym is stopped} other {Your gyms are stopped}}",
@@ -3360,7 +3360,7 @@
   "admin": {
     "home": "GymPin admin",
     "badge": "Admin",
-    "toGyms": "← Gyms",
+    "toGyms": "Open a gym",
     "title": "GymPin billing",
     "subtitle": "Plans, gyms and the payments they report to GymPin.",
     "run": "Run billing now",
@@ -3368,7 +3368,7 @@
     "reason": "Reason (kept in the audit log)",
     "tabs": {
       "payments": "Payments to confirm",
-      "gyms": "Gyms",
+      "gyms": "Gym plans",
       "plans": "Plans",
       "settings": "Settings"
     },
@@ -3514,8 +3514,6 @@
         "CANCELLED": "The plan has ended (cancelled, or ended automatically after staying unpaid). Ticked areas stay paused until the gym chooses a plan. Its data is kept."
       }
     },
-    "navBilling": "Billing",
-    "navPosts": "Reported posts",
     "posts": {
       "title": "Reported posts",
       "subtitle": "Posts visitors flagged on gym pages. Take one down with a reason the gym will see, or dismiss the report.",
@@ -3531,9 +3529,11 @@
       "dismiss": "Dismiss",
       "dismissed": "Report dismissed",
       "hideTitle": "Take down this post from {gym}?",
-      "hideBody": "It disappears from the gym page. The gym sees your reason in their editor."
+      "hideBody": "It disappears from the gym page. The gym sees your reason in their editor.",
+      "openPost": "Open the post",
+      "showText": "Show the whole post",
+      "reportedOn": "Reported {date}"
     },
-    "navGyms": "Gyms",
     "lifecycle": {
       "title": "Gyms",
       "subtitle": "Stop, archive, restore or delete a gym. Owners are emailed with your reason.",
@@ -3611,7 +3611,72 @@
         "cancelPlannedBody": "The gym stays active.",
         "cancelDeleteTitle": "Cancel the deletion of {gym}?",
         "cancelDeleteBody": "Nothing is erased. The gym stays archived."
-      }
+      },
+      "cardCounts": "{members, plural, one {# member} other {# members}}, {staff} staff",
+      "joined": "joined {date}"
+    },
+    "nav": {
+      "label": "Admin",
+      "overview": "Overview",
+      "overviewShort": "Home",
+      "gyms": "Gyms",
+      "gymsShort": "Gyms",
+      "billing": "Billing",
+      "billingShort": "Billing",
+      "posts": "Reported posts",
+      "postsShort": "Reports",
+      "messages": "Messages",
+      "messagesShort": "Inbox",
+      "waiting": "{count} waiting"
+    },
+    "overview": {
+      "title": "Hello {name}",
+      "subtitle": "What needs you today, and how GymPin is doing.",
+      "todoTitle": "Needs you",
+      "allClear": "All clear: nothing is waiting for you.",
+      "todo": {
+        "payments": "{count, plural, one {payment to confirm} other {payments to confirm}}",
+        "reports": "{count, plural, one {reported post} other {reported posts}}",
+        "messages": "{count, plural, one {new message} other {new messages}}",
+        "planned": "{count, plural, one {gym stop planned} other {gym stops planned}}",
+        "deleting": "{count, plural, one {gym being deleted} other {gyms being deleted}}"
+      },
+      "numbersTitle": "GymPin in numbers",
+      "stats": {
+        "active": "Active gyms",
+        "stopped": "Stopped or archived",
+        "newGyms": "New gyms, 30 days",
+        "members": "Members",
+        "staff": "Staff",
+        "payments": "Payments, 30 days"
+      },
+      "recentTitle": "Newest gyms",
+      "allGyms": "All gyms",
+      "joined": "Joined {date}",
+      "memberCount": "{count, plural, one {# member} other {# members}}"
+    },
+    "messages": {
+      "title": "Messages",
+      "subtitle": "What people sent through the contact form. Reply by email or WhatsApp, then mark it handled.",
+      "filters": {
+        "NEW": "New",
+        "HANDLED": "Handled",
+        "all": "All"
+      },
+      "empty": "No messages here",
+      "emptyNew": "No new messages",
+      "topics": {
+        "GENERAL": "General",
+        "GYM_SIGNUP": "Gym sign-up",
+        "SUPPORT": "Support",
+        "PARTNERSHIP": "Partnership"
+      },
+      "handled": "Handled",
+      "whatsapp": "WhatsApp",
+      "markHandled": "Mark handled",
+      "markNew": "Mark as new",
+      "markedHandled": "Marked handled",
+      "markedNew": "Moved back to new"
     }
   },
   "help": {

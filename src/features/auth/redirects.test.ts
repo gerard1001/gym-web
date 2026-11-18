@@ -18,13 +18,13 @@ describe('afterSignIn', () => {
   });
 
   it('sends a session without a gym home instead of into the gym app', () => {
-    expect(afterSignIn('/settings', admin)).toBe('/admin/billing');
+    expect(afterSignIn('/settings', admin)).toBe('/admin');
     expect(afterSignIn('/settings', manyGyms)).toBe('/select-gym');
   });
 
   it('keeps next for pages that work without a gym', () => {
     expect(afterSignIn('/admin/billing?tab=gyms', admin)).toBe('/admin/billing?tab=gyms');
     expect(afterSignIn('/select-gym', manyGyms)).toBe('/select-gym');
-    expect(afterSignIn('/administrator', admin)).toBe('/admin/billing');
+    expect(afterSignIn('/administrator', admin)).toBe('/admin');
   });
 });

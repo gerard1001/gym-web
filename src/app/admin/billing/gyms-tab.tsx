@@ -43,10 +43,27 @@ import {
   type SaasInvoiceInfo,
 } from '@/shared';
 
-import { ReasonDialog } from './admin-billing';
+import { ReasonDialog } from '../_components/reason-dialog';
 
 const RWF = 'RWF';
 const FILTERS = ['all', ...SAAS_STATUSES] as const;
+
+function PlanBadges({ row: r }: { row: SaasAdminTenantRow }) {
+  const t = useTranslations('admin.gyms');
+  return (
+    <div className="flex flex-wrap gap-1">
+      <SaasStatusBadge status={r.status} />
+      {r.pendingPayments ? (
+        <Badge variant="warning">{t('pending', { count: r.pendingPayments })}</Badge>
+      ) : null}
+      {r.cancelAtPeriodEnd ? <Badge variant="neutral">{t('cancelling')}</Badge> : null}
+      {r.freeForever ? <Badge variant="success">{t('freeForever')}</Badge> : null}
+      {r.discountPercent ? (
+        <Badge variant="info">{t('discountBadge', { percent: r.discountPercent })}</Badge>
+      ) : null}
+    </div>
+  );
+}
 
 export function GymsTab() {
   const t = useTranslations('admin.gyms');
@@ -91,53 +108,74 @@ export function GymsTab() {
       {isPending ? (
         <Skeleton className="h-64 rounded-2xl" />
       ) : (
-        <Card className="overflow-x-auto py-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="px-4">{t('gym')}</TableHead>
-                <TableHead>{t('plan')}</TableHead>
-                <TableHead>{t('status')}</TableHead>
-                <TableHead>{t('until')}</TableHead>
-                <TableHead className="text-right">{t('due')}</TableHead>
-                <TableHead className="px-4 text-right">{t('members')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {(data ?? []).map((r) => (
-                <TableRow key={r.tenantId} className="cursor-pointer" onClick={() => setOpen(r)}>
-                  <TableCell className="px-4">
-                    <p className="font-semibold">{r.gymName}</p>
-                    <p className="text-caption text-muted-foreground">{r.owner?.email ?? '—'}</p>
-                  </TableCell>
-                  <TableCell>
-                    {r.plan.name} · {tb(`interval.${r.interval}`)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      <SaasStatusBadge status={r.status} />
-                      {r.pendingPayments ? (
-                        <Badge variant="warning">{t('pending', { count: r.pendingPayments })}</Badge>
-                      ) : null}
-                      {r.cancelAtPeriodEnd ? <Badge variant="neutral">{t('cancelling')}</Badge> : null}
-                      {r.freeForever ? <Badge variant="success">{t('freeForever')}</Badge> : null}
-                      {r.discountPercent ? (
-                        <Badge variant="info">{t('discountBadge', { percent: r.discountPercent })}</Badge>
-                      ) : null}
-                    </div>
-                  </TableCell>
-                  <TableCell className="tabular-nums">
-                    {formatDate(r.trialEndsAt ?? r.currentPeriodEnd)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {r.amountDue ? formatMoney(r.amountDue, RWF) : '—'}
-                  </TableCell>
-                  <TableCell className="px-4 text-right tabular-nums">{r.members}</TableCell>
+        <>
+          {/* phones: one tappable card per gym */}
+          <ul className="space-y-2 md:hidden">
+            {(data ?? []).map((r) => (
+              <li key={r.tenantId}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(r)}
+                  className="w-full space-y-2 rounded-2xl bg-card p-4 text-left ring-1 ring-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{r.gymName}</span>
+                      <span className="block truncate text-caption text-muted-foreground">
+                        {r.plan.name} · {tb(`interval.${r.interval}`)}
+                      </span>
+                    </span>
+                    {r.amountDue ? (
+                      <span className="shrink-0 font-bold tabular-nums">{formatMoney(r.amountDue, RWF)}</span>
+                    ) : null}
+                  </span>
+                  <PlanBadges row={r} />
+                  <span className="block text-caption text-muted-foreground">
+                    {t('until')}: {formatDate(r.trialEndsAt ?? r.currentPeriodEnd)} · {t('members')}:{' '}
+                    {r.members}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Card className="hidden overflow-x-auto py-0 md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-4">{t('gym')}</TableHead>
+                  <TableHead>{t('plan')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead>{t('until')}</TableHead>
+                  <TableHead className="text-right">{t('due')}</TableHead>
+                  <TableHead className="px-4 text-right">{t('members')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+              </TableHeader>
+              <TableBody>
+                {(data ?? []).map((r) => (
+                  <TableRow key={r.tenantId} className="cursor-pointer" onClick={() => setOpen(r)}>
+                    <TableCell className="px-4">
+                      <p className="font-semibold">{r.gymName}</p>
+                      <p className="text-caption text-muted-foreground">{r.owner?.email ?? '—'}</p>
+                    </TableCell>
+                    <TableCell>
+                      {r.plan.name} · {tb(`interval.${r.interval}`)}
+                    </TableCell>
+                    <TableCell>
+                      <PlanBadges row={r} />
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatDate(r.trialEndsAt ?? r.currentPeriodEnd)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {r.amountDue ? formatMoney(r.amountDue, RWF) : '—'}
+                    </TableCell>
+                    <TableCell className="px-4 text-right tabular-nums">{r.members}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </>
       )}
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">

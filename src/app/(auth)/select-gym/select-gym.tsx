@@ -61,7 +61,7 @@ export function SelectGym() {
         <UnavailableGyms gyms={unavailable} />
         {me.data?.user.isPlatformAdmin ? (
           <Button asChild size="lg" className="w-full">
-            <Link href="/admin/billing">{t('openAdmin')}</Link>
+            <Link href="/admin">{t('openAdmin')}</Link>
           </Button>
         ) : null}
         {signOut}
@@ -73,7 +73,7 @@ export function SelectGym() {
     <AuthCard title={t('title')} subtitle={t('subtitle')}>
       {me.data?.user.isPlatformAdmin ? (
         <Button asChild variant="outline" className="mb-3 w-full">
-          <Link href="/admin/billing">{t('openAdmin')}</Link>
+          <Link href="/admin">{t('openAdmin')}</Link>
         </Button>
       ) : null}
       <ul className="space-y-2">

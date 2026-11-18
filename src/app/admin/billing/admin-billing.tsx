@@ -6,22 +6,20 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { FormError } from '@/components/form-error';
 import { PageHeader } from '@/components/page-header';
 import { PayerPhone } from '@/components/payment-claims/claim-item';
-import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
 import { useAdminSaasMutations, useAdminSaasPayments } from '@/features/saas-admin/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { PAYMENT_METHOD_LABELS, type SaasPendingPayment } from '@/shared';
 
+import { ReasonDialog } from '../_components/reason-dialog';
 import { GymsTab } from './gyms-tab';
 import { PlansTab } from './plans-tab';
 import { SettingsTab } from './settings-tab';
@@ -55,7 +53,7 @@ export function AdminBilling() {
         value={tab}
         onValueChange={(v) => void setTab(v === 'payments' ? null : (v as (typeof TABS)[number]))}
       >
-        <TabsList>
+        <TabsList className="scroll-subtle max-w-full justify-start overflow-x-auto">
           {TABS.map((k) => (
             <TabsTrigger key={k} value={k}>
               {t(`tabs.${k}`)}
@@ -152,74 +150,5 @@ function PaymentsQueue() {
         />
       ) : null}
     </Card>
-  );
-}
-
-/** A reason is required for anything an admin does to a gym's money (it lands in the audit log). */
-export function ReasonDialog({
-  title,
-  description,
-  action,
-  destructive = true,
-  onClose,
-  run,
-}: {
-  title: string;
-  description?: string;
-  action: string;
-  destructive?: boolean;
-  onClose: () => void;
-  run: (reason: string) => Promise<unknown>;
-}) {
-  const t = useTranslations('admin');
-  const tc = useTranslations('common');
-  const [reason, setReason] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <ResponsiveDialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={title}
-      description={description}
-      footer={
-        <>
-          <ResponsiveDialogClose>
-            <Button variant="outline">{tc('cancel')}</Button>
-          </ResponsiveDialogClose>
-          <Button
-            variant={destructive ? 'destructive' : 'default'}
-            disabled={reason.trim().length < 3}
-            loading={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError(null);
-              try {
-                await run(reason.trim());
-                onClose();
-              } catch (e) {
-                setError(errorMessage(e));
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {action}
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-3">
-        <Textarea
-          autoFocus
-          rows={3}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder={t('reason')}
-          aria-label={t('reason')}
-        />
-        <FormError message={error ?? undefined} />
-      </div>
-    </ResponsiveDialog>
   );
 }

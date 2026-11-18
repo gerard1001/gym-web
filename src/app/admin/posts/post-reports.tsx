@@ -1,11 +1,12 @@
 'use client';
 
-import { Eye, EyeOff, Inbox, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, Eye, EyeOff, Inbox, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/page-header';
+import { RichText } from '@/components/rich-text/rich-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,9 +16,10 @@ import { Switch } from '@/components/ui/switch';
 import { useModeration, usePostReports } from '@/features/post-moderation/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { GymPostReportInfo } from '@/shared';
 
-import { ReasonDialog } from '../billing/admin-billing';
+import { ReasonDialog } from '../_components/reason-dialog';
 
 /** Posts visitors reported: read it, then take it down (with a reason the gym sees) or dismiss. */
 export function PostReports() {
@@ -60,36 +62,16 @@ export function PostReports() {
                     >
                       {r.gym.name}
                     </a>
-                    <span className="text-caption text-muted-foreground">{formatDateTime(r.createdAt)}</span>
+                    <span className="text-caption text-muted-foreground">
+                      {t('reportedOn', { date: formatDateTime(r.createdAt) })}
+                    </span>
                     {r.post.status === 'HIDDEN' ? <Badge variant="destructive">{t('hidden')}</Badge> : null}
                     {r.resolvedAt ? <Badge variant="neutral">{t('resolved')}</Badge> : null}
                   </div>
                   <p className="rounded-xl bg-warning-soft p-3 text-body text-warning-soft-foreground">
                     {t('reason', { reason: r.reason })}
                   </p>
-                  <div className="space-y-1 rounded-xl p-3 ring-1 ring-border">
-                    <p className="font-semibold">{r.post.title}</p>
-                    {/* the plain-text version: what was written, without any formatting */}
-                    <p className="text-body whitespace-pre-line">{r.post.text}</p>
-                    {r.post.images.length ? (
-                      <div className="flex gap-2 pt-1">
-                        {r.post.images.map((img) => (
-                          // eslint-disable-next-line @next/next/no-img-element -- API image
-                          <img
-                            key={img.name}
-                            src={img.url}
-                            alt=""
-                            className="size-20 rounded-lg object-cover"
-                          />
-                        ))}
-                      </div>
-                    ) : null}
-                    {r.post.hiddenReason ? (
-                      <p className="text-caption text-destructive-soft-foreground">
-                        {t('hiddenBecause', { reason: r.post.hiddenReason })}
-                      </p>
-                    ) : null}
-                  </div>
+                  <ReportedPost report={r} />
                   <div className="flex flex-wrap gap-2">
                     {r.post.status === 'HIDDEN' ? (
                       <Button
@@ -137,6 +119,61 @@ export function PostReports() {
           onClose={() => setHiding(null)}
           run={(reason) => m.hide.mutateAsync({ postId: hiding.post.id, reason })}
         />
+      ) : null}
+    </div>
+  );
+}
+
+/** The post as people saw it: cover, title, the formatted text (folded when long) and photos. */
+function ReportedPost({ report: r }: { report: GymPostReportInfo }) {
+  const t = useTranslations('admin.posts');
+  const [open, setOpen] = useState(false);
+  const p = r.post;
+  const long = p.text.length > 400 || p.content.includes('<img') || p.content.includes('<iframe');
+  return (
+    <div className="space-y-3 rounded-xl p-3 ring-1 ring-border">
+      <div className="flex gap-3">
+        {p.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element -- API image
+          <img src={p.cover.url} alt="" className="aspect-[4/3] w-24 shrink-0 rounded-lg object-cover" />
+        ) : null}
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="font-semibold">{p.title}</p>
+          {p.visibility === 'PUBLIC' && p.status === 'PUBLISHED' ? (
+            <a
+              href={`/gyms/${r.gym.slug}/posts/${p.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-caption font-semibold text-link"
+            >
+              {t('openPost')} <ExternalLink className="size-3.5" />
+            </a>
+          ) : null}
+        </div>
+      </div>
+      <div className={cn('relative', long && !open && 'max-h-48 overflow-hidden')}>
+        <RichText html={p.content} />
+        {long && !open ? (
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card to-transparent" />
+        ) : null}
+      </div>
+      {long && !open ? (
+        <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
+          <ChevronDown data-icon="inline-start" /> {t('showText')}
+        </Button>
+      ) : null}
+      {p.images.length ? (
+        <div className="flex flex-wrap gap-2">
+          {p.images.map((img) => (
+            // eslint-disable-next-line @next/next/no-img-element -- API image
+            <img key={img.name} src={img.url} alt="" className="size-20 rounded-lg object-cover" />
+          ))}
+        </div>
+      ) : null}
+      {p.hiddenReason ? (
+        <p className="text-caption text-destructive-soft-foreground">
+          {t('hiddenBecause', { reason: p.hiddenReason })}
+        </p>
       ) : null}
     </div>
   );

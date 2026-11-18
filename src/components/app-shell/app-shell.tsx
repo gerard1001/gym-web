@@ -438,7 +438,7 @@ function UserMenu({
         </DropdownMenuItem>
         {me.user.isPlatformAdmin ? (
           <DropdownMenuItem asChild>
-            <Link href="/admin/billing">
+            <Link href="/admin">
               <ShieldCheck /> {t('admin')}
             </Link>
           </DropdownMenuItem>
