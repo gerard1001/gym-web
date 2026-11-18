@@ -450,3 +450,17 @@
     content: attr(data-placeholder);
   }
 }
+
+/*
+ * A row that scrolls sideways on its own (chips, stat tiles, filters on phones), without a
+ * scrollbar and without dragging the page along. Pair with `-mx-4 px-4` to run to the screen edge.
+ */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
