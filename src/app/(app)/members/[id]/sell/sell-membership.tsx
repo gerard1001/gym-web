@@ -53,6 +53,7 @@ import {
   type OverlapResolution,
   type PaymentMethod,
   type Plan,
+  type SaleCreditOutlook,
   type SubscriptionPreview,
 } from '@/shared';
 import { useCanAct } from '@/features/saas/queries';
@@ -72,7 +73,9 @@ type SaleState = {
   price: number | null;
   priceOverrideReason: string;
   takePayment: boolean;
-  /** null = follow the price */
+  /** Pay from the payer's credit first (what they already owe, then this membership). */
+  useCredit: boolean;
+  /** null = follow the price (less the credit used) */
   amount: number | null;
   method: PaymentMethod;
   methodOther: string;
@@ -92,16 +95,20 @@ const INITIAL: SaleState = {
   price: null,
   priceOverrideReason: '',
   takePayment: true,
+  useCredit: false,
   amount: null,
   method: 'MTN_MOMO',
   methodOther: '',
   reference: '',
 };
 
-/** The sale as the backend wants it; `payment` only when money is taken now. */
-function toSaleInput(s: SaleState, price: number | undefined, withPayment: boolean): SaleInput | null {
+/**
+ * The sale as the backend wants it; `payment` and `useCredit` only on the real sale (the preview
+ * reports the credit either way). `due` = what the desk would take by default.
+ */
+function toSaleInput(s: SaleState, due: number | undefined, withPayment: boolean): SaleInput | null {
   if (!s.priceOptionId) return null;
-  const amount = s.amount ?? price ?? 0;
+  const amount = s.amount ?? due ?? 0;
   return {
     priceOptionId: s.priceOptionId,
     startMode: s.startMode,
@@ -113,6 +120,7 @@ function toSaleInput(s: SaleState, price: number | undefined, withPayment: boole
     overlapReason: s.onOverlap === 'STACK' ? s.overlapReason.trim() || null : null,
     price: s.override && s.price !== null ? s.price : undefined,
     priceOverrideReason: s.override ? s.priceOverrideReason.trim() || null : null,
+    useCredit: withPayment && s.useCredit ? true : undefined,
     payment:
       withPayment && s.takePayment && amount > 0
         ? {
@@ -176,7 +184,12 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const option = plans.flatMap((pl) => pl.options).find((o) => o.id === state.priceOptionId);
   const discounts = useSaleDiscounts(option?.planId ?? null);
   const currency = option?.currency ?? 'RWF';
-  const amount = state.amount ?? p?.price ?? 0;
+  const credit = p?.credit;
+  const hasCredit = !!credit && credit.available > 0;
+  const creditToThis = state.useCredit && hasCredit ? credit.toThis : 0;
+  // The desk takes what the credit doesn't cover, unless typed otherwise.
+  const due = p ? Math.max(p.price - creditToThis, 0) : undefined;
+  const amount = state.amount ?? due ?? 0;
   // Ask how to handle an overlap once one is found, and keep the choice visible after picking
   // (the preview then reports the dates with the choice applied).
   const overlapActive = (!!p && p.overlapsWith.length > 0) || !!state.onOverlap;
@@ -187,11 +200,14 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const paying = canPay && state.takePayment && amount > 0;
 
   const submit = async () => {
-    const body = toSaleInput(state, p?.price, canPay);
+    const body = toSaleInput(state, due, canPay);
     if (!body) return setErrors({ planId: t('choosePlanFirst') });
     try {
       const created = await sell.mutateAsync(body);
       toast.success(t('sold', { plan: created.planName, name: member.fullName }), {
+        description: created.creditUsed?.amount
+          ? t('soldWithCredit', { amount: formatMoney(created.creditUsed.amount, created.currency) })
+          : undefined,
         action: created.payment
           ? {
               label: t('printReceipt'),
@@ -474,6 +490,29 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
             <Card>
               <CardContent>
                 <FieldGroup>
+                  {hasCredit ? (
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldLabel htmlFor="useCredit">
+                          {p?.billingAccount
+                            ? t('useCreditAccount', {
+                                name: p.billingAccount.name,
+                                amount: formatMoney(credit.available, currency),
+                              })
+                            : t('useCredit', { amount: formatMoney(credit.available, currency) })}
+                        </FieldLabel>
+                        {state.useCredit ? <CreditSplit credit={credit} currency={currency} /> : null}
+                      </FieldContent>
+                      <Switch
+                        id="useCredit"
+                        checked={state.useCredit}
+                        onCheckedChange={(v) => {
+                          set('useCredit', v);
+                          set('amount', null); // follow the new amount due
+                        }}
+                      />
+                    </Field>
+                  ) : null}
                   <Field orientation="horizontal">
                     <FieldContent>
                       <FieldLabel htmlFor="takePayment">{t('takePayment')}</FieldLabel>
@@ -539,6 +578,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
             loading={preview.isFetching}
             error={previewError}
             amount={paying ? amount : 0}
+            fromCredit={creditToThis}
             currency={currency}
           />
           <FormError message={errors._} />
@@ -563,12 +603,15 @@ function Summary({
   loading,
   error,
   amount,
+  fromCredit,
   currency,
 }: {
   preview: SubscriptionPreview | undefined;
   loading: boolean;
   error: unknown;
   amount: number;
+  /** Credit that goes to this membership. */
+  fromCredit: number;
   currency: string;
 }) {
   const t = useTranslations('sell');
@@ -581,7 +624,7 @@ function Summary({
       </Card>
     );
   }
-  const remaining = preview.price - amount;
+  const remaining = preview.price - fromCredit - amount;
   return (
     <Card className={cn('transition-opacity', loading && 'opacity-70')}>
       <CardHeader>
@@ -625,9 +668,10 @@ function Summary({
               <Money amount={preview.price} currency={currency} className="text-h3" />
             </dd>
           </div>
-          {amount > 0 ? (
+          {fromCredit > 0 ? <Row label={t('fromCredit')} amount={fromCredit} currency={currency} /> : null}
+          {amount > 0 || fromCredit > 0 ? (
             <>
-              <Row label={t('paidNow')} amount={amount} currency={currency} />
+              {amount > 0 ? <Row label={t('paidNow')} amount={amount} currency={currency} /> : null}
               {remaining > 0 ? (
                 <Row label={t('remaining')} amount={remaining} currency={currency} warn />
               ) : null}
@@ -644,6 +688,22 @@ function Summary({
         ))}
       </CardContent>
     </Card>
+  );
+}
+
+/** Where the credit goes: what the payer already owes first, then this membership. */
+function CreditSplit({ credit, currency }: { credit: SaleCreditOutlook; currency: string }) {
+  const t = useTranslations('sell');
+  const m = (v: number) => formatMoney(v, currency);
+  return (
+    <FieldDescription>
+      {credit.toAlreadyOwed > 0
+        ? credit.toThis > 0
+          ? t('creditSplitBoth', { owed: m(credit.toAlreadyOwed), this: m(credit.toThis) })
+          : t('creditSplitOwedOnly', { owed: m(credit.toAlreadyOwed) })
+        : t('creditSplitThis', { this: m(credit.toThis) })}
+      {credit.left > 0 ? ` ${t('creditLeft', { left: m(credit.left) })}` : null}
+    </FieldDescription>
   );
 }
 

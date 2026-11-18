@@ -1115,7 +1115,15 @@
     "stackReasonPlaceholder": "Gym membership plus the dance class pass",
     "chooseOverlap": "Choose how to handle the overlap first.",
     "noPlansTitle": "There are no plans to sell yet",
-    "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass."
+    "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
+    "useCredit": "Use credit ({amount} available)",
+    "useCreditAccount": "Use {name}'s credit ({amount} available)",
+    "creditSplitBoth": "{owed} pays what they already owe, {this} goes to this membership.",
+    "creditSplitOwedOnly": "{owed} pays what they already owe (oldest first); none is left for this membership.",
+    "creditSplitThis": "{this} goes to this membership.",
+    "creditLeft": "{left} stays as credit.",
+    "fromCredit": "From credit",
+    "soldWithCredit": "{amount} of credit used"
   },
   "recordPayment": {
     "title": "Record a payment",
