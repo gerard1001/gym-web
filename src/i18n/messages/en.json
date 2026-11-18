@@ -466,7 +466,10 @@
       "today": "{count} due today",
       "open": "See my tasks"
     },
-    "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})"
+    "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})",
+    "otherShare": "{count} others",
+    "receivedTotal": "Received",
+    "activeTotal": "Active"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymPin",

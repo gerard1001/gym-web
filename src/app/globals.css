@@ -71,6 +71,16 @@
   --chart-4: var(--pop-500);
   --chart-5: var(--neutral-400);
 
+  /* Categorical series (parts of a whole: payment methods, plans), fixed order, same in every
+     palette. Checked with the dataviz validator on white: lightness band, chroma, CVD ΔE ≥ 14,
+     normal-vision ΔE ≥ 23; slot 4 is under 3:1, so shares always carry visible labels. */
+  --series-1: #00919c;
+  --series-2: #ec5116;
+  --series-3: #7c5cd6;
+  --series-4: #c99a00;
+  --series-5: #d14d7d;
+  --series-other: var(--neutral-300);
+
   --sidebar: var(--brand-950);
   --sidebar-foreground: var(--brand-50);
   --sidebar-primary: var(--pop-400);
@@ -132,6 +142,14 @@
   --chart-3: var(--brand-300);
   --chart-4: var(--pop-500);
   --chart-5: var(--neutral-500);
+
+  /* the series set re-stepped for dark cards (neutral-900): all checks pass, all ≥ 3:1 */
+  --series-1: #13a3ad;
+  --series-2: #e85a20;
+  --series-3: #9479e6;
+  --series-4: #b98c00;
+  --series-5: #e0608f;
+  --series-other: var(--neutral-600);
 
   --sidebar: var(--neutral-900);
   --sidebar-border: color-mix(in oklab, #ffffff 8%, transparent);
@@ -275,6 +293,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-other: var(--series-other);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
