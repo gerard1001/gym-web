@@ -87,6 +87,10 @@ export function usePostMutations() {
       onSuccess: refresh,
     }),
     remove: useMutation({ mutationFn: (id: string) => gymPageApi.deletePost(id), onSuccess: refresh }),
+    // no refresh: the picture is only used once the post's content is saved
+    addInlineImage: useMutation({
+      mutationFn: ({ id, file }: { id: string; file: File }) => gymPageApi.addPostInlineImage(id, file),
+    }),
     addImage: useMutation({
       mutationFn: ({ id, file }: { id: string; file: File }) => gymPageApi.addPostImage(id, file),
       onSuccess: refresh,

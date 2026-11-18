@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
@@ -33,7 +33,13 @@ import type { GymPostStatusFilter } from '@/features/gym-page/api';
 import { useGymPost, useGymPosts, usePostMutations } from '@/features/gym-page/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDateTime, toLocalInput, zonedIso } from '@/lib/format';
-import { type GymPageEditor, type GymPostInfo, type GymPostStatus, richTextToPlain } from '@/shared';
+import {
+  type GymPageEditor,
+  type GymPostInfo,
+  type GymPostStatus,
+  RICH_TEXT_MAX_IMAGES,
+  richTextToPlain,
+} from '@/shared';
 
 const FILTERS = ['all', 'published', 'scheduled', 'draft', 'expired', 'hidden'] as const;
 const MAX_IMAGES = 4;
@@ -221,6 +227,31 @@ function PostDialog({
   const [images, setImages] = useState(post?.images ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // pictures put in the text but not uploaded yet (a new post has no id): key → file, then the
+  // name the backend gave it (kept, so a retry after an error doesn't upload twice)
+  const pending = useRef(new Map<string, { file: File; src: string; name?: string }>());
+  useEffect(() => {
+    const map = pending.current;
+    return () => map.forEach((p) => URL.revokeObjectURL(p.src));
+  }, []);
+  const addInlineImage = (file: File) => {
+    const name = `local-${crypto.randomUUID()}`;
+    const src = URL.createObjectURL(file);
+    pending.current.set(name, { file, src });
+    return { src, name };
+  };
+  /** Upload the text's new pictures to the post; the content with their real names. */
+  const uploadInline = async (id: string, html: string) => {
+    let out = html;
+    for (const [key, p] of pending.current) {
+      const attr = `data-image="${key}"`;
+      if (!out.includes(attr)) continue;
+      p.name ??= (await m.addInlineImage.mutateAsync({ id, file: p.file })).name;
+      out = out.replaceAll(attr, `data-image="${p.name}"`);
+    }
+    return out;
+  };
+  const hasPending = (html: string) => [...pending.current.keys()].some((k) => html.includes(`"${k}"`));
   const room = MAX_IMAGES - images.length - newFiles.length;
   const valid =
     title.trim().length >= 2 &&
@@ -246,9 +277,19 @@ function PostDialog({
       expiresAt: expiresAt ? zonedIso(expiresAt, timeZone) : null,
     };
     try {
+      // a new post is created first (its pictures need its id), then gets its text with them
       const saved = post
-        ? await m.update.mutateAsync({ id: post.id, body: values })
+        ? await m.update.mutateAsync({
+            id: post.id,
+            body: { ...values, content: await uploadInline(post.id, content) },
+          })
         : await m.create.mutateAsync(values);
+      if (!post && hasPending(content)) {
+        await m.update.mutateAsync({
+          id: saved.id,
+          body: { content: await uploadInline(saved.id, content) },
+        });
+      }
       if (coverFile) await m.setCover.mutateAsync({ id: saved.id, file: coverFile });
       for (const file of newFiles) await m.addImage.mutateAsync({ id: saved.id, file });
       toast.success(
@@ -353,6 +394,8 @@ function PostDialog({
             value={content}
             onChange={setContent}
             placeholder={t('postBodyPlaceholder')}
+            onAddImage={addInlineImage}
+            maxImages={RICH_TEXT_MAX_IMAGES}
           />
         </Field>
 

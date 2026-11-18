@@ -15,6 +15,7 @@ import type {
   staffPageProfileSchema,
   updateGymEventSchema,
   updateGymPostSchema,
+  PostInlineImage,
 } from '@/shared';
 import type { z } from 'zod';
 
@@ -58,6 +59,9 @@ export const gymPageApi = {
   /** Sets or replaces the cover photo. */
   setPostCover: (id: string, file: File) => api.upload<GymPostInfo>(`/page/posts/${id}/cover`, file),
   removePostCover: (id: string) => api.delete<GymPostInfo>(`/page/posts/${id}/cover`),
+  /** A picture for the post's text (block `<img data-image="{name}">` in content). */
+  addPostInlineImage: (id: string, file: File) =>
+    api.upload<PostInlineImage>(`/page/posts/${id}/inline-images`, file),
   addPostImage: (id: string, file: File) => api.upload<GymPostInfo>(`/page/posts/${id}/images`, file),
   removePostImage: (id: string, name: string) =>
     api.delete<GymPostInfo>(`/page/posts/${id}/images/${encodeURIComponent(name)}`),

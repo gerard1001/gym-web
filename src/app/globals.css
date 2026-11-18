@@ -428,6 +428,22 @@
   .rich-text hr {
     @apply my-6 border-border;
   }
+  .rich-text img {
+    @apply mx-auto h-auto max-h-[36rem] w-full rounded-xl object-contain;
+  }
+  .rich-text [data-video] iframe,
+  .rich-text [data-youtube-video] iframe,
+  .rich-text [data-vimeo-video] iframe {
+    @apply aspect-video h-auto w-full rounded-xl border-0 bg-muted;
+  }
+  /* in the editor a click on the player selects the video (to move or delete it) */
+  .ProseMirror [data-video] iframe {
+    @apply pointer-events-none;
+  }
+  /* in the editor: the picked picture or video gets a ring */
+  .rich-text .ProseMirror-selectednode {
+    @apply rounded-xl ring-3 ring-ring;
+  }
   /* Tiptap's placeholder on an empty editor */
   .rich-text p.is-editor-empty:first-child::before {
     @apply pointer-events-none float-left h-0 text-muted-foreground;

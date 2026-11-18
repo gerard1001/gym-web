@@ -4082,6 +4082,13 @@
     "linkApply": "Add",
     "unlink": "Remove link",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "image": "Picture",
+    "imageLimit": "Up to {max} pictures in a post",
+    "video": "Video",
+    "videoUrl": "YouTube or Vimeo link",
+    "videoAdd": "Embed",
+    "videoInvalid": "Paste a YouTube or Vimeo video link",
+    "videoHint": "The video plays inside the post."
   }
 }

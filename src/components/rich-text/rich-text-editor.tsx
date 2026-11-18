@@ -7,6 +7,7 @@ import {
   Bold,
   Heading2,
   Heading3,
+  ImagePlus,
   Italic,
   Link2,
   List,
@@ -16,9 +17,10 @@ import {
   Underline,
   Undo2,
   Unlink,
+  Video as VideoIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,9 +28,15 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Toggle } from '@/components/ui/toggle';
 import { cn } from '@/lib/utils';
 
+import { countImages, parseVideoUrl, PostImage, Video } from './media';
+
+/** Picked picture → what the editor shows now and the name it keeps in data-image. */
+export type AddImage = (file: File) => { src: string; name: string };
+
 /**
- * Simple rich text (Tiptap): headings, bold/italic/underline, lists, quotes and links. Gives
- * HTML; the backend cleans it with an allowlist, so only these tags ever get stored or shown.
+ * Simple rich text (Tiptap): headings, bold/italic/underline, lists, quotes, links and, when
+ * `onAddImage` is given, pictures and YouTube/Vimeo videos. Gives HTML; the backend cleans it with
+ * an allowlist, so only these tags ever get stored or shown.
  */
 export function RichTextEditor({
   id,
@@ -37,6 +45,8 @@ export function RichTextEditor({
   placeholder,
   invalid,
   className,
+  onAddImage,
+  maxImages = 20,
 }: {
   id?: string;
   value: string;
@@ -44,6 +54,9 @@ export function RichTextEditor({
   placeholder?: string;
   invalid?: boolean;
   className?: string;
+  /** Pictures and videos are allowed (the post's own uploads). */
+  onAddImage?: AddImage;
+  maxImages?: number;
 }) {
   const editor = useEditor({
     // the page is server-rendered; the editor appears once it hydrates
@@ -61,6 +74,7 @@ export function RichTextEditor({
         },
       }),
       Placeholder.configure({ placeholder: placeholder ?? '' }),
+      ...(onAddImage ? [PostImage, Video] : []),
     ],
     content: value,
     editorProps: {
@@ -77,12 +91,21 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-lg border bg-transparent shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
+        'overflow-clip rounded-lg border bg-transparent shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
         invalid && 'border-destructive ring-destructive/20',
         className,
       )}
     >
-      {editor ? <Toolbar editor={editor} /> : <div className="h-10 border-b bg-muted/40" />}
+      {editor ? (
+        <Toolbar
+          editor={editor}
+          media={
+            onAddImage ? { add: onAddImage, full: countImages(value) >= maxImages, max: maxImages } : null
+          }
+        />
+      ) : (
+        <div className="h-10 border-b bg-muted" />
+      )}
       <EditorContent editor={editor} />
     </div>
   );
@@ -90,7 +113,13 @@ export function RichTextEditor({
 
 type Editor = NonNullable<ReturnType<typeof useEditor>>;
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({
+  editor,
+  media,
+}: {
+  editor: Editor;
+  media: { add: AddImage; full: boolean; max: number } | null;
+}) {
   const t = useTranslations('richText');
   const state = useEditorState({
     editor,
@@ -116,7 +145,10 @@ function Toolbar({ editor }: { editor: Editor }) {
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 p-1" role="toolbar">
+    <div
+      className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b bg-muted p-1"
+      role="toolbar"
+    >
       {toggle(t('h2'), state.h2, () => chain().toggleHeading({ level: 2 }).run(), Heading2)}
       {toggle(t('h3'), state.h3, () => chain().toggleHeading({ level: 3 }).run(), Heading3)}
       <span className="mx-1 h-5 w-px bg-border" aria-hidden />
@@ -128,6 +160,13 @@ function Toolbar({ editor }: { editor: Editor }) {
       {toggle(t('numbers'), state.ordered, () => chain().toggleOrderedList().run(), ListOrdered)}
       {toggle(t('quote'), state.quote, () => chain().toggleBlockquote().run(), Quote)}
       <LinkButton editor={editor} active={state.link} />
+      {media ? (
+        <>
+          <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+          <ImageButton editor={editor} {...media} />
+          <VideoButton editor={editor} />
+        </>
+      ) : null}
       <span className="ml-auto flex">
         <Button
           type="button"
@@ -216,6 +255,114 @@ function LinkButton({ editor, active }: { editor: Editor; active: boolean }) {
             <Unlink data-icon="inline-start" /> {t('unlink')}
           </Button>
         ) : null}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Pick a picture; it goes in as its own block where the cursor is. */
+function ImageButton({
+  editor,
+  add,
+  full,
+  max,
+}: {
+  editor: Editor;
+  add: AddImage;
+  full: boolean;
+  max: number;
+}) {
+  const t = useTranslations('richText');
+  const input = useRef<HTMLInputElement>(null);
+  const label = full ? t('imageLimit', { max }) : t('image');
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          const { src, name } = add(file);
+          editor
+            .chain()
+            .focus()
+            .insertContent({ type: 'image', attrs: { src, image: name, alt: '' } })
+            .run();
+        }}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={label}
+        title={label}
+        disabled={full}
+        onClick={() => input.current?.click()}
+      >
+        <ImagePlus />
+      </Button>
+    </>
+  );
+}
+
+/** Paste a YouTube or Vimeo link to embed the video. */
+function VideoButton({ editor }: { editor: Editor }) {
+  const t = useTranslations('richText');
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState('');
+  const [bad, setBad] = useState(false);
+
+  const apply = () => {
+    const ref = parseVideoUrl(url);
+    if (!ref) return setBad(true);
+    editor.chain().focus().insertContent({ type: 'video', attrs: ref }).run();
+    setOpen(false);
+  };
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        setUrl('');
+        setBad(false);
+        setOpen(o);
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={t('video')} title={t('video')}>
+          <VideoIcon />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-80 space-y-2" align="start">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            apply();
+          }}
+        >
+          <Input
+            autoFocus
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setBad(false);
+            }}
+            placeholder="https://youtu.be/…"
+            aria-label={t('videoUrl')}
+            aria-invalid={bad}
+          />
+          <Button type="submit" size="sm">
+            {t('videoAdd')}
+          </Button>
+        </form>
+        <p className={cn('text-caption', bad ? 'text-destructive' : 'text-muted-foreground')}>
+          {bad ? t('videoInvalid') : t('videoHint')}
+        </p>
       </PopoverContent>
     </Popover>
   );
