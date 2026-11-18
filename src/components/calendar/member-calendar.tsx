@@ -53,8 +53,11 @@ export type CalendarActions = {
 
 const ActionsContext = createContext<CalendarActions>({});
 
-/** Membership colours: the palette's chart tokens, as soft tints (dark-mode aware). */
-const PALETTE = ['--chart-1', '--chart-2', '--chart-3', '--chart-4'];
+/**
+ * Membership colours, as soft tints (dark-mode aware): teal, violet, light teal. No orange, pink
+ * or gold: next to refused (red) and warning days they read as an alarm.
+ */
+const PALETTE = ['--series-1', '--series-3', '--info'];
 export const membershipTint = (colorIndex: number, strength = 22) =>
   `color-mix(in oklab, var(${PALETTE[colorIndex % PALETTE.length]}) ${strength}%, transparent)`;
 export const membershipSolid = (colorIndex: number) => `var(${PALETTE[colorIndex % PALETTE.length]})`;
