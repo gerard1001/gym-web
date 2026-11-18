@@ -328,7 +328,12 @@
     "noneBody": "Ask the gym's owner to invite you again, or contact support.",
     "admin": "You're signed in as a platform administrator. The admin console is coming soon.",
     "switching": "Opening…",
-    "openAdmin": "Open GymPin admin"
+    "openAdmin": "Open GymPin admin",
+    "stoppedTitle": "{count, plural, one {Your gym is stopped} other {Your gyms are stopped}}",
+    "stoppedBody": "GymPin stopped access for now. The owner got an email about it. Reply to it, or contact GymPin support, to sort it out.",
+    "stoppedOthers": "Not available right now",
+    "stopped": "Stopped by GymPin",
+    "archived": "Archived by GymPin"
   },
   "shell": {
     "nav": {
@@ -382,7 +387,13 @@
       "draft": "Draft"
     },
     "waiting": "{count, plural, one {# waiting} other {# waiting}}",
-    "admin": "GymPin admin"
+    "admin": "GymPin admin",
+    "plannedStop": {
+      "SUSPENDED": "GymPin will stop this gym on {date}",
+      "DEACTIVATED": "GymPin will archive this gym on {date}",
+      "body": "Staff won’t be able to use GymPin from then. Reply to GymPin’s email to sort it out.",
+      "reason": "Reason: {reason}"
+    }
   },
   "dashboard": {
     "greetingMorning": "Good morning, {name}",
@@ -3521,6 +3532,86 @@
       "dismissed": "Report dismissed",
       "hideTitle": "Take down this post from {gym}?",
       "hideBody": "It disappears from the gym page. The gym sees your reason in their editor."
+    },
+    "navGyms": "Gyms",
+    "lifecycle": {
+      "title": "Gyms",
+      "subtitle": "Stop, archive, restore or delete a gym. Owners are emailed with your reason.",
+      "search": "Search by gym or owner",
+      "filters": {
+        "all": "All",
+        "ACTIVE": "Active",
+        "SUSPENDED": "Stopped",
+        "DEACTIVATED": "Archived",
+        "planned": "Stop planned",
+        "deleting": "Being deleted",
+        "deleted": "Deleted"
+      },
+      "empty": "No gyms here",
+      "gym": "Gym",
+      "state": "State",
+      "members": "Members",
+      "staff": "Staff",
+      "created": "Joined",
+      "actions": "Actions for {gym}",
+      "status": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Stopped",
+        "DEACTIVATED": "Archived"
+      },
+      "plannedStop": "Stops {date}",
+      "plannedArchive": "Archived {date}",
+      "deletingIn": "{days, plural, =0 {Deleted today} one {Deleted in # day} other {Deleted in # days}}",
+      "deletingOn": "Erased on {date} unless cancelled",
+      "deletedOn": "Deleted {date}",
+      "restore": "Restore",
+      "stop": "Stop",
+      "archive": "Archive",
+      "delete": "Delete gym…",
+      "cancelPlanned": "Cancel planned stop",
+      "cancelDelete": "Cancel deletion",
+      "planned": "Planned for {gym}. The owners were warned.",
+      "done": {
+        "restore": "{gym} is active again",
+        "stop": "{gym} is stopped",
+        "archive": "{gym} is archived",
+        "delete": "{gym} will be deleted in 30 days",
+        "cancelPlanned": "Planned stop cancelled",
+        "cancelDelete": "Deletion cancelled. {gym} stays archived."
+      },
+      "dialog": {
+        "restoreTitle": "Restore {gym}?",
+        "restoreBody": "Staff can sign in and work again. The owners get an email if the gym was stopped.",
+        "restoreCancels": "This also cancels the planned stop or the scheduled deletion.",
+        "stopTitle": "Stop {gym}?",
+        "stopBody": "Staff can’t use GymPin until you restore it. Nothing is deleted.",
+        "archiveTitle": "Archive {gym}?",
+        "archiveBody": "For gyms that closed or left. Nothing is deleted, you can restore it, and an archived gym can later be deleted.",
+        "when": "When",
+        "now": "Now",
+        "later": "On a date",
+        "at": "Date and time",
+        "laterHint": "Up to {days} days ahead. The owners are warned now, and staff see a banner until then.",
+        "nowHint": {
+          "SUSPENDED": "Staff are signed out of this gym right away.",
+          "DEACTIVATED": "Staff are signed out of this gym right away."
+        },
+        "plan": "Plan it",
+        "reason": "Reason",
+        "reasonHint": "Sent to the owners and kept in the audit log.",
+        "notify": "Email the owners",
+        "deleteTitle": "Delete {gym}?",
+        "deleteAction": "Delete in 30 days",
+        "deleteWarnTitle": "This can’t be undone after 30 days",
+        "deleteWarn1": "In 30 days every member, payment, photo and file of this gym is erased for good. You can cancel until then.",
+        "deleteWarn2": "GymPin’s own subscription, invoices and payments are kept. Staff keep their user accounts.",
+        "deleteWarn3": "A deleted gym can’t be restored.",
+        "typeName": "Type <b>{gym}</b> to confirm",
+        "cancelPlannedTitle": "Cancel the planned stop of {gym}?",
+        "cancelPlannedBody": "The gym stays active.",
+        "cancelDeleteTitle": "Cancel the deletion of {gym}?",
+        "cancelDeleteBody": "Nothing is erased. The gym stays archived."
+      }
     }
   },
   "help": {

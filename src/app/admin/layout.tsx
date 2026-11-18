@@ -33,6 +33,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {t('navBilling')}
             </Link>
             <Link
+              href="/admin/gyms"
+              className="rounded-md px-2 py-1 text-caption font-semibold hover:bg-white/10"
+            >
+              {t('navGyms')}
+            </Link>
+            <Link
               href="/admin/posts"
               className="rounded-md px-2 py-1 text-caption font-semibold hover:bg-white/10"
             >
