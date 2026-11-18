@@ -3154,7 +3154,11 @@
     "starts": "Starts",
     "memberChose": "{date}, as the member chose",
     "changeStart": "Change day",
-    "startTaken": "That day is now covered by another membership. Pick another day, e.g. the first free one."
+    "startTaken": "That day is now covered by another membership. Pick another day, e.g. the first free one.",
+    "fromCredit": "from credit",
+    "mismatchAfterCredit": "{expected} expected after {credit} of credit",
+    "creditOnConfirm": "{credit} comes from their credit when you confirm (anything they already owe is paid first). This payment pays the rest. If their credit has dropped since, the membership stays partly owed.",
+    "expectedAfterCredit": "Expected {amount}, the rest after {credit} of credit. Change the amount if they paid a different sum."
   },
   "plan": {
     "banner": {

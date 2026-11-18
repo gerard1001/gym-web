@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CircleCheck, Clock, Copy, Files, Smartphone, TriangleAlert, X } from 'lucide-react';
+import { Check, CircleCheck, Clock, Copy, Files, Smartphone, TriangleAlert, Wallet, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -10,6 +10,7 @@ import { FormError } from '@/components/form-error';
 import { MoneyInput } from '@/components/money-input';
 import { StartDatePicker } from '@/components/start-date-picker';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -70,6 +71,12 @@ export function ClaimItem({
           </p>
           <p className="text-body">
             {c.kind === 'RENEW' ? (c.planName ?? t('renewal')) : t('balance')} ·{' '}
+            {c.creditToUse ? (
+              <>
+                <span className="font-bold tabular-nums">{formatMoney(c.creditToUse, currency)}</span>{' '}
+                {t('fromCredit')} +{' '}
+              </>
+            ) : null}
             <span className="font-bold tabular-nums">{formatMoney(c.amount, currency)}</span>{' '}
             {PAYMENT_METHOD_LABELS[c.method]}
           </p>
@@ -103,7 +110,12 @@ export function ClaimItem({
           ) : c.mismatch && c.expectedAmount !== null ? (
             <p className="flex items-center gap-1.5 text-caption font-semibold text-warning-soft-foreground">
               <TriangleAlert className="size-3.5" />
-              {t('mismatch', { expected: formatMoney(c.expectedAmount, currency) })}
+              {c.creditToUse
+                ? t('mismatchAfterCredit', {
+                    expected: formatMoney(c.expectedAmount, currency),
+                    credit: formatMoney(c.creditToUse, currency),
+                  })
+                : t('mismatch', { expected: formatMoney(c.expectedAmount, currency) })}
             </p>
           ) : null}
           {c.similarClaimIds?.length ? (
@@ -306,6 +318,14 @@ function ConfirmDialog({
             {c.payerName ? ` · ${c.payerName}` : null}
           </p>
         </div>
+        {c.creditToUse ? (
+          <Alert variant="info">
+            <Wallet />
+            <AlertDescription>
+              {t('creditOnConfirm', { credit: formatMoney(c.creditToUse, currency) })}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <Field>
           <FieldLabel htmlFor="cc-ref">{t('gymReference')}</FieldLabel>
           <Input
@@ -324,7 +344,12 @@ function ConfirmDialog({
           <MoneyInput id="cc-amount" currency={currency} value={amount} onChange={setAmount} />
           <FieldDescription>
             {c.kind === 'RENEW' && c.expectedAmount !== null
-              ? t('expected', { amount: formatMoney(c.expectedAmount, currency) })
+              ? c.creditToUse
+                ? t('expectedAfterCredit', {
+                    amount: formatMoney(c.expectedAmount, currency),
+                    credit: formatMoney(c.creditToUse, currency),
+                  })
+                : t('expected', { amount: formatMoney(c.expectedAmount, currency) })
               : t('amountHint')}
           </FieldDescription>
         </Field>
