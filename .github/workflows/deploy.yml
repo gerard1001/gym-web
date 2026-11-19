@@ -30,30 +30,66 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref_name == 'master'
     needs: check
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # push the image to GitHub's registry (ghcr.io)
     env:
       SERVER_IP: ${{ secrets.SERVER_IP }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/gym-web
     steps:
       - uses: actions/checkout@v5
         if: env.SERVER_IP != ''
 
-      - name: Build the image
+      - name: Site address
         if: env.SERVER_IP != ''
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
-        run: |
-          site=${SITE_URL:-https://${SERVER_IP//./-}.sslip.io}
-          echo "Building for $site"
-          docker build --build-arg "NEXT_PUBLIC_SITE_URL=$site" -t "gym-web:${GITHUB_SHA::12}" .
-          docker save "gym-web:${GITHUB_SHA::12}" | gzip > web.tar.gz
+          SITE_URL_VAR: ${{ vars.SITE_URL }}
+        run: echo "SITE_URL=${SITE_URL_VAR:-https://${SERVER_IP//./-}.sslip.io}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+        if: env.SERVER_IP != ''
+
+      - uses: docker/login-action@v3
+        if: env.SERVER_IP != ''
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Layers are cached between runs, so unchanged dependencies are neither rebuilt nor
+      # downloaded again by the server: a normal deploy moves only the app's own code.
+      - name: Build and push the image
+        if: env.SERVER_IP != ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: NEXT_PUBLIC_SITE_URL=${{ env.SITE_URL }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Release on the server
         if: env.SERVER_IP != ''
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 "$SERVER_IP" > ~/.ssh/known_hosts 2>/dev/null
-          tag=${GITHUB_SHA::12}
-          scp web.tar.gz "root@$SERVER_IP:/opt/gympin/incoming/web-$tag.tar.gz"
-          ssh "root@$SERVER_IP" "/opt/gympin/deploy.sh web $tag"
+          ref="$IMAGE:$GITHUB_SHA"
+          # The server pulls with this run's short-lived token, then forgets it.
+          printf '%s' "$TOKEN" | ssh "root@$SERVER_IP" "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin >/dev/null && docker pull -q '$ref'; s=\$?; docker logout ghcr.io >/dev/null; exit \$s"
+          ssh "root@$SERVER_IP" "/opt/gympin/deploy.sh web '$ref'"
+
+      - name: Keep only the last 10 images in the registry
+        if: env.SERVER_IP != ''
+        continue-on-error: true
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: gym-web
+          package-type: container
+          min-versions-to-keep: 10
