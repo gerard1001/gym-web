@@ -97,7 +97,7 @@ function PostDialog({
       title={title}
       description={post?.publishAt ? formatDate(post.publishAt) : undefined}
     >
-      <div className="-mx-1 max-h-[70dvh] space-y-4 overflow-y-auto px-1 pb-1">
+      <div className="-mx-1 space-y-4 px-1 pb-1 md:max-h-[70dvh] md:overflow-y-auto">
         {!post ? (
           <Skeleton className="h-64 rounded-xl" />
         ) : (

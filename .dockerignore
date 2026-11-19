@@ -1,0 +1,15 @@
+node_modules
+.next
+.next-check
+out
+coverage
+.archive
+public/vendor
+.env
+.env.*
+!.env.example
+.git
+.github
+*.tsbuildinfo
+*.log
+.DS_Store

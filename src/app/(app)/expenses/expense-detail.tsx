@@ -85,7 +85,7 @@ export function ExpenseDetail({
       title={x.description}
       description={<ExpenseStatusBadge status={x.status} />}
     >
-      <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-x-hidden overflow-y-auto px-1 pb-1">
+      <div className="-mx-1 space-y-4 overflow-x-hidden px-1 pb-1 md:max-h-[65dvh] md:overflow-y-auto">
         <p className="text-h2 tabular-nums">
           <Money amount={x.amount} currency={x.currency} />
         </p>

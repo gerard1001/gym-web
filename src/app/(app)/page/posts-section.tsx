@@ -321,7 +321,7 @@ function PostDialog({
         </>
       }
     >
-      <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-y-auto px-1 pb-1">
+      <div className="-mx-1 space-y-4 px-1 pb-1 md:max-h-[65dvh] md:overflow-y-auto">
         <Field>
           <FieldLabel>{t('cover')}</FieldLabel>
           <input

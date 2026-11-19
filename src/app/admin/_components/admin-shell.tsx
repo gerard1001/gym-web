@@ -200,7 +200,7 @@ function MobileBottomNav() {
   return (
     <nav
       aria-label={t('label')}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md short:hidden lg:hidden"
     >
       {ADMIN_NAV.map(({ key, href, icon: Icon }) => {
         const active = isActive(href);

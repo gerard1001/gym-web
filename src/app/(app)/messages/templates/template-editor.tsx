@@ -169,7 +169,7 @@ export function TemplateEditor({ target, onClose }: { target: EditorTarget; onCl
         </>
       }
     >
-      <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-x-hidden overflow-y-auto px-1 pb-1">
+      <div className="-mx-1 space-y-4 overflow-x-hidden px-1 pb-1 md:max-h-[65dvh] md:overflow-y-auto">
         {!builtin ? (
           <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
             <Field>

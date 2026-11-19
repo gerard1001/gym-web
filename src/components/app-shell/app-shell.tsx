@@ -242,7 +242,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
   return (
     <nav
       aria-label={t('mainNav')}
-      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md short:hidden lg:hidden print:hidden"
     >
       {primary.map((item) => {
         const Icon = item.icon;

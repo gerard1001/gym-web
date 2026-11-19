@@ -4,6 +4,9 @@
 @import '../styles/palettes.css';
 
 @custom-variant dark (&:is(.dark *));
+/* A short screen: on phones, mostly the keyboard being up (the page shrinks with it, see
+   interactiveWidget in app/layout.tsx). Bottom sheets go full height, bottom bars step aside. */
+@custom-variant short (@media (max-height: 30rem));
 
 /*
  * ─── Semantic tokens ────────────────────────────────────────────────────────────
