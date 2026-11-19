@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { authKeys } from '@/features/auth/keys';
+import { messagingKeys } from '@/features/messaging/keys';
 
 import { tenantApi } from './api';
 import { tenantKeys } from './keys';
@@ -18,8 +19,10 @@ export function useUpdateTenant() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: tenantApi.update,
-    onSuccess: (settings) => {
+    onSuccess: (settings, input) => {
       qc.setQueryData(tenantKeys.settings(), settings);
+      // the template lists default to the gym's language
+      if (input.defaultLanguage) void qc.invalidateQueries({ queryKey: messagingKeys.templates() });
       // name/address/currency also appear in /auth/me
       void qc.invalidateQueries({ queryKey: authKeys.me() });
     },

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 
 import { AttendanceLog } from '@/components/attendance-log';
+import { InGymNow } from '@/components/in-gym-now';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -75,7 +76,14 @@ export function AttendancePage() {
         />
       ) : null}
 
-      {canCheckIn ? <CheckInDesk branchId={deskBranch ?? undefined} /> : null}
+      <div
+        className={
+          canCheckIn ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'grid gap-6'
+        }
+      >
+        {canCheckIn ? <CheckInDesk branchId={deskBranch ?? undefined} /> : null}
+        <InGymNow branchId={deskBranch ?? undefined} />
+      </div>
 
       <AttendanceLog
         title={date === today ? t('todayTitle') : formatDate(date)}

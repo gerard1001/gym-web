@@ -13,5 +13,5 @@ export default defineConfig([
       '@typescript-eslint/consistent-type-imports': ['warn', { fixStyle: 'inline-type-imports' }],
     },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'coverage/**', '.archive/**', 'public/vendor/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', '.next-check/**', 'out/**', 'build/**', 'coverage/**', '.archive/**', 'public/vendor/**', 'next-env.d.ts']),
 ]);

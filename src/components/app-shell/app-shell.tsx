@@ -19,6 +19,7 @@ import { useTheme } from 'next-themes';
 import { useState } from 'react';
 
 import { Logo } from '@/components/brand/logo';
+import { PlannedStopBanner } from './planned-stop-banner';
 import { BILLING_HREF, PausedHere, PlanBanner, usePlanErrorToasts } from '@/components/plan/plan-banner';
 import { ComingSoonBadge } from '@/components/status-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -84,6 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <MobileTopBar me={me} />
         <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
           <div className="mx-auto w-full max-w-6xl">
+            <PlannedStopBanner />
             <PlanBanner />
             <PausedHere />
             {children}
@@ -240,7 +242,7 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
   return (
     <nav
       aria-label={t('mainNav')}
-      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md short:hidden lg:hidden print:hidden"
     >
       {primary.map((item) => {
         const Icon = item.icon;
@@ -436,7 +438,7 @@ function UserMenu({
         </DropdownMenuItem>
         {me.user.isPlatformAdmin ? (
           <DropdownMenuItem asChild>
-            <Link href="/admin/billing">
+            <Link href="/admin">
               <ShieldCheck /> {t('admin')}
             </Link>
           </DropdownMenuItem>

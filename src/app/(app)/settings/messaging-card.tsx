@@ -7,21 +7,25 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
+import { LanguageSelect } from '@/components/language-select';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useMessagingStatus, useTestMessage } from '@/features/messaging/queries';
+import { useUpdateTenant } from '@/features/tenant/queries';
 import { errorMessage } from '@/lib/api/errors';
-import type { MessageChannel } from '@/shared';
+import { LANGUAGE_NAMES, type MessageChannel, type TenantSettings } from '@/shared';
 
-/** Is WhatsApp/SMS set up, and does a test message arrive? (settings.manage) */
-export function MessagingCard() {
+/** Is WhatsApp/SMS (and app push) set up, and does a test message arrive? (settings.manage) */
+export function MessagingCard({ settings }: { settings: TenantSettings }) {
   const t = useTranslations('messaging.settings');
-  const { data: status, isPending } = useMessagingStatus();
+  const { data: status, isPending, refetch } = useMessagingStatus();
+  const update = useUpdateTenant();
   const test = useTestMessage();
   const [channel, setChannel] = useState<MessageChannel>('WHATSAPP');
   const [to, setTo] = useState('');
@@ -59,7 +63,57 @@ export function MessagingCard() {
               )}
               {row('SMS', status.channels.SMS.enabled)}
               {row(t('callbacks'), status.callbacks, status.callbacks ? undefined : t('callbacksOff'))}
+              {row(
+                t('push'),
+                status.push.provider !== 'log',
+                t('membersWithApp', { count: status.push.membersWithApp }),
+              )}
             </ul>
+            <label className="flex items-start gap-3 rounded-xl bg-muted/50 p-3">
+              <Switch
+                className="mt-0.5"
+                checked={status.push.pushFirst}
+                disabled={update.isPending}
+                onCheckedChange={(pushFirst) =>
+                  update.mutate(
+                    { pushFirst },
+                    {
+                      onSuccess: () => {
+                        void refetch();
+                        toast.success(pushFirst ? t('pushFirstOn') : t('pushFirstOff'));
+                      },
+                      onError: (e) => toast.error(errorMessage(e)),
+                    },
+                  )
+                }
+              />
+              <span>
+                <span className="block font-semibold">{t('pushFirst')}</span>
+                <span className="block text-caption text-muted-foreground">{t('pushFirstHint')}</span>
+              </span>
+            </label>
+            <Field>
+              <FieldLabel htmlFor="msg-language">{t('language')}</FieldLabel>
+              <LanguageSelect
+                id="msg-language"
+                className="w-56"
+                value={settings.defaultLanguage}
+                disabled={update.isPending}
+                onChange={(defaultLanguage) =>
+                  defaultLanguage &&
+                  defaultLanguage !== settings.defaultLanguage &&
+                  update.mutate(
+                    { defaultLanguage },
+                    {
+                      onSuccess: () =>
+                        toast.success(t('languageSaved', { language: LANGUAGE_NAMES[defaultLanguage] })),
+                      onError: (e) => toast.error(errorMessage(e)),
+                    },
+                  )
+                }
+              />
+              <FieldDescription>{t('languageHint')}</FieldDescription>
+            </Field>
             <p className="text-caption text-muted-foreground">
               {status.provider === 'log' ? t('logOnly') : t('provider', { provider: status.provider })} ·{' '}
               {t('usage', { sent: status.sentToday, limit: status.dailyLimit })}

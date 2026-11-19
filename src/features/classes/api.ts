@@ -9,6 +9,7 @@ import type {
   GymClass,
   GymClassListItem,
   MemberClassBooking,
+  attendBookingSchema,
   classSessionsQuerySchema,
   createClassSessionsSchema,
   gymClassSchema,
@@ -21,6 +22,7 @@ export type ClassInput = z.input<typeof gymClassSchema>;
 export type ClassUpdate = z.input<typeof updateGymClassSchema>;
 export type SessionsInput = z.input<typeof createClassSessionsSchema>;
 export type SessionUpdate = z.input<typeof updateClassSessionSchema>;
+export type AttendInput = z.input<typeof attendBookingSchema>;
 /** Query strings are strings: `includeCancelled` is 'true' | 'false'. */
 export type TimetableQuery = Partial<z.input<typeof classSessionsQuerySchema>>;
 
@@ -46,9 +48,12 @@ export const classesApi = {
     api.post<ClassBookingCreated>(`/class-sessions/${sessionId}/bookings`, { memberId }),
   cancelBooking: (sessionId: string, bookingId: string) =>
     api.delete<ClassSessionDetail>(`/class-sessions/${sessionId}/bookings/${bookingId}`),
-  /** Marks attended and checks them in at the door (door rules apply). */
-  attend: (sessionId: string, bookingId: string) =>
-    api.post<ClassAttendResponse>(`/class-sessions/${sessionId}/bookings/${bookingId}/attend`),
+  /**
+   * Marks attended and checks them in at the door (door rules apply). Refused → 200 with the
+   * booking unchanged and checkIn.outcome REFUSED; resend with override.reason (attendance.override).
+   */
+  attend: (sessionId: string, bookingId: string, body: AttendInput = {}) =>
+    api.post<ClassAttendResponse>(`/class-sessions/${sessionId}/bookings/${bookingId}/attend`, body),
   noShow: (sessionId: string, bookingId: string) =>
     api.post<ClassBooking>(`/class-sessions/${sessionId}/bookings/${bookingId}/no-show`),
 

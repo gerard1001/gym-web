@@ -101,7 +101,7 @@ export function RefundDialog({ payment: p }: { payment: PaymentDetail }) {
         </>
       }
     >
-      <FieldGroup className="-mx-1 max-h-[60dvh] overflow-x-hidden overflow-y-auto px-1 pb-1">
+      <FieldGroup className="-mx-1 overflow-x-hidden px-1 pb-1 md:max-h-[60dvh] md:overflow-y-auto">
         <Field data-invalid={!!errors.amount}>
           <FieldLabel htmlFor="rf-amount">{t('amount')}</FieldLabel>
           <MoneyInput id="rf-amount" currency={p.currency} value={amount} onChange={setAmount} />

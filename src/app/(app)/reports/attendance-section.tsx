@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
+import { BusyHeatmap } from '@/components/busy-heatmap';
 import { BarList } from '@/components/finance-charts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -108,6 +109,8 @@ export function AttendanceSection({ from, to }: { from: string; to: string }) {
                 }))}
               />
             </div>
+
+            {data.heatmap.length ? <BusyHeatmap cells={data.heatmap} /> : null}
 
             {/* the same numbers as text, for screen readers */}
             <table className="sr-only">

@@ -13,6 +13,7 @@ import {
   type FreezeInput,
   type SaleInput,
   subscriptionsApi,
+  type UnfreezeDaysInput,
 } from './api';
 
 export const subscriptionKeys = {
@@ -97,6 +98,16 @@ export function useChangeMembership() {
           return subscriptionsApi.cancelFreeze(change.id, change.freezeId, change.reason);
       }
     },
+    onSuccess: invalidate,
+  });
+}
+
+/** Give back some frozen days (calendar selection). */
+export function useUnfreezeDays() {
+  const invalidate = useInvalidateMembership();
+  return useMutation({
+    mutationFn: ({ id, freezeId, body }: { id: string; freezeId: string; body: UnfreezeDaysInput }) =>
+      subscriptionsApi.unfreezeDays(id, freezeId, body),
     onSuccess: invalidate,
   });
 }

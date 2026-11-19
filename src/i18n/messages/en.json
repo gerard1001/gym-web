@@ -40,7 +40,6 @@
     "nav": {
       "label": "Site",
       "findGym": "Find a gym",
-      "forGyms": "For gym owners",
       "contact": "Contact",
       "signIn": "Sign in",
       "listGym": "List your gym",
@@ -144,7 +143,69 @@
       "sale": "Sale",
       "contact": "Contact",
       "where": "Where to find us",
-      "branches": "{count} branches"
+      "branches": "{count} branches",
+      "facilities": "Facilities & activities",
+      "photos": "Photos",
+      "photoAlt": "{name}, photo {n}",
+      "classes": "Classes this week",
+      "openClass": "Open",
+      "full": "Full",
+      "spotsLeft": "{count, plural, one {# place left} other {# places left}}",
+      "team": "Our team",
+      "news": "News",
+      "allPosts": "All {count} posts",
+      "pinned": "Pinned",
+      "newsTitle": "News from {name}",
+      "noPosts": "No posts yet.",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {page} of {pages}",
+      "report": {
+        "link": "Report",
+        "title": "Report this post",
+        "body": "Tell GymPin what’s wrong with it. The gym isn’t told who reported it.",
+        "placeholder": "e.g. Misleading offer, offensive content…",
+        "send": "Send report",
+        "thanks": "Thanks, GymPin will look at it."
+      },
+      "events": "Events",
+      "allEvents": "All events",
+      "event": {
+        "back": "Back to {name}",
+        "free": "Free",
+        "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+        "full": "Full: join the waitlist",
+        "noLimit": "Open to all",
+        "closes": "Sign-ups close {when}",
+        "closed": "Sign-ups are closed",
+        "cancelled": "This event was cancelled.",
+        "membersOnly": "Members only",
+        "signUp": "Sign up",
+        "joinWaitlist": "Join the waitlist",
+        "name": "Your name",
+        "phone": "Phone",
+        "email": "Email (optional)",
+        "emailHint": "We’ll email you if anything changes, and if a place opens up when you’re on the waitlist.",
+        "guests": "Guests you’ll bring",
+        "note": "Anything we should know? (optional)",
+        "in": "You’re in!",
+        "waitlisted": "You’re on the waitlist",
+        "waitlistedBody": "We’ll email you if a place opens up.",
+        "inBody": "See you there.",
+        "cancelLink": "Can’t make it? Cancel your place",
+        "errors": {
+          "ALREADY_SIGNED_UP": "This phone number is already signed up.",
+          "SIGNUP_CLOSED": "Sign-ups for this event are closed.",
+          "EVENT_CANCELLED": "This event was cancelled.",
+          "TOO_MANY_GUESTS": "That’s more guests than allowed."
+        },
+        "noEvents": "No upcoming events.",
+        "eventsTitle": "Events at {name}",
+        "payNote": "Pay at the gym on the day."
+      },
+      "whatsapp": "WhatsApp",
+      "whatsappText": "Hello {gym}, I found you on GymPin. ",
+      "readMore": "Read more"
     },
     "contact": {
       "title": "Contact us",
@@ -265,9 +326,14 @@
     "subtitle": "You work at more than one gym. Pick where you're working now.",
     "none": "You don't have access to any gym right now.",
     "noneBody": "Ask the gym's owner to invite you again, or contact support.",
-    "admin": "You're signed in as a platform administrator. The admin console is coming soon.",
+    "admin": "You are a GymPin admin and don’t work in a gym right now.",
     "switching": "Opening…",
-    "openAdmin": "Open GymPin admin"
+    "openAdmin": "Open GymPin admin",
+    "stoppedTitle": "{count, plural, one {Your gym is stopped} other {Your gyms are stopped}}",
+    "stoppedBody": "GymPin stopped access for now. The owner got an email about it. Reply to it, or contact GymPin support, to sort it out.",
+    "stoppedOthers": "Not available right now",
+    "stopped": "Stopped by GymPin",
+    "archived": "Archived by GymPin"
   },
   "shell": {
     "nav": {
@@ -293,7 +359,8 @@
       "settings": "Gym settings",
       "audit": "Activity log",
       "more": "More",
-      "locked": "Not in your plan"
+      "locked": "Not in your plan",
+      "gymPage": "My gym page"
     },
     "switchGym": "Switch gym",
     "account": "My account",
@@ -304,18 +371,29 @@
     "openMenu": "Open menu",
     "mainNav": "Main navigation",
     "find": {
-      "button": "Find member",
-      "title": "Find a member",
-      "description": "Search by name, phone or member number",
-      "placeholder": "Name, phone or member number…",
-      "empty": "No member found.",
+      "button": "Search",
+      "title": "Search",
+      "description": "Members, payments, invoices, groups and payers",
+      "placeholder": "Name, phone, member number, receipt, transaction ID…",
+      "empty": "Nothing found.",
       "typeMore": "Type at least 2 characters.",
       "members": "Members",
       "actions": "Actions",
-      "addMember": "Add member"
+      "addMember": "Add member",
+      "payments": "Payments",
+      "invoices": "Invoices",
+      "groups": "Groups",
+      "payers": "Payers",
+      "draft": "Draft"
     },
     "waiting": "{count, plural, one {# waiting} other {# waiting}}",
-    "admin": "GymPin admin"
+    "admin": "GymPin admin",
+    "plannedStop": {
+      "SUSPENDED": "GymPin will stop this gym on {date}",
+      "DEACTIVATED": "GymPin will archive this gym on {date}",
+      "body": "Staff won’t be able to use GymPin from then. Reply to GymPin’s email to sort it out.",
+      "reason": "Reason: {reason}"
+    }
   },
   "dashboard": {
     "greetingMorning": "Good morning, {name}",
@@ -400,7 +478,10 @@
       "today": "{count} due today",
       "open": "See my tasks"
     },
-    "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})"
+    "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})",
+    "otherShare": "{count} others",
+    "receivedTotal": "Received",
+    "activeTotal": "Active"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymPin",
@@ -437,7 +518,10 @@
     "signOutDevice": "Sign out",
     "signOutOthers": "Sign out all other devices",
     "signedOutOthers": "{count, plural, =0 {No other devices were signed in} one {Signed out # other device} other {Signed out # other devices}}",
-    "unknownDevice": "Unknown device"
+    "unknownDevice": "Unknown device",
+    "language": "GymPin speaks to me in",
+    "languageHint": "Emails, app notifications and PDFs like the member list. The screens here are in English for now.",
+    "languageGym": "The gym’s language"
   },
   "members": {
     "title": "Members",
@@ -481,7 +565,47 @@
     "page": "Page {page} of {pages}",
     "export": "Export CSV",
     "overlaps": "Overlaps",
-    "import": "Import"
+    "import": "Import",
+    "renewalsLink": "Renewals",
+    "print": {
+      "button": "Print list",
+      "title": "Print the member list",
+      "subtitle": "A PDF for the desk, for when the power or internet is down.",
+      "which": "Who",
+      "whichOptions": {
+        "covered": "Can come in",
+        "expiring": "Expiring soon",
+        "expired": "Expired",
+        "all": "Everyone"
+      },
+      "sort": "Order",
+      "sorts": {
+        "name": "Name (A–Z)",
+        "number": "Member number",
+        "validUntil": "Valid until"
+      },
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "ticks": "Tick boxes for a paper check-in log",
+      "noTicks": "None",
+      "tickCount": "{count} boxes",
+      "hint": "Download it ahead of time, so you have it during a power cut. Afterwards, enter the ticked visits with “Add a missed visit” on each member’s calendar.",
+      "open": "Open PDF",
+      "download": "Download",
+      "paper": "Paper: A4",
+      "orientations": {
+        "auto": "Auto",
+        "portrait": "Portrait",
+        "landscape": "Landscape"
+      },
+      "orientationHints": {
+        "auto": "Portrait when everything fits, landscape when the list is too wide.",
+        "portrait": "Always portrait. Wide lists get smaller text.",
+        "landscape": "Always landscape."
+      },
+      "language": "Language",
+      "languageMine": "My language"
+    }
   },
   "imports": {
     "title": "Import members",
@@ -659,7 +783,10 @@
     "duplicateBody": "This phone number already belongs to:",
     "duplicateConfirm": "It's a different person (for example a shared family phone)",
     "duplicateArchived": "archived",
-    "duplicateConfirmRequired": "Confirm it's a different person, or open the existing member."
+    "duplicateConfirmRequired": "Confirm it's a different person, or open the existing member.",
+    "language": "Messages in",
+    "languageDefault": "Gym default",
+    "languageHint": "WhatsApp and SMS from the gym come in this language."
   },
   "member": {
     "back": "Members",
@@ -688,7 +815,8 @@
       "classes": "Classes",
       "messages": "Messages",
       "notes": "Notes",
-      "details": "Details"
+      "details": "Details",
+      "calendar": "Calendar"
     },
     "membershipsEmpty": "No memberships yet",
     "membershipsEmptyBody": "Sell this member their first membership.",
@@ -719,7 +847,8 @@
       "source": "Added via",
       "branch": "Branch",
       "notes": "Private notes",
-      "groups": "Groups"
+      "groups": "Groups",
+      "language": "Messages in"
     },
     "sources": {
       "MANUAL": "Front desk",
@@ -986,7 +1115,15 @@
     "stackReasonPlaceholder": "Gym membership plus the dance class pass",
     "chooseOverlap": "Choose how to handle the overlap first.",
     "noPlansTitle": "There are no plans to sell yet",
-    "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass."
+    "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
+    "useCredit": "Use credit ({amount} available)",
+    "useCreditAccount": "Use {name}'s credit ({amount} available)",
+    "creditSplitBoth": "{owed} pays what they already owe, {this} goes to this membership.",
+    "creditSplitOwedOnly": "{owed} pays what they already owe (oldest first); none is left for this membership.",
+    "creditSplitThis": "{this} goes to this membership.",
+    "creditLeft": "{left} stays as credit.",
+    "fromCredit": "From credit",
+    "soldWithCredit": "{amount} of credit used"
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -1746,13 +1883,24 @@
       "repeat": "Repeat every week",
       "weekdays": "On",
       "until": "Until",
-      "willCreate": "{count, plural, =0 {No sessions on those days} one {Creates # session} other {Creates # sessions}}",
-      "tooMany": "That's more than {max} sessions. Pick an earlier end date.",
+      "willCreate": "{count, plural, =0 {No sessions yet: pick days and a time} one {# session will be created} other {# sessions will be created}}",
+      "tooMany": "That’s more than {max} sessions. Pick fewer days or times.",
       "notes": "Notes",
       "submit": "{count, plural, one {Add session} other {Add # sessions}}",
       "created": "{count, plural, one {# {name} session added} other {# {name} sessions added}}",
       "editTitle": "Edit {name} session",
-      "updated": "Session updated"
+      "updated": "Session updated",
+      "days": "Days",
+      "pickDays": "Pick days",
+      "everyWeek": "Every week",
+      "times": "Start times",
+      "addTime": "Add time",
+      "newTime": "New start time",
+      "removeTime": "Remove {time}",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "daysPicked": "{count, plural, =0 {Tap the days to add sessions} one {# day picked} other {# days picked}}",
+      "createdSkipped": "{count, plural, one {# {name} session added} other {# {name} sessions added}}; {skipped} already on the timetable"
     },
     "timetable": {
       "prevWeek": "Previous week",
@@ -1811,7 +1959,9 @@
       "cancelTitle": "Cancel this {name} session?",
       "cancelBody": "{count, plural, =0 {Nobody is booked.} one {# person is booked or waiting; let them know.} other {# people are booked or waiting; let them know.}}",
       "cancelReason": "Reason, e.g. Trainer is sick",
-      "sessionCancelled": "Session cancelled"
+      "sessionCancelled": "Session cancelled",
+      "letInAnyway": "Let in anyway",
+      "overridePlaceholder": "Why let them in? e.g. Paid cash today"
     },
     "book": {
       "title": "Book a member",
@@ -1831,7 +1981,11 @@
       "past": "Past",
       "empty": "No class bookings.",
       "cancelledSession": "Session cancelled"
-    }
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "Its {count, plural, one {# upcoming session} other {# upcoming sessions}} and their bookings will be cancelled. Past sessions stay in the history.",
+    "archiveBodyNone": "It has no upcoming sessions. Past sessions stay in the history.",
+    "archiveConfirm": "Archive"
   },
   "tasks": {
     "title": "Tasks",
@@ -1933,6 +2087,29 @@
       "cancel": "Cancel task",
       "cancelSeries": "Stop repeating",
       "cancelled": "Task cancelled"
+    },
+    "views": {
+      "board": "Board",
+      "list": "List"
+    },
+    "board": {
+      "empty": {
+        "TODO": "Nothing to do",
+        "IN_PROGRESS": "Drag a task here when you start it",
+        "BLOCKED": "Nothing stuck",
+        "COMPLETED": "Finished tasks show here"
+      },
+      "moved": "“{title}” moved to {status}",
+      "moveTo": "Move to",
+      "moveLabel": "Move “{title}”",
+      "doneTitle": "Mark “{title}” as done?",
+      "doneRepeats": "It repeats: the next one is created straight away.",
+      "notePlaceholder": "A note (optional), e.g. what was done",
+      "markDone": "Mark done",
+      "blockedTitle": "Why is “{title}” blocked?",
+      "reasonPlaceholder": "e.g. Waiting for the spare part",
+      "markBlocked": "Mark blocked",
+      "blocked": "Marked as blocked"
     }
   },
   "messaging": {
@@ -2031,7 +2208,16 @@
       "testSent": "Test message sent",
       "testFailed": "Test failed: {reason}",
       "templates": "Edit message templates",
-      "reminders": "Automatic reminders"
+      "reminders": "Automatic reminders",
+      "push": "App notifications",
+      "membersWithApp": "{count, plural, =0 {no members have the GymPin app yet} one {# member has the GymPin app} other {# members have the GymPin app}}",
+      "pushFirst": "Send automatic messages as app notifications first",
+      "pushFirstHint": "Members with the GymPin app get reminders and receipts as app notifications (free). WhatsApp or SMS is used only if that fails.",
+      "pushFirstOn": "App notifications first",
+      "pushFirstOff": "Automatic messages go by WhatsApp/SMS",
+      "language": "Messages to members in",
+      "languageHint": "For members who haven’t picked their own language. Edit each language’s texts in Templates.",
+      "languageSaved": "Members’ messages now default to {language}"
     },
     "templates": {
       "back": "Messages",
@@ -2075,8 +2261,17 @@
         "variables": "Fills '{{1}}, {{2}}'… with",
         "variablesHint": "Placeholder names in order, separated by commas, e.g. firstName, validUntil",
         "save": "Save template",
-        "saved": "Template saved"
-      }
+        "saved": "Template saved",
+        "translateTitle": "Translate \"{name}\"",
+        "translateHint": "Starts from the text in another language: write it over in this one.",
+        "onAllLanguages": "Switches this message on or off in every language."
+      },
+      "deleteLanguage": "Delete the {language} text",
+      "noText": "No {language} text yet.",
+      "alsoIn": "Also in {list}",
+      "addText": "Add {language}",
+      "languageHint": "Each member gets messages in their own language (set on their profile), or else in your gym’s: {language}.",
+      "changeDefault": "Change"
     },
     "templatesLink": "Templates",
     "reminders": {
@@ -2186,7 +2381,10 @@
         "unreachable": "Can't be reached"
       }
     },
-    "remindersLink": "Reminders"
+    "remindersLink": "Reminders",
+    "channels": {
+      "PUSH": "App"
+    }
   },
   "refunds": {
     "title": "Refunds",
@@ -2845,7 +3043,8 @@
       "referenceHintBank": "From your bank message or deposit slip.",
       "payerPhone": "Number you paid from",
       "payerName": "Name on that number (optional)",
-      "payerNameHint": "If the account isn’t in your name."
+      "payerNameHint": "If the account isn’t in your name.",
+      "startsOn": "Starts {date}"
     },
     "renewLabel": "Renew my membership",
     "renew": {
@@ -2857,7 +3056,46 @@
       "apply": "Apply",
       "dates": "From {from} to {to}",
       "saved": "You save {amount}",
-      "continue": "Continue to pay"
+      "continue": "Continue to pay",
+      "starts": "Starts",
+      "startAfter": "After my current membership",
+      "startPick": "On a day I choose",
+      "overlap": "That day doesn’t fit: the new membership would run into one you already have.",
+      "useFirstFree": "Start on {date}"
+    },
+    "myDays": "My days",
+    "news": {
+      "title": "News from your gym",
+      "pinned": "Pinned",
+      "membersOnly": "Members only"
+    },
+    "events": {
+      "title": "Events",
+      "signUp": "Sign up",
+      "joinWaitlist": "Join the waitlist",
+      "cancel": "Cancel my place",
+      "going": "You’re going",
+      "waiting": "On the waitlist",
+      "came": "You came",
+      "guests": "Guests",
+      "free": "Free",
+      "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+      "full": "Full",
+      "closed": "Sign-ups closed",
+      "membersOnly": "Members only",
+      "signedUp": "You’re in!",
+      "waitlisted": "You’re on the waitlist",
+      "cancelled": "Place cancelled"
+    },
+    "loginInstead": "Log in with your phone",
+    "messages": {
+      "title": "Messages from your gym",
+      "showAll": "Show all {count}",
+      "channels": {
+        "PUSH": "App",
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS"
+      }
     }
   },
   "claims": {
@@ -2910,7 +3148,17 @@
     "gymReferencePlaceholder": "FT Id from your \"You have received\" message",
     "gymReferenceHint": "Saved as the payment reference, so the same transfer can’t be confirmed twice.",
     "gymReferenceHintHas": "Leave empty to use the member’s ID.",
-    "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming."
+    "similarNames": "Maybe the same payment as the claim from {names}. Check before confirming.",
+    "startsOn": "Starts {date} (chosen by the member)",
+    "startsAfter": "Starts after their current membership",
+    "starts": "Starts",
+    "memberChose": "{date}, as the member chose",
+    "changeStart": "Change day",
+    "startTaken": "That day is now covered by another membership. Pick another day, e.g. the first free one.",
+    "fromCredit": "from credit",
+    "mismatchAfterCredit": "{expected} expected after {credit} of credit",
+    "creditOnConfirm": "{credit} comes from their credit when you confirm (anything they already owe is paid first). This payment pays the rest. If their credit has dropped since, the membership stays partly owed.",
+    "expectedAfterCredit": "Expected {amount}, the rest after {credit} of credit. Change the amount if they paid a different sum."
   },
   "plan": {
     "banner": {
@@ -3124,7 +3372,7 @@
   "admin": {
     "home": "GymPin admin",
     "badge": "Admin",
-    "toGyms": "← Gyms",
+    "toGyms": "Open a gym",
     "title": "GymPin billing",
     "subtitle": "Plans, gyms and the payments they report to GymPin.",
     "run": "Run billing now",
@@ -3132,7 +3380,7 @@
     "reason": "Reason (kept in the audit log)",
     "tabs": {
       "payments": "Payments to confirm",
-      "gyms": "Gyms",
+      "gyms": "Gym plans",
       "plans": "Plans",
       "settings": "Settings"
     },
@@ -3277,6 +3525,170 @@
         "SUSPENDED": "The grace days are over and the invoice is still unpaid. Ticked areas pause until it’s paid. By default everything but check-in, so the door keeps working.",
         "CANCELLED": "The plan has ended (cancelled, or ended automatically after staying unpaid). Ticked areas stay paused until the gym chooses a plan. Its data is kept."
       }
+    },
+    "posts": {
+      "title": "Reported posts",
+      "subtitle": "Posts visitors flagged on gym pages. Take one down with a reason the gym will see, or dismiss the report.",
+      "showResolved": "Show handled reports too",
+      "empty": "No reports waiting",
+      "hidden": "Taken down",
+      "resolved": "Handled",
+      "reason": "Reported: “{reason}”",
+      "hiddenBecause": "Taken down: {reason}",
+      "hide": "Take down",
+      "unhide": "Put back",
+      "unhidden": "Post is visible again",
+      "dismiss": "Dismiss",
+      "dismissed": "Report dismissed",
+      "hideTitle": "Take down this post from {gym}?",
+      "hideBody": "It disappears from the gym page. The gym sees your reason in their editor.",
+      "openPost": "Open the post",
+      "showText": "Show the whole post",
+      "reportedOn": "Reported {date}"
+    },
+    "lifecycle": {
+      "title": "Gyms",
+      "subtitle": "Stop, archive, restore or delete a gym. Owners are emailed with your reason.",
+      "search": "Search by gym or owner",
+      "filters": {
+        "all": "All",
+        "ACTIVE": "Active",
+        "SUSPENDED": "Stopped",
+        "DEACTIVATED": "Archived",
+        "planned": "Stop planned",
+        "deleting": "Being deleted",
+        "deleted": "Deleted"
+      },
+      "empty": "No gyms here",
+      "gym": "Gym",
+      "state": "State",
+      "members": "Members",
+      "staff": "Staff",
+      "created": "Joined",
+      "actions": "Actions for {gym}",
+      "status": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Stopped",
+        "DEACTIVATED": "Archived"
+      },
+      "plannedStop": "Stops {date}",
+      "plannedArchive": "Archived {date}",
+      "deletingIn": "{days, plural, =0 {Deleted today} one {Deleted in # day} other {Deleted in # days}}",
+      "deletingOn": "Erased on {date} unless cancelled",
+      "deletedOn": "Deleted {date}",
+      "restore": "Restore",
+      "stop": "Stop",
+      "archive": "Archive",
+      "delete": "Delete gym…",
+      "cancelPlanned": "Cancel planned stop",
+      "cancelDelete": "Cancel deletion",
+      "planned": "Planned for {gym}. The owners were warned.",
+      "done": {
+        "restore": "{gym} is active again",
+        "stop": "{gym} is stopped",
+        "archive": "{gym} is archived",
+        "delete": "{gym} will be deleted in 30 days",
+        "cancelPlanned": "Planned stop cancelled",
+        "cancelDelete": "Deletion cancelled. {gym} stays archived."
+      },
+      "dialog": {
+        "restoreTitle": "Restore {gym}?",
+        "restoreBody": "Staff can sign in and work again. The owners get an email if the gym was stopped.",
+        "restoreCancels": "This also cancels the planned stop or the scheduled deletion.",
+        "stopTitle": "Stop {gym}?",
+        "stopBody": "Staff can’t use GymPin until you restore it. Nothing is deleted.",
+        "archiveTitle": "Archive {gym}?",
+        "archiveBody": "For gyms that closed or left. Nothing is deleted, you can restore it, and an archived gym can later be deleted.",
+        "when": "When",
+        "now": "Now",
+        "later": "On a date",
+        "at": "Date and time",
+        "laterHint": "Up to {days} days ahead. The owners are warned now, and staff see a banner until then.",
+        "nowHint": {
+          "SUSPENDED": "Staff are signed out of this gym right away.",
+          "DEACTIVATED": "Staff are signed out of this gym right away."
+        },
+        "plan": "Plan it",
+        "reason": "Reason",
+        "reasonHint": "Sent to the owners and kept in the audit log.",
+        "notify": "Email the owners",
+        "deleteTitle": "Delete {gym}?",
+        "deleteAction": "Delete in 30 days",
+        "deleteWarnTitle": "This can’t be undone after 30 days",
+        "deleteWarn1": "In 30 days every member, payment, photo and file of this gym is erased for good. You can cancel until then.",
+        "deleteWarn2": "GymPin’s own subscription, invoices and payments are kept. Staff keep their user accounts.",
+        "deleteWarn3": "A deleted gym can’t be restored.",
+        "typeName": "Type <b>{gym}</b> to confirm",
+        "cancelPlannedTitle": "Cancel the planned stop of {gym}?",
+        "cancelPlannedBody": "The gym stays active.",
+        "cancelDeleteTitle": "Cancel the deletion of {gym}?",
+        "cancelDeleteBody": "Nothing is erased. The gym stays archived."
+      },
+      "cardCounts": "{members, plural, one {# member} other {# members}}, {staff} staff",
+      "joined": "joined {date}"
+    },
+    "nav": {
+      "label": "Admin",
+      "overview": "Overview",
+      "overviewShort": "Home",
+      "gyms": "Gyms",
+      "gymsShort": "Gyms",
+      "billing": "Billing",
+      "billingShort": "Billing",
+      "posts": "Reported posts",
+      "postsShort": "Reports",
+      "messages": "Messages",
+      "messagesShort": "Inbox",
+      "waiting": "{count} waiting"
+    },
+    "overview": {
+      "title": "Hello {name}",
+      "subtitle": "What needs you today, and how GymPin is doing.",
+      "todoTitle": "Needs you",
+      "allClear": "All clear: nothing is waiting for you.",
+      "todo": {
+        "payments": "{count, plural, one {payment to confirm} other {payments to confirm}}",
+        "reports": "{count, plural, one {reported post} other {reported posts}}",
+        "messages": "{count, plural, one {new message} other {new messages}}",
+        "planned": "{count, plural, one {gym stop planned} other {gym stops planned}}",
+        "deleting": "{count, plural, one {gym being deleted} other {gyms being deleted}}"
+      },
+      "numbersTitle": "GymPin in numbers",
+      "stats": {
+        "active": "Active gyms",
+        "stopped": "Stopped or archived",
+        "newGyms": "New gyms, 30 days",
+        "members": "Members",
+        "staff": "Staff",
+        "payments": "Payments, 30 days"
+      },
+      "recentTitle": "Newest gyms",
+      "allGyms": "All gyms",
+      "joined": "Joined {date}",
+      "memberCount": "{count, plural, one {# member} other {# members}}"
+    },
+    "messages": {
+      "title": "Messages",
+      "subtitle": "What people sent through the contact form. Reply by email or WhatsApp, then mark it handled.",
+      "filters": {
+        "NEW": "New",
+        "HANDLED": "Handled",
+        "all": "All"
+      },
+      "empty": "No messages here",
+      "emptyNew": "No new messages",
+      "topics": {
+        "GENERAL": "General",
+        "GYM_SIGNUP": "Gym sign-up",
+        "SUPPORT": "Support",
+        "PARTNERSHIP": "Partnership"
+      },
+      "handled": "Handled",
+      "whatsapp": "WhatsApp",
+      "markHandled": "Mark handled",
+      "markNew": "Mark as new",
+      "markedHandled": "Marked handled",
+      "markedNew": "Moved back to new"
     }
   },
   "help": {
@@ -3357,5 +3769,494 @@
       "members": "e.g. Put your member number as the reference",
       "gyms": "e.g. Put your gym name as the reference"
     }
+  },
+  "calendar": {
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "previous": "Previous",
+    "next": "Next",
+    "month": "Month",
+    "year": "Year",
+    "coveredUntil": "Covered until {date} · {days, plural, =0 {last day today} one {# day left} other {# days left}}",
+    "notCovered": "Not covered today",
+    "stats": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}}",
+    "refused": "{count, plural, one {# turned away} other {# turned away}}",
+    "paid": "{amount} paid",
+    "states": {
+      "COVERED": "Covered",
+      "FROZEN": "Frozen",
+      "NONE": "No membership"
+    },
+    "visitsCount": "{count, plural, one {# visit} other {# visits}}",
+    "owing": "Money owing",
+    "owes": "Owes {amount}",
+    "checkedIn": "Checked in",
+    "turnedAway": "Turned away",
+    "paidOwes": "{paid} paid · owes {owes}",
+    "paidFull": "{paid} paid",
+    "visitsLeft": "{left} of {limit} visits left",
+    "legendVisit": "Visit",
+    "legendClass": "Class",
+    "legendPayment": "Payment",
+    "legendVisits": "Visits",
+    "yearLabel": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}} this year",
+    "selectDays": "Select days",
+    "doneSelecting": "Done",
+    "pickFirst": "Tap the first day.",
+    "pickLast": "Now tap the last day (or the same day again).",
+    "selected": "{count, plural, one {# day} other {# days}} selected",
+    "clear": "Clear selection",
+    "actions": {
+      "checkIn": "Check in now",
+      "checkedIn": "Checked in",
+      "alreadyIn": "Already checked in today",
+      "refused": "Turned away: {reason}",
+      "addVisit": "Add a missed visit",
+      "freezeFrom": "Freeze from this day",
+      "changeEnd": "Change end date",
+      "addDays": "Add days",
+      "unfreezeDay": "Unfreeze this day",
+      "backOn": "Back on this day",
+      "backOnDone": "Back from {date}",
+      "removeFreeze": "Remove the freeze",
+      "sellFrom": "Sell a membership from this day",
+      "removeVisit": "Remove",
+      "freezeThese": "Freeze these days",
+      "unfreezeThese": "Unfreeze these days",
+      "selectionHint": "Pick covered days of one membership to freeze, or frozen days to unfreeze.",
+      "freezeTitle": "Freeze days",
+      "unfreezeTitle": "Unfreeze days",
+      "unfreezeBody": "These days count again, and the membership ends earlier by the same number of days.",
+      "removeFreezeTitle": "Remove the whole freeze?",
+      "removeFreezeBody": "All its days count again, and the membership end moves back.",
+      "changeEndTitle": "Change the end date",
+      "addDaysTitle": "Add days to this membership",
+      "addVisitTitle": "Add a visit on {date}",
+      "addVisitBody": "For a visit that happened but wasn’t recorded (up to 60 days back). It counts against a visit pack.",
+      "removeVisitTitle": "Remove this visit?",
+      "removeVisitBody": "For a check-in entered by mistake. It no longer counts.",
+      "from": "From",
+      "to": "To",
+      "newEnd": "New last day",
+      "days": "Days to add",
+      "time": "Time they came",
+      "reason": "Reason",
+      "addVisitPlaceholder": "e.g. Power cut, from the paper list",
+      "done": "Done",
+      "came": "Came",
+      "cameDone": "Marked as came",
+      "cancelBooking": "Cancel",
+      "bookingCancelled": "Booking cancelled",
+      "openSession": "Open session"
+    },
+    "booking": {
+      "BOOKED": "Booked",
+      "ATTENDED": "Came",
+      "NO_SHOW": "No-show",
+      "CANCELLED": "Cancelled",
+      "WAITLISTED": "Waiting list"
+    }
+  },
+  "renewals": {
+    "back": "Members",
+    "title": "Renewals calendar",
+    "subtitle": "Memberships ending each day, and who has already renewed.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "ending": "{count, plural, one {# ending} other {# ending}}",
+    "renewed": "{count} renewed",
+    "notRenewed": "{count} not renewed",
+    "expected": "{amount} expected",
+    "cellOpen": "{count} to renew",
+    "cellDone": "All renewed",
+    "notRenewedTitle": "Not renewed yet",
+    "notRenewedHint": "This month, oldest first. Pick a day to see everyone ending then.",
+    "dayHint": "Memberships ending this day.",
+    "nobodyThatDay": "No memberships end this day.",
+    "allRenewed": "Everyone ending this month has renewed.",
+    "ends": "ends {date}",
+    "renewedBadge": "Renewed",
+    "notRenewedBadge": "Not renewed",
+    "owes": "Still owes {amount}",
+    "call": "Call",
+    "callLabel": "Call {phone}",
+    "whatsapp": "WhatsApp",
+    "sell": "Sell renewal",
+    "week": {
+      "title": "Renewals this week",
+      "open": "Calendar",
+      "none": "No memberships end in the next 7 days.",
+      "ending": "{count, plural, one {# membership ends} other {# memberships end}}",
+      "notRenewed": "{count} not renewed yet",
+      "allRenewed": "All renewed",
+      "expected": "{amount} expected"
+    }
+  },
+  "inGym": {
+    "title": "In the gym now",
+    "empty": "Nobody checked in the last 2 hours.",
+    "noBranch": "No branch",
+    "minutesIn": "{minutes, plural, =0 {just now} other {# min}}"
+  },
+  "busy": {
+    "title": "Busy times",
+    "busiest": "Busiest: {day} {hour}",
+    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "less": "Less",
+    "more": "More"
+  },
+  "gymPage": {
+    "title": "My gym page",
+    "subtitle": "What people see on your public GymPin page, and news for visitors and members.",
+    "basics": "Name, logo & cover",
+    "viewPage": "View page",
+    "notListed": "Your page isn’t listed in the GymPin directory yet. You can still share its link.",
+    "tabs": {
+      "page": "Page",
+      "posts": "Posts",
+      "events": "Events"
+    },
+    "amenitiesTitle": "Amenities",
+    "amenitiesBody": "Tick what your gym offers. Each shows with an icon on your page.",
+    "amenities": {
+      "showers": "Showers",
+      "changing_rooms": "Changing rooms",
+      "lockers": "Lockers",
+      "towels": "Towels",
+      "parking": "Parking",
+      "wifi": "Wi-Fi",
+      "air_conditioning": "Air conditioning",
+      "sauna": "Sauna",
+      "steam_room": "Steam room",
+      "pool": "Swimming pool",
+      "massage": "Massage",
+      "physiotherapy": "Physiotherapy",
+      "personal_training": "Personal training",
+      "group_classes": "Group classes",
+      "cardio_area": "Cardio area",
+      "free_weights": "Free weights",
+      "boxing_ring": "Boxing ring",
+      "kids_area": "Kids area",
+      "women_only_area": "Women-only area",
+      "cafe": "Café",
+      "juice_bar": "Juice bar",
+      "shop": "Shop",
+      "wheelchair_access": "Wheelchair access",
+      "open_24h": "Open 24 hours"
+    },
+    "activitiesTitle": "Activities",
+    "activitiesBody": "What people can do at your gym, as short tags (up to 12).",
+    "activitiesPlaceholder": "e.g. Boxing, Zumba, Powerlifting…",
+    "removeTag": "Remove {tag}",
+    "linksTitle": "Links & colour",
+    "linksBody": "Shown as buttons on your page. Use full links starting with https://.",
+    "networks": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "x": "X (Twitter)",
+      "youtube": "YouTube",
+      "website": "Website",
+      "whatsapp": "WhatsApp number"
+    },
+    "networkPlaceholders": {
+      "instagram": "https://instagram.com/yourgym",
+      "facebook": "https://facebook.com/yourgym",
+      "tiktok": "https://tiktok.com/@yourgym",
+      "x": "https://x.com/yourgym",
+      "youtube": "https://youtube.com/@yourgym",
+      "website": "https://yourgym.rw"
+    },
+    "color": "Page colour",
+    "colorSample": "Join now",
+    "colorReset": "Use GymPin’s colour",
+    "colorHint": "Used for buttons and highlights on your page and your members’ page.",
+    "colorTooLight": "Too light for white text, so your page uses GymPin’s tangerine instead. Pick a darker shade.",
+    "save": "Save changes",
+    "saved": "Page updated",
+    "photos": {
+      "title": "Photos",
+      "body": "{count} of {max}. The first one shows first.",
+      "add": "Add photos",
+      "uploading": "{count, plural, one {Uploading # photo…} other {Uploading # photos…}}",
+      "moveLeft": "Move earlier",
+      "moveRight": "Move later",
+      "remove": "Remove photo",
+      "caption": "Caption (optional)",
+      "empty": "No photos yet. Add a few of your space, equipment and classes."
+    },
+    "team": {
+      "title": "Team",
+      "body": "Choose who appears on your page, with a photo, a short bio and what they specialise in.",
+      "show": "On the page",
+      "addPhoto": "Add photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "bio": "Short bio",
+      "bioPlaceholder": "e.g. 8 years coaching strength and boxing.",
+      "specialties": "Specialties",
+      "specialtiesPlaceholder": "e.g. Weight loss, Boxing…",
+      "removeTag": "Remove {tag}",
+      "save": "Save",
+      "saved": "{name}’s card saved"
+    },
+    "posts": {
+      "new": "New post",
+      "empty": "No posts here yet.",
+      "filters": {
+        "all": "All",
+        "published": "Published",
+        "scheduled": "Scheduled",
+        "draft": "Drafts",
+        "expired": "Expired",
+        "hidden": "Taken down"
+      },
+      "statuses": {
+        "DRAFT": "Draft",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHED": "Published",
+        "EXPIRED": "Expired",
+        "HIDDEN": "Taken down"
+      },
+      "pinned": "Pinned",
+      "membersOnly": "Members only",
+      "membersOnlyHint": "Shown on your members’ personal page, not on the public page.",
+      "pin": "Pin to the top",
+      "pinHint": "Stays first until you unpin it.",
+      "scheduledFor": "Goes live {when}",
+      "publishedOn": "Published {when}",
+      "notPublished": "Not published",
+      "until": "until {when}",
+      "hiddenBy": "Taken down by GymPin: {reason}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleted": "Post deleted",
+      "newTitle": "New post",
+      "editTitle": "Edit post",
+      "postTitle": "Title",
+      "postBody": "Text",
+      "photos": "More photos (up to {max}), shown under the text",
+      "addPhoto": "Add photo",
+      "removePhoto": "Remove photo",
+      "when": "When",
+      "whenNow": "Publish now",
+      "whenSchedule": "Schedule",
+      "whenDraft": "Save as draft",
+      "expires": "Hide after (optional)",
+      "expiresHint": "E.g. for an offer that ends.",
+      "publish": "Publish",
+      "schedule": "Schedule",
+      "saveDraft": "Save draft",
+      "savedPublished": "Post published",
+      "savedScheduled": "Post scheduled",
+      "savedDraft": "Draft saved",
+      "cover": "Cover photo",
+      "addCover": "Add a cover photo",
+      "changeCover": "Change",
+      "removeCover": "Remove",
+      "coverHint": "Shown on the news cards and at the top of the post. Wide photos work best.",
+      "postBodyPlaceholder": "Write your post…"
+    },
+    "events": {
+      "new": "New event",
+      "empty": "No events here yet.",
+      "when": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "all": "All"
+      },
+      "membersOnly": "Members only",
+      "membersOnlyHint": "Shown on your members’ personal page, not on the public page.",
+      "places": "{taken} of {capacity} places taken",
+      "going": "{count, plural, =0 {Nobody yet} one {# going} other {# going}}",
+      "waitlistCount": "{count} on the waitlist",
+      "free": "Free",
+      "full": "Full",
+      "statuses": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published",
+        "CANCELLED": "Cancelled"
+      },
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "published": "Event published",
+      "savedDraft": "Draft saved",
+      "hasSignups": "People have signed up, so it can’t go back to a draft. Cancel it instead.",
+      "fields": {
+        "title": "Name",
+        "titlePlaceholder": "e.g. Saturday bootcamp in the park",
+        "description": "What it is",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "location": "Where (optional)",
+        "locationPlaceholder": "e.g. Car-free zone, Kigali",
+        "branch": "Branch",
+        "noBranch": "No branch",
+        "capacity": "Places",
+        "noLimit": "No limit",
+        "capacityHint": "People in total, guests included.",
+        "maxGuests": "Guests each person may bring",
+        "price": "Price",
+        "priceHint": "0 = free. Shown only: people pay at the gym.",
+        "deadline": "Sign-ups close (optional)",
+        "deadlineHint": "Empty = when it starts.",
+        "name": "Name",
+        "phone": "Phone",
+        "guests": "Guests"
+      },
+      "cancelledBecause": "Cancelled: {reason}",
+      "deadline": "sign-ups close {when}",
+      "guestsAllowed": "{count, plural, one {# guest each} other {up to # guests each}}",
+      "edit": "Edit",
+      "addCover": "Add cover photo",
+      "changeCover": "Change cover",
+      "deleteDraft": "Delete draft",
+      "deleted": "Draft deleted",
+      "cancelEvent": "Cancel event",
+      "signups": "Sign-ups",
+      "addPerson": "Add someone",
+      "tabs": {
+        "going": "Going ({count})",
+        "waitlist": "Waitlist ({count})",
+        "came": "Came ({count})"
+      },
+      "emptyTab": {
+        "going": "Nobody signed up yet.",
+        "waitlist": "Nobody waiting.",
+        "came": "Nobody marked yet."
+      },
+      "plusGuests": "+{count, plural, one {# guest} other {# guests}}",
+      "sources": {
+        "PUBLIC": "from the gym page",
+        "MEMBER": "member page",
+        "STAFF": "added by staff"
+      },
+      "statusCame": "Came",
+      "statusNoShow": "No-show",
+      "newFace": "Not a member yet",
+      "markCame": "Mark came",
+      "noShow": "No-show",
+      "undo": "Undo",
+      "cancelPlace": "Cancel place",
+      "addAsMember": "Add as member",
+      "cancelTitle": "Cancel {title}?",
+      "cancelBody": "{count, plural, =0 {Nobody has signed up.} one {# sign-up will be cancelled.} other {# sign-ups will be cancelled.}} People who left an email are told why.",
+      "cancelPlaceholder": "Why? e.g. Heavy rain expected",
+      "eventCancelled": "Event cancelled",
+      "addPersonTitle": "Add someone",
+      "addPersonBody": "For people who signed up at the desk or by phone.",
+      "force": "Add even if full or closed",
+      "add": "Add",
+      "added": "{name} added"
+    },
+    "address": {
+      "title": "Page address",
+      "body": "The link to your public page. Use your gym’s name, so it’s easy to remember.",
+      "label": "Address",
+      "hint": "Lowercase letters, numbers and dashes. Your old address will keep working.",
+      "checking": "Checking…",
+      "available": "{url} is free",
+      "save": "Use this address",
+      "saved": "Address changed. The old one keeps working.",
+      "oldTitle": "Earlier addresses",
+      "oldHint": "They still open your page, so posters and shared links never break.",
+      "qr": "Download QR for posters"
+    }
+  },
+  "eventCancel": {
+    "title": "Cancel your place",
+    "confirm": "Yes, cancel my place",
+    "done": "Your place at {title} is cancelled.",
+    "invalid": "This link was already used or isn’t valid.",
+    "started": "This event has already started, so the place can’t be cancelled here. Contact the gym.",
+    "missing": "This link is incomplete.",
+    "askGeneric": "Cancel your place at this event? Someone on the waitlist will get it."
+  },
+  "memberLogin": {
+    "title": "Log in to your gym",
+    "subtitle": "We’ll send a 6-digit code to the phone number your gym has for you.",
+    "phone": "Phone number",
+    "sendBy": "Send the code by",
+    "sendCode": "Send code",
+    "codeTitle": "Enter the code",
+    "codeSentSms": "We sent a code by SMS to {to}.",
+    "codeSentWhatsapp": "We sent a code on WhatsApp to {to}.",
+    "code": "Login code",
+    "digit": "Digit {n}",
+    "changeNumber": "Change number",
+    "resend": "Send a new code",
+    "resendIn": "New code in {seconds}s",
+    "pickGym": "Which gym?",
+    "pickGymBody": "You’re a member of several gyms. You can switch any time.",
+    "noPlan": "No membership",
+    "daysLeft": "{count, plural, =0 {last day today} one {# day left} other {# days left}}",
+    "footer": "No account to create: your gym already has your number.",
+    "errors": {
+      "wrong": "That code isn’t right. {left, plural, =0 {Ask for a new code.} one {# try left.} other {# tries left.}}",
+      "expired": "That code has expired. Send a new one.",
+      "noMembership": "This number isn’t a member at any gym on GymPin. Check the number, or ask your gym.",
+      "tooMany": "Too many codes for this number. Try again in an hour.",
+      "recent": "A code was just sent. Wait {seconds} seconds before asking again."
+    },
+    "account": {
+      "signedIn": "Signed in as {phone}",
+      "account": "Account",
+      "switchGym": "Switch gym",
+      "devices": "Signed-in devices",
+      "devicesBody": "Where you’re signed in. Sign out a device you don’t recognise.",
+      "thisDevice": "this device",
+      "lastUsed": "Last used {when}",
+      "signOutDevice": "Sign out this device",
+      "logout": "Log out",
+      "platforms": {
+        "ios": "iPhone app",
+        "android": "Android app",
+        "web": "Web browser"
+      },
+      "language": "Messages in",
+      "languageHint": "For all your gyms",
+      "languageSaved": "Your messages will come in {language}"
+    }
+  },
+  "startPicker": {
+    "taken": "Already covered: {plan}",
+    "takenRange": "{plan}: {from} – {to}",
+    "legendTaken": "Already covered",
+    "legendNew": "New membership",
+    "firstFree": "First free day: {date}"
+  },
+  "richText": {
+    "h2": "Heading",
+    "h3": "Subheading",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "bullets": "Bullet list",
+    "numbers": "Numbered list",
+    "quote": "Quote",
+    "link": "Link",
+    "linkUrl": "Link address",
+    "linkApply": "Add",
+    "unlink": "Remove link",
+    "undo": "Undo",
+    "redo": "Redo",
+    "image": "Picture",
+    "imageLimit": "Up to {max} pictures in a post",
+    "video": "Video",
+    "videoUrl": "YouTube or Vimeo link",
+    "videoAdd": "Embed",
+    "videoInvalid": "Paste a YouTube or Vimeo video link",
+    "videoHint": "The video plays inside the post."
   }
 }

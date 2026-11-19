@@ -11,12 +11,14 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { LogoMark } from '@/components/brand/logo-mark';
+import { StartDatePicker } from '@/components/start-date-picker';
 import { MembershipStatusBadge } from '@/components/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +29,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WaveBackdrop, WAVE_TONES } from '@/components/wave-surface';
 import type { PortalPreviewInput } from '@/features/portal/api';
 import {
+  MEMBER_SESSION,
   usePortalClaimMutations,
   usePortalMe,
   usePortalPlans,
@@ -36,22 +39,49 @@ import { errorMessage, isApiError } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatMoney, formatPhone } from '@/lib/format';
 import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { type PortalClaim, type PortalMe, durationLabel } from '@/shared';
+import {
+  MEMBER_START_AHEAD_DAYS,
+  type PortalClaim,
+  type PortalMe,
+  type PortalPreview,
+  addDays,
+  durationLabel,
+} from '@/shared';
 
+import { AccountBar } from '../account-bar';
 import { ClaimForm } from './claim-form';
+import { GymEvents } from './gym-events';
+import { GymMessages } from './gym-messages';
+import { GymNews } from './gym-news';
+import { MyDays } from './my-days';
 import { PayDetails } from '@/components/pay-details';
+import { accentFor } from '@/lib/brand-color';
 
 type View = { step: 'home' } | { step: 'renew' } | { step: 'pay'; kind: 'RENEW' | 'BALANCE' };
 
-/** The member's own page: status, what's owed, renew or pay the gym directly, then "I paid". */
-export function MemberPage() {
+/**
+ * The member's own page: status, what's owed, renew or pay the gym directly, then "I paid".
+ * Opened from a personal link (/m/<token>) or signed in by phone (/m, `session`).
+ */
+export function MemberPage({ session = false }: { session?: boolean }) {
   const t = useTranslations('portal');
-  const { token } = useParams<{ token: string }>();
+  const params = useParams<{ token?: string }>();
+  const router = useRouter();
+  const token = session ? MEMBER_SESSION : (params.token ?? MEMBER_SESSION);
   const me = usePortalMe(token);
+  const needsLogin =
+    session &&
+    isApiError(me.error) &&
+    (me.error.code === 'MEMBER_UNAUTHENTICATED' || me.error.status === 401);
+  const needsGym = session && isApiError(me.error) && me.error.code === 'MEMBER_REQUIRED';
+  useEffect(() => {
+    if (needsLogin) router.replace('/m/login');
+    else if (needsGym) router.replace('/m/login?step=gym');
+  }, [needsLogin, needsGym, router]);
   const [view, setView] = useState<View>({ step: 'home' });
   const [choice, setChoice] = useState<PortalPreviewInput | null>(null);
 
-  if (me.isPending)
+  if (me.isPending || needsLogin || needsGym)
     return (
       <Shell>
         <Skeleton className="h-96 rounded-2xl" />
@@ -67,6 +97,11 @@ export function MemberPage() {
             <Link2Off className="mx-auto size-10 text-muted-foreground" />
             <p className="text-title">{dead ? t('deadTitle') : t('errorTitle')}</p>
             <p className="text-body text-muted-foreground">{dead ? t('deadBody') : errorMessage(me.error)}</p>
+            {dead ? (
+              <Button asChild>
+                <Link href="/m/login">{t('loginInstead')}</Link>
+              </Button>
+            ) : null}
             {!dead ? (
               <Button variant="outline" onClick={() => void me.refetch()}>
                 <RefreshCw data-icon="inline-start" /> {t('retry')}
@@ -82,7 +117,8 @@ export function MemberPage() {
   const back = () => setView({ step: 'home' });
 
   return (
-    <Shell gym={data.gym.name}>
+    <Shell gym={data.gym}>
+      {session ? <AccountBar /> : null}
       {view.step === 'home' ? (
         <Home
           data={data}
@@ -117,11 +153,31 @@ export function MemberPage() {
   );
 }
 
-function Shell({ gym, children }: { gym?: string; children: React.ReactNode }) {
+type ShellGym = { name: string; logoUrl: string | null; coverUrl: string | null; brandColor: string | null };
+
+/** The member page frame, in the gym's colours: cover photo, logo and name on top. */
+function Shell({ gym, children }: { gym?: ShellGym; children: React.ReactNode }) {
   const t = useTranslations('portal');
   return (
-    <main className="mx-auto min-h-dvh max-w-md space-y-5 px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      {gym ? <p className="overline">{gym}</p> : null}
+    <main
+      className="mx-auto min-h-dvh max-w-md space-y-5 px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]"
+      style={{ '--gym-accent': accentFor(gym?.brandColor) } as React.CSSProperties}
+    >
+      {gym ? (
+        <div className="space-y-3">
+          {gym.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+            <img src={gym.coverUrl} alt="" className="h-28 w-full rounded-2xl object-cover" />
+          ) : null}
+          <p className="flex items-center gap-2">
+            {gym.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- signed, resized WebP
+              <img src={gym.logoUrl} alt="" className="size-8 rounded-lg object-cover" />
+            ) : null}
+            <span className="overline">{gym.name}</span>
+          </p>
+        </div>
+      ) : null}
       {children}
       <p className="flex items-center justify-center gap-1.5 pt-4 text-caption text-muted-foreground">
         <LogoMark className="h-5" /> {t('poweredBy', { name: site.name })}
@@ -229,6 +285,14 @@ function Home({
         </Card>
       ) : null}
 
+      <GymEvents token={token} currency={currency} />
+
+      <GymNews token={token} />
+
+      <MyDays token={token} currency={currency} />
+
+      <GymMessages token={token} />
+
       {data.payments.length ? (
         <Card>
           <CardHeader>
@@ -294,6 +358,11 @@ function ClaimRow({
       <p className="text-caption text-muted-foreground tabular-nums">
         {formatDateTime(c.paidAt)} · {c.reference ?? formatPhone(c.payerPhone)}
       </p>
+      {c.kind === 'RENEW' && c.startDate ? (
+        <p className="text-caption text-muted-foreground">
+          {t('claim.startsOn', { date: formatDate(c.startDate) })}
+        </p>
+      ) : null}
       {c.status === 'REJECTED' && c.rejectReason ? (
         <p className="text-caption text-destructive-soft-foreground">
           {t('claim.rejectedBecause', { reason: c.rejectReason })}
@@ -331,9 +400,12 @@ function Renew({
   const plans = usePortalPlans(token);
   const preview = usePortalPreview(token, choice);
   const [code, setCode] = useState(choice?.promotionCode ?? '');
+  // the last good preview: its taken days stay on the calendar while a chosen day doesn't fit
+  const [known, setKnown] = useState<PortalPreview | undefined>(preview.data);
+  if (preview.data && preview.data !== known) setKnown(preview.data);
 
   const pick = (priceOptionId: string) =>
-    onChoose({ priceOptionId, promotionCode: code.trim() || undefined });
+    onChoose({ priceOptionId, promotionCode: code.trim() || undefined, startDate: choice?.startDate });
 
   return (
     <>
@@ -409,13 +481,19 @@ function Renew({
         </Button>
       </div>
 
+      {choice && known ? (
+        <StartChoice
+          preview={known}
+          value={choice.startDate ?? null}
+          onChange={(startDate) => onChoose({ ...choice, startDate: startDate ?? undefined })}
+        />
+      ) : null}
+
       {choice ? (
         preview.isPending ? (
           <Skeleton className="h-32 rounded-2xl" />
         ) : preview.error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{errorMessage(preview.error)}</AlertDescription>
-          </Alert>
+          <StartError error={preview.error} onUse={(startDate) => onChoose({ ...choice, startDate })} />
         ) : preview.data ? (
           <Card className={cn('transition-opacity', preview.isFetching && 'opacity-60')}>
             <CardContent className="space-y-2">
@@ -447,6 +525,86 @@ function Renew({
         ) : null
       ) : null}
     </>
+  );
+}
+
+/** When the new membership starts: after the current one (default) or on a day they pick. */
+function StartChoice({
+  preview,
+  value,
+  onChange,
+}: {
+  preview: PortalPreview;
+  value: string | null;
+  onChange: (startDate: string | null) => void;
+}) {
+  const t = useTranslations('portal.renew');
+  const today = addDays(preview.latestStartDate, -MEMBER_START_AHEAD_DAYS);
+  const options = [
+    { custom: false, label: t('startAfter') },
+    { custom: true, label: t('startPick') },
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="font-bold">{t('starts')}</p>
+      <div role="radiogroup" aria-label={t('starts')} className="grid grid-cols-2 gap-2">
+        {options.map((o) => {
+          const on = (value !== null) === o.custom;
+          return (
+            <button
+              key={String(o.custom)}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o.custom ? (value ?? preview.firstFreeDate) : null)}
+              className={cn(
+                'rounded-xl border p-3 text-left text-sm font-semibold transition-colors',
+                on ? 'border-primary bg-accent ring-1 ring-primary' : 'bg-card hover:bg-muted/50',
+              )}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+      {value !== null ? (
+        <StartDatePicker
+          value={value}
+          onChange={onChange}
+          taken={preview.takenRanges}
+          firstFreeDate={preview.firstFreeDate}
+          min={today}
+          max={preview.latestStartDate}
+          range={preview.startDate === value ? { start: preview.startDate, end: preview.endDate } : null}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** A chosen day that doesn't fit: say why, and offer the first free day. */
+function StartError({ error, onUse }: { error: unknown; onUse: (startDate: string) => void }) {
+  const t = useTranslations('portal.renew');
+  if (isApiError(error) && error.code === 'OVERLAP') {
+    const free = typeof error.data.firstFreeDate === 'string' ? error.data.firstFreeDate : null;
+    return (
+      <Alert variant="warning">
+        <AlertDescription className="space-y-2">
+          <p>{t('overlap')}</p>
+          {free ? (
+            <Button size="sm" variant="outline" onClick={() => onUse(free)}>
+              {t('useFirstFree', { date: formatDate(free) })}
+            </Button>
+          ) : null}
+        </AlertDescription>
+      </Alert>
+    );
+  }
+  const field = isApiError(error) ? error.fieldErrors.startDate : undefined;
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>{field ?? errorMessage(error)}</AlertDescription>
+    </Alert>
   );
 }
 
@@ -498,6 +656,7 @@ function Pay({
                   planId: choice?.planId,
                   priceOptionId: choice?.priceOptionId,
                   promotionCode: choice?.promotionCode,
+                  startDate: choice?.startDate,
                 }
               : { kind }
           }

@@ -60,7 +60,7 @@ export function ClaimForm({
   timeZone: string;
   /** Prefills "number you paid from". */
   memberPhone: string | null;
-  target: Pick<PortalClaimInput, 'kind' | 'planId' | 'priceOptionId' | 'promotionCode'>;
+  target: Pick<PortalClaimInput, 'kind' | 'planId' | 'priceOptionId' | 'promotionCode' | 'startDate'>;
   defaultAmount: number;
   onDone: () => void;
 }) {

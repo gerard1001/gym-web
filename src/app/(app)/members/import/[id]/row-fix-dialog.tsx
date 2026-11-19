@@ -78,7 +78,7 @@ export function RowFixDialog({
         </>
       }
     >
-      <div className="-mx-1 max-h-[60dvh] space-y-4 overflow-x-hidden overflow-y-auto px-1 pb-1">
+      <div className="-mx-1 space-y-4 overflow-x-hidden px-1 pb-1 md:max-h-[60dvh] md:overflow-y-auto">
         {row.errors?._ ? <FormError message={row.errors._} /> : null}
         {row.duplicateOf ? (
           <p className="text-caption text-muted-foreground">{t('duplicateOf', { of: row.duplicateOf })}</p>

@@ -25,6 +25,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // lets env(safe-area-inset-*) report the iPhone home-indicator space (bottom bar, bottom sheets)
   viewportFit: 'cover',
+  // Android: the keyboard shrinks the page instead of covering it, so bottom sheets sit above it
+  interactiveWidget: 'resizes-content',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f1f4f5' },
     { media: '(prefers-color-scheme: dark)', color: '#0d1416' },

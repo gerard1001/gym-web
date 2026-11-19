@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, ChevronRight } from 'lucide-react';
+import { Archive, Building2, ChevronRight, CirclePause } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -8,6 +8,8 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
+import { formatDate } from '@/lib/format';
+import type { MeResponse } from '@/shared';
 
 import { AuthCard, AuthCardSkeleton, AuthIcon, FormError } from '../_components/auth-card';
 
@@ -23,6 +25,7 @@ export function SelectGym() {
 
   if (me.isPending) return <AuthCardSkeleton />;
   const gyms = me.data?.gyms ?? [];
+  const unavailable = me.data?.unavailableGyms ?? [];
 
   const signOut = (
     <Button
@@ -50,12 +53,15 @@ export function SelectGym() {
             <Building2 />
           </AuthIcon>
         }
-        title={t('none')}
-        subtitle={me.data?.user.isPlatformAdmin ? t('admin') : t('noneBody')}
+        title={unavailable.length ? t('stoppedTitle', { count: unavailable.length }) : t('none')}
+        subtitle={
+          me.data?.user.isPlatformAdmin ? t('admin') : unavailable.length ? t('stoppedBody') : t('noneBody')
+        }
       >
+        <UnavailableGyms gyms={unavailable} />
         {me.data?.user.isPlatformAdmin ? (
           <Button asChild size="lg" className="w-full">
-            <Link href="/admin/billing">{t('openAdmin')}</Link>
+            <Link href="/admin">{t('openAdmin')}</Link>
           </Button>
         ) : null}
         {signOut}
@@ -67,7 +73,7 @@ export function SelectGym() {
     <AuthCard title={t('title')} subtitle={t('subtitle')}>
       {me.data?.user.isPlatformAdmin ? (
         <Button asChild variant="outline" className="mb-3 w-full">
-          <Link href="/admin/billing">{t('openAdmin')}</Link>
+          <Link href="/admin">{t('openAdmin')}</Link>
         </Button>
       ) : null}
       <ul className="space-y-2">
@@ -102,7 +108,38 @@ export function SelectGym() {
         })}
       </ul>
       <FormError message={switchGym.error?.message} />
+      {unavailable.length ? (
+        <div className="mt-4 space-y-2">
+          <p className="text-caption font-semibold text-muted-foreground">{t('stoppedOthers')}</p>
+          <UnavailableGyms gyms={unavailable} />
+        </div>
+      ) : null}
       {signOut}
     </AuthCard>
+  );
+}
+
+/** Gyms GymPin stopped or archived: which, since when and why (staff can't open them). */
+function UnavailableGyms({ gyms }: { gyms: MeResponse['unavailableGyms'] }) {
+  const t = useTranslations('selectGym');
+  if (!gyms.length) return null;
+  return (
+    <ul className="mb-3 space-y-2">
+      {gyms.map((g) => (
+        <li key={g.id} className="flex gap-3 rounded-2xl bg-muted/60 p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-warning-soft text-warning-soft-foreground">
+            {g.status === 'SUSPENDED' ? <CirclePause className="size-5" /> : <Archive className="size-5" />}
+          </span>
+          <span className="min-w-0 flex-1 space-y-0.5">
+            <span className="block truncate font-bold">{g.name}</span>
+            <span className="block text-caption font-semibold">
+              {t(g.status === 'SUSPENDED' ? 'stopped' : 'archived')}
+              {g.since ? ` · ${formatDate(g.since)}` : ''}
+            </span>
+            {g.reason ? <span className="block text-caption text-muted-foreground">{g.reason}</span> : null}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

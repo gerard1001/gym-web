@@ -12,7 +12,7 @@ export function safeNext(next: string | null | undefined, fallback: Route = '/da
 /** Where a session goes after signing in, when no `next` was requested. */
 export function homeFor(session: { tenantId: string | null; isPlatformAdmin?: boolean }): Route {
   if (session.tenantId) return '/dashboard';
-  return session.isPlatformAdmin ? '/admin/billing' : '/select-gym';
+  return session.isPlatformAdmin ? '/admin' : '/select-gym';
 }
 
 /** Pages that work without a gym; the gym app itself needs one (its layout sends you to /select-gym). */

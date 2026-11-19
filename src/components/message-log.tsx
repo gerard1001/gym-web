@@ -1,6 +1,6 @@
 'use client';
 
-import { ImageIcon, MessageCircle, MessageSquare } from 'lucide-react';
+import { BellRing, ImageIcon, MessageCircle, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -14,6 +14,7 @@ import type { OutboundMessage } from '@/shared';
 /** Sent WhatsApp/SMS messages, newest first, with what happened to each. */
 export function MessageLog({ items, showMember = true }: { items: OutboundMessage[]; showMember?: boolean }) {
   const t = useTranslations('messaging.log');
+  const tch = useTranslations('messaging.channels');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
 
@@ -33,11 +34,17 @@ export function MessageLog({ items, showMember = true }: { items: OutboundMessag
   return (
     <ul className="divide-y">
       {items.map((m) => {
-        const Icon = m.channel === 'WHATSAPP' ? MessageCircle : MessageSquare;
+        const Icon =
+          m.channel === 'WHATSAPP' ? MessageCircle : m.channel === 'PUSH' ? BellRing : MessageSquare;
         return (
           <li key={m.id} className="flex items-start gap-3 py-3">
             <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-              <Icon className="size-4" aria-label={m.channel === 'WHATSAPP' ? 'WhatsApp' : 'SMS'} />
+              <Icon
+                className="size-4"
+                aria-label={
+                  m.channel === 'WHATSAPP' ? 'WhatsApp' : m.channel === 'PUSH' ? tch('PUSH') : 'SMS'
+                }
+              />
             </span>
             <div className="min-w-0 flex-1 space-y-0.5">
               <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">

@@ -7,6 +7,7 @@ import {
   CreditCard,
   Dumbbell,
   FileText,
+  Globe,
   LayoutDashboard,
   ListTodo,
   MessageCircle,
@@ -40,6 +41,7 @@ export type NavKey =
   | 'reports'
   | 'staff'
   | 'branches'
+  | 'gymPage'
   | 'settings'
   | 'audit';
 
@@ -102,6 +104,7 @@ export const NAV: NavGroup[] = [
       { key: 'reports', icon: BarChart3, href: '/reports', permission: 'reports.view' },
       { key: 'staff', icon: UserCog, href: '/staff', permission: 'staff.manage' },
       { key: 'branches', icon: Building2, href: '/branches', permission: 'settings.manage' },
+      { key: 'gymPage', icon: Globe, href: '/page', permission: 'page.manage' },
       { key: 'settings', icon: Settings, href: '/settings', permission: 'settings.manage' },
       { key: 'audit', icon: ClipboardList, href: '/audit', permission: 'audit.view' },
     ],

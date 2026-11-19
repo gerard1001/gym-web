@@ -167,7 +167,7 @@ function PlanDialog({ plan, onClose }: { plan: SaasAdminPlan | null; onClose: ()
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="-mx-1 max-h-[65dvh] overflow-y-auto px-1 pb-1">
+      <form onSubmit={onSubmit} noValidate className="-mx-1 px-1 pb-1 md:max-h-[65dvh] md:overflow-y-auto">
         <FieldGroup>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.code}>

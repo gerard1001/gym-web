@@ -5,7 +5,7 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import type { MemberListQuery } from '@/shared';
 
 import { type MemberUpdateInput, membersApi } from './api';
-import { memberKeys } from './keys';
+import { type CalendarRange, memberKeys } from './keys';
 
 export { memberKeys };
 
@@ -37,6 +37,15 @@ export const memberQuery = (id: string) =>
 
 export function useMember(id: string) {
   return useQuery(memberQuery(id));
+}
+
+/** The member's days for a month grid or a year heatmap. */
+export function useMemberCalendar(id: string, range: CalendarRange) {
+  return useQuery({
+    queryKey: memberKeys.calendar(id, range),
+    queryFn: () => membersApi.calendar(id, range),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useCheckDuplicate() {
@@ -128,3 +137,6 @@ export function useNoteMutations(memberId: string) {
     }),
   };
 }
+
+/** Link to the printable member list (opened or downloaded by the browser). */
+export { memberPrintUrl, type MemberPrintQuery } from './api';

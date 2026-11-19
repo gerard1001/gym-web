@@ -1,7 +1,11 @@
-import { api } from '@/lib/api/client';
+import { api, qs } from '@/lib/api/client';
+
+import type { CalendarRange } from './keys';
 import type {
+  memberPrintQuerySchema,
   DuplicateCheckResponse,
   MemberCreated,
+  MemberCalendar,
   MemberDetail,
   MemberIdResponse,
   MemberListItem,
@@ -24,6 +28,9 @@ export const membersApi = {
   search: (q: string, signal?: AbortSignal) =>
     api.get<MemberSearchResult[]>('/members/search', { query: { q }, signal }),
   get: (id: string) => api.get<MemberDetail>(`/members/${id}`),
+  /** Day by day: covered / frozen / none, visits, classes, payments (at most 400 days). */
+  calendar: (id: string, range: CalendarRange) =>
+    api.get<MemberCalendar>(`/members/${id}/calendar`, { query: range }),
   checkDuplicate: (phone: string, excludeId?: string) =>
     api.post<DuplicateCheckResponse>('/members/check-duplicate', { phone, excludeId }),
   create: (body: MemberCreateInput) => api.post<MemberCreated>('/members', body),
@@ -45,3 +52,13 @@ export const membersApi = {
   deleteNote: (memberId: string, noteId: string) =>
     api.delete<OkResponse>(`/members/${memberId}/notes/${noteId}`),
 };
+
+export type MemberPrintQuery = Partial<z.input<typeof memberPrintQuerySchema>>;
+
+/**
+ * The printable member list (PDF) for the desk during power or internet cuts. A link, not a fetch:
+ * the browser opens or downloads it through the same-origin /api proxy with the session cookie.
+ */
+export function memberPrintUrl(query: MemberPrintQuery) {
+  return `/api/members/print.pdf${qs(query)}`;
+}

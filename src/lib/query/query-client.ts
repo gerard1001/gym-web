@@ -24,7 +24,15 @@ const SUMMARY_KEYS = [attentionKeys.all, dashboardKeys.all];
  * Other 401s, like a wrong password (INVALID_CREDENTIALS), are form errors and stay on the page.
  */
 function handleUnauthenticated(error: unknown) {
-  if (isServer || !isApiError(error) || error.code !== 'UNAUTHENTICATED') return;
+  if (isServer || !isApiError(error)) return;
+  // GymPin stopped or archived this gym while staff were in it: the gym picker says why.
+  if (error.code === 'GYM_UNAVAILABLE') {
+    // a full reload, like below: the stopped gym's client state goes with it
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    if (!window.location.pathname.startsWith('/select-gym')) window.location.assign('/select-gym');
+    return;
+  }
+  if (error.code !== 'UNAUTHENTICATED') return;
   const here = window.location.pathname + window.location.search;
   if (window.location.pathname.startsWith('/sign-in')) return;
   // A full reload on purpose: it discards every bit of the ended session's client state.

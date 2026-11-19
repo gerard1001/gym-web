@@ -7,7 +7,13 @@ import { memberKeys } from '@/features/members/keys';
 import { messagingKeys } from '@/features/messaging/keys';
 import { reportKeys } from '@/features/reports/keys';
 
-import { type AttendanceListQuery, type CheckInInput, type DoorLookup, attendanceApi } from './api';
+import {
+  type AttendanceListQuery,
+  type CheckInInput,
+  type DoorLookup,
+  type PastVisitInput,
+  attendanceApi,
+} from './api';
 import { attendanceKeys } from './keys';
 
 export { attendanceKeys };
@@ -17,6 +23,15 @@ export function useAttendance(query: AttendanceListQuery) {
     queryKey: attendanceKeys.list(query),
     queryFn: () => attendanceApi.list(query),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Who is in the gym now. Live events (topic 'attendance') refresh it; the minutes tick every minute. */
+export function useAttendanceNow(query: { hours?: number; branchId?: string } = {}) {
+  return useQuery({
+    queryKey: attendanceKeys.now(query),
+    queryFn: () => attendanceApi.now(query),
+    refetchInterval: 60_000,
   });
 }
 
@@ -47,6 +62,14 @@ export function useCheckIn() {
   const invalidate = useInvalidateVisits();
   return useMutation({
     mutationFn: (body: CheckInInput) => attendanceApi.checkIn(body),
+    onSuccess: invalidate,
+  });
+}
+
+export function useAddPastVisit() {
+  const invalidate = useInvalidateVisits();
+  return useMutation({
+    mutationFn: (body: PastVisitInput) => attendanceApi.addPastVisit(body),
     onSuccess: invalidate,
   });
 }

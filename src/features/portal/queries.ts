@@ -8,15 +8,55 @@ import { type PortalClaimInput, type PortalPreviewInput, portalApi } from './api
 import { portalKeys } from './keys';
 
 export { portalKeys };
+export { MEMBER_SESSION } from './api';
 
 /** A dead link won't come back by retrying. */
+/** A dead link or a signed-out member won't come back by retrying. */
 const noRetryOnLink = (count: number, error: unknown) =>
-  !(isApiError(error) && (error.code === 'LINK_INVALID' || error.code === 'LINK_EXPIRED')) && count < 2;
+  !(
+    isApiError(error) &&
+    [
+      'LINK_INVALID',
+      'LINK_EXPIRED',
+      'MEMBER_UNAUTHENTICATED',
+      'MEMBER_REQUIRED',
+      'NOT_YOUR_MEMBERSHIP',
+    ].includes(error.code)
+  ) && count < 2;
 
 export function usePortalMe(token: string) {
   return useQuery({
     queryKey: portalKeys.me(token),
     queryFn: () => portalApi.me(token),
+    retry: noRetryOnLink,
+    // logo / cover / photo links are signed for about an hour: refresh before they expire
+    refetchInterval: 45 * 60 * 1000,
+  });
+}
+
+export function usePortalCalendar(token: string, range: { from?: string; to?: string }) {
+  return useQuery({
+    queryKey: portalKeys.calendar(token, range),
+    queryFn: () => portalApi.calendar(token, range),
+    placeholderData: keepPreviousData,
+    retry: noRetryOnLink,
+  });
+}
+
+export function usePortalPosts(token: string) {
+  return useQuery({
+    queryKey: portalKeys.posts(token),
+    queryFn: () => portalApi.posts(token),
+    retry: noRetryOnLink,
+  });
+}
+
+/** One whole post (null = none open). */
+export function usePortalPost(token: string, id: string | null) {
+  return useQuery({
+    queryKey: portalKeys.post(token, id ?? ''),
+    queryFn: () => portalApi.post(token, id!),
+    enabled: !!id,
     retry: noRetryOnLink,
   });
 }
@@ -52,4 +92,33 @@ export function usePortalClaimMutations(token: string) {
     }),
     cancel: useMutation({ mutationFn: (id: string) => portalApi.cancelClaim(token, id), onSuccess: refresh }),
   };
+}
+
+export function usePortalEvents(token: string) {
+  return useQuery({
+    queryKey: portalKeys.events(token),
+    queryFn: () => portalApi.events(token),
+    retry: noRetryOnLink,
+  });
+}
+
+export function usePortalEventMutations(token: string) {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: portalKeys.events(token) });
+  return {
+    signup: useMutation({
+      mutationFn: ({ id, guests, note }: { id: string; guests: number; note?: string }) =>
+        portalApi.eventSignup(token, id, { guests, note }),
+      onSuccess: refresh,
+    }),
+    cancel: useMutation({ mutationFn: (id: string) => portalApi.eventCancel(token, id), onSuccess: refresh }),
+  };
+}
+
+export function usePortalMessages(token: string) {
+  return useQuery({
+    queryKey: portalKeys.messages(token),
+    queryFn: () => portalApi.messages(token),
+    retry: noRetryOnLink,
+  });
 }

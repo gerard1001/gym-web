@@ -22,6 +22,7 @@ import type {
   templatePreviewSchema,
   updateBuiltinTemplateSchema,
   updateCustomTemplateSchema,
+  Language,
 } from '@/shared';
 import type { z } from 'zod';
 
@@ -51,15 +52,17 @@ export const messagingApi = {
     api.put<MemberConsent[]>(`/members/${memberId}/consents`, body),
 
   /** Built-ins (always all 8) and the gym's own. Editing needs settings.manage. */
-  templates: () => api.get<MessageTemplateList>('/message-templates'),
+  /** Built-ins in `language` (default: the gym's); `custom` has one entry per name and language. */
+  templates: (language?: Language) =>
+    api.get<MessageTemplateList>('/message-templates', { query: language ? { language } : undefined }),
   /** Fills a text or a saved template for a member (or with sample values). */
   preview: (body: PreviewInput, signal?: AbortSignal) =>
     api.post<TemplatePreview>('/message-templates/preview', body, { signal }),
   updateBuiltin: (key: Exclude<TemplateKey, 'CUSTOM'>, body: BuiltinTemplateUpdate) =>
     api.put<MessageTemplateList>(`/message-templates/${key}`, body),
-  /** Back to the built-in default text. */
-  resetBuiltin: (key: Exclude<TemplateKey, 'CUSTOM'>) =>
-    api.delete<MessageTemplateList>(`/message-templates/${key}`),
+  /** Back to GymPin's text in that language. */
+  resetBuiltin: (key: Exclude<TemplateKey, 'CUSTOM'>, language: Language) =>
+    api.delete<MessageTemplateList>(`/message-templates/${key}`, { query: { language } }),
   createCustom: (body: CustomTemplateInput) => api.post<OkResponse>('/message-templates', body),
   updateCustom: (id: string, body: CustomTemplateUpdate) =>
     api.patch<OkResponse>(`/message-templates/custom/${id}`, body),

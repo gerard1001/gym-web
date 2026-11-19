@@ -1,3 +1,5 @@
+import { uuid } from '@/lib/uuid';
+
 /** Error shape returned by the backend's AllExceptionsFilter: `{ code, message, fieldErrors? }`. */
 export class ApiError extends Error {
   readonly status: number;
@@ -52,5 +54,5 @@ export function errorMessage(err: unknown): string {
 
 /** A fresh key per user action, so retries and double-clicks never create duplicate payments. */
 export function idempotencyKey() {
-  return crypto.randomUUID();
+  return uuid();
 }

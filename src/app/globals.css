@@ -4,6 +4,9 @@
 @import '../styles/palettes.css';
 
 @custom-variant dark (&:is(.dark *));
+/* A short screen: on phones, mostly the keyboard being up (the page shrinks with it, see
+   interactiveWidget in app/layout.tsx). Bottom sheets go full height, bottom bars step aside. */
+@custom-variant short (@media (max-height: 30rem));
 
 /*
  * ─── Semantic tokens ────────────────────────────────────────────────────────────
@@ -71,6 +74,16 @@
   --chart-4: var(--pop-500);
   --chart-5: var(--neutral-400);
 
+  /* Categorical series (parts of a whole: payment methods, plans), fixed order, same in every
+     palette. Checked with the dataviz validator on white: lightness band, chroma, CVD ΔE ≥ 14,
+     normal-vision ΔE ≥ 23; slot 4 is under 3:1, so shares always carry visible labels. */
+  --series-1: #00919c;
+  --series-2: #ec5116;
+  --series-3: #7c5cd6;
+  --series-4: #c99a00;
+  --series-5: #d14d7d;
+  --series-other: var(--neutral-300);
+
   --sidebar: var(--brand-950);
   --sidebar-foreground: var(--brand-50);
   --sidebar-primary: var(--pop-400);
@@ -132,6 +145,14 @@
   --chart-3: var(--brand-300);
   --chart-4: var(--pop-500);
   --chart-5: var(--neutral-500);
+
+  /* the series set re-stepped for dark cards (neutral-900): all checks pass, all ≥ 3:1 */
+  --series-1: #13a3ad;
+  --series-2: #e85a20;
+  --series-3: #9479e6;
+  --series-4: #b98c00;
+  --series-5: #e0608f;
+  --series-other: var(--neutral-600);
 
   --sidebar: var(--neutral-900);
   --sidebar-border: color-mix(in oklab, #ffffff 8%, transparent);
@@ -275,6 +296,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-other: var(--series-other);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -366,5 +393,77 @@
     &[data-scrolling] {
       scrollbar-color: var(--scroll-thumb) transparent;
     }
+  }
+}
+
+/* Rich text (posts): the editor and what it shows, the same everywhere. */
+@layer components {
+  .rich-text {
+    @apply text-body leading-relaxed break-words;
+  }
+  .rich-text > * + * {
+    @apply mt-3;
+  }
+  .rich-text h2 {
+    @apply mt-6 text-h3;
+  }
+  .rich-text h3 {
+    @apply mt-5 text-title;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text li + li {
+    @apply mt-1;
+  }
+  .rich-text li > p {
+    @apply m-0;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-[var(--gym-accent,var(--primary))] pl-4 text-muted-foreground italic;
+  }
+  .rich-text a {
+    @apply font-semibold text-link underline underline-offset-2;
+  }
+  .rich-text hr {
+    @apply my-6 border-border;
+  }
+  .rich-text img {
+    @apply mx-auto h-auto max-h-[36rem] w-full rounded-xl object-contain;
+  }
+  .rich-text [data-video] iframe,
+  .rich-text [data-youtube-video] iframe,
+  .rich-text [data-vimeo-video] iframe {
+    @apply aspect-video h-auto w-full rounded-xl border-0 bg-muted;
+  }
+  /* in the editor a click on the player selects the video (to move or delete it) */
+  .ProseMirror [data-video] iframe {
+    @apply pointer-events-none;
+  }
+  /* in the editor: the picked picture or video gets a ring */
+  .rich-text .ProseMirror-selectednode {
+    @apply rounded-xl ring-3 ring-ring;
+  }
+  /* Tiptap's placeholder on an empty editor */
+  .rich-text p.is-editor-empty:first-child::before {
+    @apply pointer-events-none float-left h-0 text-muted-foreground;
+    content: attr(data-placeholder);
+  }
+}
+
+/*
+ * A row that scrolls sideways on its own (chips, stat tiles, filters on phones), without a
+ * scrollbar and without dragging the page along. Pair with `-mx-4 px-4` to run to the screen edge.
+ */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -88,28 +88,32 @@ export function PaymentsList() {
   const total = data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  const links = (
+    <>
+      <Button asChild variant="outline">
+        <Link href="/payments/confirm">
+          <HandCoins data-icon="inline-start" /> {tc('link')}
+          {toConfirm ? <Badge variant="warning">{toConfirm}</Badge> : null}
+        </Link>
+      </Button>
+      <Button asChild variant="outline">
+        <Link href="/payments/refunds">
+          <RotateCcw data-icon="inline-start" /> {tr('link')}
+          {waiting ? <Badge variant="warning">{tr('waiting', { count: waiting })}</Badge> : null}
+        </Link>
+      </Button>
+    </>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <PageHeader
         title={t('title')}
         description={t('subtitle')}
-        actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href="/payments/confirm">
-                <HandCoins data-icon="inline-start" /> {tc('link')}
-                {toConfirm ? <Badge variant="warning">{toConfirm}</Badge> : null}
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/payments/refunds">
-                <RotateCcw data-icon="inline-start" /> {tr('link')}
-                {waiting ? <Badge variant="warning">{tr('waiting', { count: waiting })}</Badge> : null}
-              </Link>
-            </Button>
-          </>
-        }
+        actions={<div className="hidden gap-2 sm:flex">{links}</div>}
       />
+      {/* phones: the links in one row that scrolls sideways, not stacked */}
+      <div className="-mx-4 -mt-2 scroll-row flex gap-2 px-4 *:shrink-0 sm:hidden">{links}</div>
 
       {data ? (
         <Totals totals={data.totals} currency={currency} loading={isFetching} />
@@ -119,67 +123,76 @@ export function PaymentsList() {
 
       <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
         <div className="space-y-3 border-b p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              value={params.preset}
-              onValueChange={(v) => v && void setParams({ preset: v as (typeof PRESETS)[number], page: 1 })}
-            >
-              {PRESETS.map((p) => (
-                <ToggleGroupItem key={p} value={p} className="px-3">
-                  {t(`presets.${p}`)}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-            {params.preset === 'custom' ? (
-              <div className="flex items-center gap-2">
-                <Input
-                  type="date"
-                  aria-label={t('from')}
-                  className="w-40"
-                  value={params.from}
-                  onChange={(e) => void setParams({ from: e.target.value || null, page: 1 })}
-                />
-                <span className="text-muted-foreground">–</span>
-                <Input
-                  type="date"
-                  aria-label={t('to')}
-                  className="w-40"
-                  value={params.to}
-                  onChange={(e) => void setParams({ to: e.target.value || null, page: 1 })}
-                />
-              </div>
-            ) : null}
-          </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <SearchBox value={params.q} onSearch={(q) => void setParams({ q: q || null, page: 1 })} />
-            <Select
-              value={params.method ?? 'any'}
-              onValueChange={(v) =>
-                void setParams({ method: v === 'any' ? null : (v as typeof params.method), page: 1 })
-              }
-            >
-              <SelectTrigger className="w-full sm:w-52" aria-label={t('method')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">{t('allMethods')}</SelectItem>
-                {PAYMENT_METHODS.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {PAYMENT_METHOD_LABELS[m]}
-                  </SelectItem>
+            {/* period, method and reversed: one row that scrolls sideways on phones */}
+            <div className="-mx-4 scroll-row flex items-center gap-2 px-4 *:shrink-0 sm:mx-0 sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0">
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={params.preset}
+                onValueChange={(v) => v && void setParams({ preset: v as (typeof PRESETS)[number], page: 1 })}
+              >
+                {PRESETS.map((p) => (
+                  <ToggleGroupItem key={p} value={p} className="px-3">
+                    {t(`presets.${p}`)}
+                  </ToggleGroupItem>
                 ))}
-              </SelectContent>
-            </Select>
-            <label className="flex items-center gap-2 text-caption font-semibold sm:ml-auto">
-              <Switch
-                checked={params.reversed}
-                onCheckedChange={(v) => void setParams({ reversed: v ? null : false, page: 1 })}
-              />
-              {t('includeReversed')}
-            </label>
+              </ToggleGroup>
+              <Select
+                value={params.method ?? 'any'}
+                onValueChange={(v) =>
+                  void setParams({ method: v === 'any' ? null : (v as typeof params.method), page: 1 })
+                }
+              >
+                <SelectTrigger
+                  className={cn('w-auto sm:w-48', params.method && 'border-primary bg-accent')}
+                  aria-label={t('method')}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">{t('allMethods')}</SelectItem>
+                  {PAYMENT_METHODS.map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {PAYMENT_METHOD_LABELS[m]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <label className="flex h-9 items-center gap-2 pr-1 text-caption font-semibold whitespace-nowrap sm:ml-auto">
+                <Switch
+                  checked={params.reversed}
+                  onCheckedChange={(v) => void setParams({ reversed: v ? null : false, page: 1 })}
+                />
+                {t('includeReversed')}
+              </label>
+            </div>
           </div>
+          {params.preset === 'custom' ? (
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-end sm:gap-3">
+              <label className="min-w-0 space-y-1">
+                <span className="block text-caption font-semibold text-muted-foreground">{t('from')}</span>
+                <Input
+                  type="date"
+                  className="w-full min-w-0 sm:w-44"
+                  value={params.from}
+                  max={params.to || undefined}
+                  onChange={(e) => void setParams({ from: e.target.value || null, page: 1 })}
+                />
+              </label>
+              <label className="min-w-0 space-y-1">
+                <span className="block text-caption font-semibold text-muted-foreground">{t('to')}</span>
+                <Input
+                  type="date"
+                  className="w-full min-w-0 sm:w-44"
+                  value={params.to}
+                  min={params.from || undefined}
+                  onChange={(e) => void setParams({ to: e.target.value || null, page: 1 })}
+                />
+              </label>
+            </div>
+          ) : null}
         </div>
 
         {isPending ? (
@@ -252,14 +265,17 @@ function Totals({
   const t = useTranslations('payments');
   return (
     <div className={cn('space-y-3 transition-opacity', loading && 'opacity-60')}>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="-mx-4 scroll-row flex snap-x snap-mandatory scroll-px-4 gap-3 px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
         {(['received', 'refunded', 'net'] as const).map((k) => (
-          <div key={k} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/8">
+          <div
+            key={k}
+            className="shrink-0 snap-start rounded-2xl bg-card px-4 py-3 ring-1 ring-foreground/8 sm:p-4"
+          >
             <p className="text-caption text-muted-foreground">{t(`totals.${k}`)}</p>
             <Money
               amount={totals[k]}
               currency={currency}
-              className="mt-1 block truncate text-title sm:text-h3"
+              className="mt-0.5 block text-title whitespace-nowrap sm:mt-1 sm:text-h3"
             />
           </div>
         ))}

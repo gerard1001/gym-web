@@ -116,7 +116,7 @@ export function TaskDialog({
       <form
         onSubmit={submit}
         noValidate
-        className="-mx-1 max-h-[65dvh] overflow-x-hidden overflow-y-auto px-1 pb-1"
+        className="-mx-1 overflow-x-hidden px-1 pb-1 md:max-h-[65dvh] md:overflow-y-auto"
       >
         <FieldGroup>
           <Field data-invalid={!!errors.title}>

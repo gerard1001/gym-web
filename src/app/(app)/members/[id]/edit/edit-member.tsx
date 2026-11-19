@@ -38,6 +38,7 @@ export function EditMember() {
             ? formatPhone(member.emergencyContactPhone)
             : '',
           notes: member.notes ?? '',
+          language: member.language,
         }}
         onCancel={() => router.back()}
         onSubmit={async ({ registrationDate: _r, ...changed }) => {

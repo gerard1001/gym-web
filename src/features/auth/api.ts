@@ -3,6 +3,7 @@ import type {
   AcceptInvitationResponse,
   InvitationCodeSent,
   InvitationDescription,
+  Language,
   LoginResponse,
   MeResponse,
   RegisterGymInput,
@@ -21,14 +22,15 @@ export const authApi = {
   logout: () => api.post<{ ok: true }>('/auth/logout'),
   switchGym: (tenantId: string) => api.post<{ ok: true }>('/auth/switch-tenant', { tenantId }),
 
-  forgotPassword: (email: string) =>
-    api.post<{ ok: true; message: string }>('/auth/forgot-password', { email }),
+  /** `language`: the page's, for the email when the account has none of its own. */
+  forgotPassword: (email: string, language?: Language) =>
+    api.post<{ ok: true; message: string }>('/auth/forgot-password', { email, language }),
   resetPassword: (body: { token: string; password: string }) =>
     api.post<{ ok: true; message: string }>('/auth/reset-password', body),
   verifyEmail: (token: string) => api.post<{ ok: true }>('/auth/verify-email', { token }),
   requestEmailVerification: () => api.post<{ ok: true }>('/auth/verify-email/request'),
 
-  updateProfile: (body: { fullName?: string; phone?: string | null }) =>
+  updateProfile: (body: { fullName?: string; phone?: string | null; language?: Language | null }) =>
     api.patch<MeResponse['user']>('/auth/me', body),
   changePassword: (body: { currentPassword: string; newPassword: string }) =>
     api.post<{ ok: true }>('/auth/change-password', body),

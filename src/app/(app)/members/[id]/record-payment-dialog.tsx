@@ -115,7 +115,7 @@ export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail;
         </>
       }
     >
-      <FieldGroup className="-mx-1 max-h-[60dvh] overflow-x-hidden overflow-y-auto px-1 pb-1">
+      <FieldGroup className="-mx-1 overflow-x-hidden px-1 pb-1 md:max-h-[60dvh] md:overflow-y-auto">
         <PaymentWaitingWarning member={member} currency={currency} />
         <Field data-invalid={!!errors.amount}>
           <FieldLabel htmlFor="pay-amount">{t('amount')}</FieldLabel>

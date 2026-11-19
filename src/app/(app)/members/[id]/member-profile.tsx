@@ -63,10 +63,11 @@ import {
 import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
+import { LANGUAGE_NAMES, type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
 import { useHasFeature, useCanAct } from '@/features/saas/queries';
 import { HelpTip } from '@/components/help-tip';
 
+import { MemberCalendar } from './member-calendar';
 import { MemberClasses } from './member-classes';
 import { MemberMessages } from './member-messages';
 import { MemberNotes } from './member-notes';
@@ -162,42 +163,48 @@ function Profile({ member }: { member: MemberDetail }) {
 
       <PaymentWaitingBanner member={member} currency={currency} timezone={timezone} />
 
-      {/* header */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <PhotoButton member={member} editable={canEdit && !member.archivedAt} />
-        <div className="min-w-0 flex-1 space-y-2">
-          <h1 className="text-h1 break-words">{member.fullName}</h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body text-muted-foreground">
-            <span className="tabular-nums">{member.memberNumber}</span>
-            <a
-              href={`tel:${member.phone}`}
-              className="inline-flex items-center gap-1.5 tabular-nums hover:text-link"
-            >
-              <Phone className="size-3.5" /> {formatPhone(member.phone)}
-            </a>
-            {member.email ? (
-              <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 hover:text-link">
-                <Mail className="size-3.5" /> {member.email}
+      {/* header: who they are, then the actions as their own row (eight buttons never squeeze the
+          name, on tablets included) */}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <PhotoButton member={member} editable={canEdit && !member.archivedAt} />
+          <div className="min-w-0 flex-1 space-y-2">
+            <h1 className="text-h1 break-words">{member.fullName}</h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body text-muted-foreground">
+              <span className="tabular-nums">{member.memberNumber}</span>
+              <a
+                href={`tel:${member.phone}`}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums hover:text-link"
+              >
+                <Phone className="size-3.5" /> {formatPhone(member.phone)}
               </a>
-            ) : null}
+              {member.email ? (
+                <a
+                  href={`mailto:${member.email}`}
+                  className="inline-flex items-center gap-1.5 hover:text-link"
+                >
+                  <Mail className="size-3.5" /> {member.email}
+                </a>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <MembershipStatusBadge
+                status={membership.status}
+                detail={membership.daysLeft !== null ? daysLeftLabel(membership.daysLeft) : undefined}
+              />
+              {member.balance > 0 ? (
+                <Badge variant="destructive">
+                  {t('owes')} <Money amount={member.balance} currency={currency} />
+                </Badge>
+              ) : null}
+            </div>
+            <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
+              <CalendarCheck className="size-3.5" />
+              {member.lastVisitAt
+                ? t('lastVisit', { date: formatDateTime(member.lastVisitAt, timezone) })
+                : t('noVisits')}
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <MembershipStatusBadge
-              status={membership.status}
-              detail={membership.daysLeft !== null ? daysLeftLabel(membership.daysLeft) : undefined}
-            />
-            {member.balance > 0 ? (
-              <Badge variant="destructive">
-                {t('owes')} <Money amount={member.balance} currency={currency} />
-              </Badge>
-            ) : null}
-          </div>
-          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-            <CalendarCheck className="size-3.5" />
-            {member.lastVisitAt
-              ? t('lastVisit', { date: formatDateTime(member.lastVisitAt, timezone) })
-              : t('noVisits')}
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canSell && !member.archivedAt ? (
@@ -310,8 +317,9 @@ function Profile({ member }: { member: MemberDetail }) {
 
       <Tabs defaultValue="memberships">
         {/* six tabs: scroll sideways on phones rather than squash */}
-        <TabsList className="max-w-full justify-start overflow-x-auto">
+        <TabsList>
           <TabsTrigger value="memberships">{t('tabs.memberships')}</TabsTrigger>
+          <TabsTrigger value="calendar">{t('tabs.calendar')}</TabsTrigger>
           <TabsTrigger value="payments">{t('tabs.payments')}</TabsTrigger>
           <TabsTrigger value="visits">{t('tabs.visits')}</TabsTrigger>
           <TabsTrigger value="classes">{t('tabs.classes')}</TabsTrigger>
@@ -326,6 +334,9 @@ function Profile({ member }: { member: MemberDetail }) {
         </TabsList>
         <TabsContent value="memberships" className="pt-4">
           <Memberships member={member} />
+        </TabsContent>
+        <TabsContent value="calendar" className="pt-4">
+          <MemberCalendar memberId={member.id} today={today} currency={currency} timeZone={timezone} />
         </TabsContent>
         <TabsContent value="payments" className="pt-4">
           <Payments member={member} />
@@ -616,6 +627,7 @@ function Details({ member }: { member: MemberDetail }) {
             .join(' · ')
         : null,
     ],
+    [t('details.language'), member.language ? LANGUAGE_NAMES[member.language] : tf('languageDefault')],
     [t('details.registered'), formatDate(member.registrationDate)],
     [t('details.source'), t(`sources.${member.registrationSource}`)],
     [t('details.branch'), member.branch?.name],

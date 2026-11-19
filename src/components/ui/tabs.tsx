@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tabs as TabsPrimitive } from 'radix-ui';
 
@@ -35,18 +36,97 @@ const tabsListVariants = cva(
   },
 );
 
+/**
+ * The tab strip. When the tabs don't fit (phones, long lists) it scrolls sideways with no visible
+ * scrollbar; a faded edge with an arrow shows there is more on that side (tap it to scroll), and
+ * the selected tab is kept in view.
+ */
 function TabsList({
   className,
   variant = 'default',
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [more, setMore] = React.useState({ left: false, right: false });
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setMore({ left: el.scrollLeft > 2, right: el.scrollLeft < max - 2 });
+    };
+    // keep the selected tab (by tap or arrow keys) fully visible
+    const reveal = (e: Event) =>
+      (e.target as HTMLElement).closest?.('[data-slot="tabs-trigger"]')?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    el.querySelector('[data-slot="tabs-trigger"][data-state="active"]')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    el.addEventListener('focusin', reveal);
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', update);
+      el.removeEventListener('focusin', reveal);
+      ro.disconnect();
+    };
+  }, []);
+
+  const nudge = (dir: 1 | -1) =>
+    ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.6, behavior: 'smooth' });
+  const fade = variant === 'line' ? 'from-background' : 'from-muted';
+  const edge =
+    'absolute inset-y-0 z-10 flex w-9 items-center text-muted-foreground transition-opacity hover:text-foreground';
+
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
-      {...props}
-    />
+    <div className="relative max-w-full min-w-0 self-start">
+      <TabsPrimitive.List
+        ref={ref}
+        data-slot="tabs-list"
+        data-variant={variant}
+        className={cn(
+          tabsListVariants({ variant }),
+          // sideways scrolling without a scrollbar (horizontal tabs only)
+          'max-w-full [scrollbar-width:none] group-data-horizontal/tabs:justify-start group-data-horizontal/tabs:overflow-x-auto [&::-webkit-scrollbar]:hidden',
+          className,
+        )}
+        {...props}
+      />
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => nudge(-1)}
+        className={cn(
+          edge,
+          'left-0 justify-start rounded-l-lg bg-linear-to-r to-transparent pl-0.5',
+          fade,
+          more.left ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      >
+        <ChevronLeft className="size-4" />
+      </button>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => nudge(1)}
+        className={cn(
+          edge,
+          'right-0 justify-end rounded-r-lg bg-linear-to-l to-transparent pr-0.5',
+          fade,
+          more.right ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      >
+        <ChevronRight className="size-4" />
+      </button>
+    </div>
   );
 }
 

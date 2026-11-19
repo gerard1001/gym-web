@@ -9,6 +9,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
+import { LanguageSelect } from '@/components/language-select';
 import { PhoneInput } from '@/components/phone-input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -84,6 +85,7 @@ export function MemberForm({
       emergencyContactPhone: '',
       registrationDate: '',
       notes: '',
+      language: null,
       confirmDuplicate: false,
       ...defaultValues,
     },
@@ -277,6 +279,22 @@ export function MemberForm({
                   {...register('emergencyContactPhone')}
                 />
                 <FieldError errors={[errors.emergencyContactPhone]} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="language">{t('language')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="language"
+                  render={({ field }) => (
+                    <LanguageSelect
+                      id="language"
+                      value={field.value ?? null}
+                      onChange={field.onChange}
+                      unsetLabel={t('languageDefault')}
+                    />
+                  )}
+                />
+                <FieldDescription>{t('languageHint')}</FieldDescription>
               </Field>
               {memberId ? null : (
                 <Field data-invalid={!!errors.registrationDate}>

@@ -2,6 +2,7 @@
 
 import {
   ChevronLeft,
+  CalendarClock,
   ChevronRight,
   Clock,
   Download,
@@ -44,6 +45,8 @@ import { formatDate, formatMoney, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { MEMBER_LIST_FILTERS, type MemberListItem } from '@/shared';
 import { useHasFeature, useCanAct } from '@/features/saas/queries';
+
+import { PrintListDialog } from './print-list-dialog';
 
 const PAGE_SIZE = 25;
 
@@ -94,6 +97,7 @@ export function MembersList() {
                 </a>
               </Button>
             ) : null}
+            <PrintListDialog />
             {canAdjust ? (
               <Button asChild variant="ghost">
                 <Link href="/members/overlaps">
@@ -101,6 +105,11 @@ export function MembersList() {
                 </Link>
               </Button>
             ) : null}
+            <Button asChild variant="ghost">
+              <Link href="/members/renewals">
+                <CalendarClock data-icon="inline-start" /> {t('renewalsLink')}
+              </Link>
+            </Button>
             {canImport && hasImports ? (
               <Button asChild variant="ghost">
                 <Link href="/members/import">

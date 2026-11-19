@@ -49,5 +49,6 @@ export const config = {
     '/invoices/:path*',
     '/reports/:path*',
     '/admin/:path*',
+    '/page/:path*',
   ],
 };

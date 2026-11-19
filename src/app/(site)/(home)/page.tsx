@@ -43,25 +43,26 @@ export default async function HomePage() {
             <p className="max-w-2xl text-h3 font-normal text-white/80">{t('body')}</p>
           </div>
           {/* a plain GET form: works before any JavaScript loads */}
-          <form action="/gyms" className="flex max-w-3xl flex-col gap-2 sm:flex-row">
-            <label className="flex h-14 flex-1 items-center gap-2 rounded-xl bg-white px-4 text-foreground">
+          {/* phones: the box full width, Search and Near me side by side under it */}
+          <form action="/gyms" className="grid max-w-3xl grid-cols-2 gap-2 sm:flex">
+            <label className="col-span-2 flex h-14 min-w-0 items-center gap-3 rounded-xl bg-white px-4 text-foreground shadow-lg shadow-black/10 focus-within:ring-3 focus-within:ring-pop-400/60 sm:flex-1">
               <Search className="size-5 shrink-0 text-muted-foreground" />
               <span className="sr-only">{t('searchLabel')}</span>
               <input
                 name="q"
                 type="search"
                 placeholder={t('searchPlaceholder')}
-                className="h-full w-full bg-transparent text-title font-normal outline-none placeholder:text-muted-foreground"
+                className="h-full w-full min-w-0 bg-transparent text-title font-normal outline-none placeholder:text-muted-foreground"
               />
             </label>
-            <Button type="submit" size="lg" variant="pop" className="h-14">
+            <Button type="submit" size="lg" variant="pop" className="h-12 sm:h-14 sm:px-6">
               {t('search')}
             </Button>
             <Button
               asChild
               size="lg"
               variant="outline"
-              className="h-14 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="h-12 border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:h-14"
             >
               <Link href="/gyms?near=me">
                 <LocateFixed data-icon="inline-start" /> {t('nearMe')}

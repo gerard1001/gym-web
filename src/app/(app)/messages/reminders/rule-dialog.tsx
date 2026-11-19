@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { groupCustomTemplates } from '@/features/messaging/group';
 import { useMessageTemplates, useReminderMutations } from '@/features/messaging/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import {
@@ -111,7 +112,7 @@ export function RuleDialog({ rule, onClose }: { rule?: ReminderRule; onClose: ()
         </>
       }
     >
-      <div className="-mx-1 max-h-[65dvh] space-y-4 overflow-x-hidden overflow-y-auto px-1 pb-1">
+      <div className="-mx-1 space-y-4 overflow-x-hidden px-1 pb-1 md:max-h-[65dvh] md:overflow-y-auto">
         {!rule ? (
           <Field>
             <FieldLabel htmlFor="r-trigger">{t('trigger')}</FieldLabel>
@@ -195,7 +196,7 @@ export function RuleDialog({ rule, onClose }: { rule?: ReminderRule; onClose: ()
                     {tpl.isActive ? '' : ` (${t('off')})`}
                   </SelectItem>
                 ))}
-              {(templates?.custom ?? []).map((tpl) => (
+              {groupCustomTemplates(templates?.custom ?? [], templates?.language).map(({ main: tpl }) => (
                 <SelectItem key={tpl.id} value={`CUSTOM:${tpl.name}`}>
                   {tpl.name}
                   {tpl.isActive ? '' : ` (${t('off')})`}

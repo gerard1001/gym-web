@@ -12,6 +12,7 @@ import type {
   createSubscriptionSchema,
   endFreezeSchema,
   extendSubscriptionSchema,
+  unfreezeDaysSchema,
 } from '@/shared';
 import type { z } from 'zod';
 
@@ -20,6 +21,7 @@ export type ExtendInput = z.input<typeof extendSubscriptionSchema>;
 export type AdjustInput = z.input<typeof adjustSubscriptionSchema>;
 export type FreezeInput = z.input<typeof createFreezeSchema>;
 export type EndFreezeInput = z.input<typeof endFreezeSchema>;
+export type UnfreezeDaysInput = z.input<typeof unfreezeDaysSchema>;
 
 export const subscriptionsApi = {
   /** What a sale would look like: dates, price breakdown, discounts that do/don't apply. Saves nothing. */
@@ -48,6 +50,9 @@ export const subscriptionsApi = {
         includeStacked: query.includeStacked || undefined,
       },
     }),
+  /** Give back some frozen days: shortens or splits the freeze (or removes it); the end moves back. */
+  unfreezeDays: (id: string, freezeId: string, body: UnfreezeDaysInput) =>
+    api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/unfreeze-days`, body),
   cancelFreeze: (id: string, freezeId: string, reason: string) =>
     api.post<FreezeChange>(`/subscriptions/${id}/freezes/${freezeId}/cancel`, { reason }),
 };
