@@ -1,4 +1,4 @@
-# Checks every push; a push to dev_2 then deploys to the server (set up from the gym-api repo).
+# Checks every push; a push to master then deploys to the server (set up from the gym-api repo).
 # Repository secrets: SERVER_IP and SSH_KEY (same as gym-api). Optional variable SITE_URL; without
 # it the site is https://<ip-with-dashes>.sslip.io. No SERVER_IP = no deploy.
 name: Check and deploy
@@ -27,7 +27,7 @@ jobs:
       - run: pnpm check
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref_name == 'dev_2'
+    if: github.event_name != 'pull_request' && github.ref_name == 'master'
     needs: check
     runs-on: ubuntu-24.04
     env:
