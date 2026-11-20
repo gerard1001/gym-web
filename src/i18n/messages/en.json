@@ -481,7 +481,10 @@
     "paymentsToConfirm": "{count, plural, one {# payment} other {# payments}} to confirm ({amount})",
     "otherShare": "{count} others",
     "receivedTotal": "Received",
-    "activeTotal": "Active"
+    "activeTotal": "Active",
+    "setupNext": "Next: {step}",
+    "setupShow": "Show steps",
+    "setupHide": "Hide steps"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymPin",

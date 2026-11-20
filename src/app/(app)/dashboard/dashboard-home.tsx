@@ -3,6 +3,7 @@
 import {
   ArrowRight,
   CalendarClock,
+  ChevronDown,
   CircleCheck,
   ImageIcon,
   MailCheck,
@@ -38,6 +39,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCan, useMe, useRequestEmailVerification } from '@/features/auth/queries';
 import type { DashboardPeriod } from '@/features/dashboard/api';
 import { useDashboard } from '@/features/dashboard/queries';
+import { useDeviceSetting } from '@/hooks/use-device-setting';
 
 import { RenewalsWeekCard } from './renewals-week-card';
 import { useTenantSettings } from '@/features/tenant/queries';
@@ -201,6 +203,8 @@ function SetupChecklist({ me, setup }: { me: MeResponse; setup: DashboardRespons
   const verify = useRequestEmailVerification();
   const located = settings.data ? settings.data.latitude !== null : true;
   const verified = !!me.user.emailVerifiedAt;
+  const [folded, setFolded] = useDeviceSetting(`dashboard.setup.${me.tenant?.id ?? ''}`);
+  const collapsed = folded === 'collapsed';
 
   const steps = [
     canPlans && {
@@ -258,54 +262,82 @@ function SetupChecklist({ me, setup }: { me: MeResponse; setup: DashboardRespons
   ].filter((s): s is Exclude<typeof s, false> => !!s);
 
   if (steps.every((s) => s.done)) return null;
+  const doneCount = steps.filter((s) => s.done).length;
+  const next = steps.find((s) => !s.done);
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{t('setupTitle')}</CardTitle>
-        <CardAction className="text-caption text-muted-foreground tabular-nums">
-          {steps.filter((s) => s.done).length}/{steps.length}
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <ul className="grid gap-x-6 sm:grid-cols-2">
-          {steps.map((s) => {
-            const Icon = s.icon;
-            return (
-              <li
-                key={s.title}
-                className="flex items-center gap-3 border-b py-3 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0"
-              >
-                <span
-                  className={cn(
-                    'grid size-9 shrink-0 place-items-center rounded-xl',
-                    s.done
-                      ? 'bg-success-soft text-success-soft-foreground'
-                      : 'bg-accent text-accent-foreground',
-                  )}
+      {/* the whole header folds the list away (remembered on this device); it never disappears
+          until every step is done */}
+      <button
+        type="button"
+        aria-expanded={!collapsed}
+        onClick={() => setFolded(collapsed ? '' : 'collapsed')}
+        className="flex w-full items-center gap-3 px-(--card-spacing) text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-title font-bold">{t('setupTitle')}</span>
+          {collapsed && next ? (
+            <span className="block truncate text-caption text-muted-foreground">
+              {t('setupNext', { step: next.title })}
+            </span>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 items-center gap-2 text-caption text-muted-foreground tabular-nums">
+          <span className="relative h-1.5 w-12 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <span
+              className="absolute inset-y-0 left-0 rounded-full bg-success"
+              style={{ width: `${(doneCount / steps.length) * 100}%` }}
+            />
+          </span>
+          {doneCount}/{steps.length}
+          <ChevronDown className={cn('size-4 transition-transform', !collapsed && 'rotate-180')} />
+          <span className="sr-only">{collapsed ? t('setupShow') : t('setupHide')}</span>
+        </span>
+      </button>
+      {collapsed ? null : (
+        <CardContent>
+          <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+            {steps.map((s) => {
+              const Icon = s.icon;
+              return (
+                <li
+                  key={s.title}
+                  className="flex min-w-0 items-center gap-3 border-b py-3 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0"
                 >
-                  {s.done ? <CircleCheck className="size-4.5" /> : <Icon className="size-4.5" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={cn('font-bold', s.done && 'text-muted-foreground line-through decoration-2')}>
-                    {s.title}
-                  </p>
-                  <p className="truncate text-caption text-muted-foreground">{s.body}</p>
-                </div>
-                {s.done ? null : 'soon' in s && s.soon ? (
-                  <ComingSoonBadge />
-                ) : 'href' in s && s.href ? (
-                  <Button asChild size="sm">
-                    <Link href={s.href}>{t('start')}</Link>
-                  </Button>
-                ) : 'action' in s ? (
-                  s.action
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      </CardContent>
+                  <span
+                    className={cn(
+                      'grid size-9 shrink-0 place-items-center rounded-xl',
+                      s.done
+                        ? 'bg-success-soft text-success-soft-foreground'
+                        : 'bg-accent text-accent-foreground',
+                    )}
+                  >
+                    {s.done ? <CircleCheck className="size-4.5" /> : <Icon className="size-4.5" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={cn('font-bold', s.done && 'text-muted-foreground line-through decoration-2')}
+                    >
+                      {s.title}
+                    </p>
+                    <p className="truncate text-caption text-muted-foreground">{s.body}</p>
+                  </div>
+                  {s.done ? null : 'soon' in s && s.soon ? (
+                    <ComingSoonBadge />
+                  ) : 'href' in s && s.href ? (
+                    <Button asChild size="sm">
+                      <Link href={s.href}>{t('start')}</Link>
+                    </Button>
+                  ) : 'action' in s ? (
+                    s.action
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </CardContent>
+      )}
     </Card>
   );
 }
