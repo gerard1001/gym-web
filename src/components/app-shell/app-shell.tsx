@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-dvh min-w-0 flex-col">
           <TopBar me={me} />
           <MobileTopBar me={me} />
-          <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
+          <main data-shell-main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
             <div className="mx-auto w-full max-w-6xl">
               <PlannedStopBanner />
               <PlanBanner />

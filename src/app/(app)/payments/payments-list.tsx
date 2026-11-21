@@ -121,7 +121,7 @@ export function PaymentsList() {
         <Skeleton className="h-24 rounded-2xl" />
       )}
 
-      <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
+      <div data-slot="card" className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
         <div className="space-y-3 border-b p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <SearchBox value={params.q} onSearch={(q) => void setParams({ q: q || null, page: 1 })} />

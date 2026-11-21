@@ -147,7 +147,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="space-y-3 rounded-2xl p-4 ring-1 ring-border">
+    <fieldset className="space-y-3 rounded-2xl p-4 ring-1 ring-border compact:rounded-none compact:border-t compact:px-0 compact:pt-5 compact:pb-0 compact:ring-0">
       <legend className="sr-only">{title}</legend>
       <div>
         <p

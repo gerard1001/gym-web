@@ -7,6 +7,8 @@
 /* A short screen: on phones, mostly the keyboard being up (the page shrinks with it, see
    interactiveWidget in app/layout.tsx). Bottom sheets go full height, bottom bars step aside. */
 @custom-variant short (@media (max-height: 30rem));
+/* Small phones (≤ 440px): one padding instead of two, so form fields get the width. */
+@custom-variant compact (@media (max-width: 27.5rem));
 
 /*
  * ─── Semantic tokens ────────────────────────────────────────────────────────────
@@ -483,4 +485,23 @@ select:-webkit-autofill {
   transition:
     background-color 100000s 0s,
     color 100000s 0s;
+}
+
+/*
+ * Small phones (≤ 440px): page cards run edge to edge, with lines above and below instead of a
+ * floating rounded box, and the same 16px inside as the page's own padding. A field then sits
+ * inside one padding, not the page's plus the card's. Only cards in the app's page flow:
+ * not cards inside cards, nor cards side by side in a grid (stat tiles), nor dialogs/sheets.
+ */
+@media (max-width: 27.5rem) {
+  [data-shell-main]
+    [data-slot='card']:not([data-slot='card'] [data-slot='card']):not(
+      :is(.grid-cols-2, .grid-cols-3, .grid-cols-4, .scroll-row, .flex-row) > *
+    ) {
+    margin-inline: -1rem;
+    border-radius: 0;
+    box-shadow: none;
+    border-block: 1px solid var(--border);
+    --card-spacing: 1rem;
+  }
 }

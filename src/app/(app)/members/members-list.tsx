@@ -128,7 +128,7 @@ export function MembersList() {
         }
       />
 
-      <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
+      <div data-slot="card" className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
         <Toolbar
           q={params.q}
           filter={params.filter}
