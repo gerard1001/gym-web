@@ -1445,8 +1445,6 @@
       "tagline": "Tagline",
       "taglinePlaceholder": "Strength and cardio in the heart of Kimihurura",
       "description": "About the gym",
-      "openingHours": "Opening hours",
-      "openingHoursPlaceholder": "Mon–Fri 05:30–22:00 · Sat 07:00–20:00 · Sun 08:00–14:00",
       "showPrices": "Show plan prices publicly",
       "city": "City",
       "district": "District",
@@ -4308,5 +4306,49 @@
     "videoAdd": "Embed",
     "videoInvalid": "Paste a YouTube or Vimeo video link",
     "videoHint": "The video plays inside the post."
+  },
+  "openingHours": {
+    "title": "Opening hours",
+    "body": "Used at check-in (warns outside these hours) and shown on your public page.",
+    "saved": "Opening hours saved",
+    "edit": "Edit",
+    "save": "Save hours",
+    "cancel": "Cancel",
+    "open": "Open",
+    "closed": "Closed",
+    "opens": "opens",
+    "closes": "closes",
+    "closesAfter": "Closing time must be after opening time.",
+    "weekdays": "Monday – Friday",
+    "eachDay": "Different hours each day",
+    "groupWeekdays": "Same hours Monday to Friday",
+    "presets": {
+      "same": "Same every day",
+      "closedSundays": "Closed on Sundays",
+      "allDay": "Open 24 hours"
+    },
+    "closedWord": "closed",
+    "allDayWord": "open 24 hours",
+    "notSet": "Not set yet",
+    "editOnBranches": "Edit",
+    "noBranches": "Add a branch first to set its hours.",
+    "short": {
+      "d0": "Sun",
+      "d1": "Mon",
+      "d2": "Tue",
+      "d3": "Wed",
+      "d4": "Thu",
+      "d5": "Fri",
+      "d6": "Sat"
+    },
+    "long": {
+      "d0": "Sunday",
+      "d1": "Monday",
+      "d2": "Tuesday",
+      "d3": "Wednesday",
+      "d4": "Thursday",
+      "d5": "Friday",
+      "d6": "Saturday"
+    }
   }
 }

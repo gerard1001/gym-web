@@ -9,6 +9,8 @@ import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
+import { OpeningHoursEditor } from '@/components/opening-hours/opening-hours-editor';
+import { useSaveHours } from '@/components/opening-hours/use-save-hours';
 import { LocationPicker } from '@/components/map';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
@@ -23,13 +25,12 @@ import {
   useBranch,
   useClosureMutations,
   useCreateBranch,
-  useSetBranchHours,
   useUpdateBranch,
 } from '@/features/branches/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDateTime, formatPhone, zonedIso } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
-import { type BranchDetail, type BranchHoursDay, branchSchema } from '@/shared';
+import { type BranchDetail, branchSchema } from '@/shared';
 
 /** Create a branch (`branchId === 'new'`), or manage one: details, weekly hours, closures. */
 export function BranchSheet({ branchId, onClose }: { branchId: string | null; onClose: () => void }) {
@@ -184,115 +185,25 @@ function DetailsForm({ branch, onDone }: { branch?: BranchDetail; onDone?: () =>
   );
 }
 
-/* ─── Weekly hours (all seven days, Sunday first) ─────────────────────────── */
-
-type DayRow = { dayOfWeek: number; isClosed: boolean; opensAt: string; closesAt: string };
+/* ─── Weekly hours ──────────────────────────────────────────────────────────── */
 
 function HoursForm({ branch }: { branch: BranchDetail }) {
   const t = useTranslations('branches');
-  const dayLabel = (day: number) => t(`days.d${day as 0 | 1 | 2 | 3 | 4 | 5 | 6}`);
-  const save = useSetBranchHours();
-  // show Monday first (how people read a week); the backend's dayOfWeek stays 0 = Sunday
-  const ordered = [1, 2, 3, 4, 5, 6, 0]
-    .map((d) => branch.hours.find((h) => h.dayOfWeek === d)!)
-    .filter(Boolean);
-  const [rows, setRows] = useState<DayRow[]>(() =>
-    ordered.map((h: BranchHoursDay) => ({
-      dayOfWeek: h.dayOfWeek,
-      isClosed: h.configured ? h.isClosed : h.dayOfWeek === 0,
-      opensAt: h.opensAt ?? '06:00',
-      closesAt: h.closesAt ?? '21:00',
-    })),
-  );
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const set = (i: number, patch: Partial<DayRow>) =>
-    setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
-
-  const submit = () =>
-    save.mutate(
-      {
-        id: branch.id,
-        body: {
-          days: rows.map((r) => ({
-            dayOfWeek: r.dayOfWeek,
-            isClosed: r.isClosed,
-            opensAt: r.isClosed ? null : r.opensAt,
-            closesAt: r.isClosed ? null : r.closesAt,
-          })),
-        },
-      },
-      {
-        onSuccess: () => {
-          setErrors({});
-          toast.success(t('hours.saved'));
-        },
-        onError: (err) => {
-          if (isApiError(err) && Object.keys(err.fieldErrors).length) setErrors(err.fieldErrors);
-          else toast.error(errorMessage(err));
-        },
-      },
-    );
-
+  const { save, saving } = useSaveHours();
   return (
-    <div className="space-y-4">
-      <ul className="divide-y overflow-hidden rounded-xl border">
-        {rows.map((r, i) => {
-          // backend field errors are keyed by the position sent: days.<i>.closesAt
-          const error = errors[`days.${i}.closesAt`] ?? errors[`days.${i}.opensAt`];
-          return (
-            <li key={r.dayOfWeek} className="space-y-1 px-3 py-2.5">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="w-24 font-semibold">{dayLabel(r.dayOfWeek)}</span>
-                <label className="flex items-center gap-2 text-caption">
-                  <Switch checked={!r.isClosed} onCheckedChange={(open) => set(i, { isClosed: !open })} />
-                  {r.isClosed ? t('hours.closed') : null}
-                </label>
-                {r.isClosed ? null : (
-                  <div className="ml-auto flex items-center gap-2">
-                    <Input
-                      type="time"
-                      aria-label={`${dayLabel(r.dayOfWeek)} ${t('hours.opens')}`}
-                      className="w-28"
-                      value={r.opensAt}
-                      onChange={(e) => set(i, { opensAt: e.target.value })}
-                    />
-                    <span className="text-muted-foreground">–</span>
-                    <Input
-                      type="time"
-                      aria-label={`${dayLabel(r.dayOfWeek)} ${t('hours.closes')}`}
-                      className="w-28"
-                      value={r.closesAt}
-                      onChange={(e) => set(i, { closesAt: e.target.value })}
-                    />
-                  </div>
-                )}
-                {i > 0 ? (
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    className="text-caption"
-                    onClick={() =>
-                      set(i, {
-                        isClosed: rows[i - 1]!.isClosed,
-                        opensAt: rows[i - 1]!.opensAt,
-                        closesAt: rows[i - 1]!.closesAt,
-                      })
-                    }
-                  >
-                    {t('hours.copyDown')}
-                  </Button>
-                ) : null}
-              </div>
-              {error ? <p className="text-caption text-destructive-soft-foreground">{error}</p> : null}
-            </li>
-          );
-        })}
-      </ul>
-      <Button className="w-full" loading={save.isPending} onClick={submit}>
-        {t('hours.save')}
-      </Button>
-    </div>
+    <OpeningHoursEditor
+      hours={branch.hours}
+      saving={saving}
+      onSave={(days) =>
+        save(branch.id, days).then(
+          () => toast.success(t('hours.saved')),
+          (err: unknown) => {
+            toast.error(errorMessage(err));
+            throw err;
+          },
+        )
+      }
+    />
   );
 }
 
