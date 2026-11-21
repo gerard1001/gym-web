@@ -51,13 +51,23 @@ const looksLikeQr = (text: string) => /^G[A-Z]\d-\S{6,}$/i.test(text.trim());
  * (attendance.override) or record that they were turned away.
  */
 /** `branchId` = the branch this desk counts for (sent on the preview and the check-in). */
-export function CheckInDesk({ branchId }: { branchId?: string }) {
+export function CheckInDesk({
+  branchId,
+  initialMemberId,
+  embedded = false,
+}: {
+  branchId?: string;
+  /** Open straight on this member (from the top bar's search). */
+  initialMemberId?: string;
+  /** Inside a dialog: no card or title of its own. */
+  embedded?: boolean;
+}) {
   const t = useTranslations('attendance.desk');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const inputRef = useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState('');
-  const [who, setWho] = useState<DoorLookup | null>(null);
+  const [who, setWho] = useState<DoorLookup | null>(initialMemberId ? { memberId: initialMemberId } : null);
   const [scanning, setScanning] = useState(false);
   const [last, setLast] = useState<CheckInResponse | null>(null);
   const q = useDebouncedValue(term, 250);
@@ -87,14 +97,17 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
     reset();
   };
 
+  const Shell = embedded ? 'div' : Card;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <DoorOpen className="size-5" /> {t('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Shell>
+      {embedded ? null : (
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DoorOpen className="size-5" /> {t('title')}
+          </CardTitle>
+        </CardHeader>
+      )}
+      <CardContent className={embedded ? 'space-y-4 px-0' : 'space-y-4'}>
         <InputGroup className="h-12">
           <InputGroupAddon>
             <Search />
@@ -215,12 +228,20 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
           />
         ) : null}
       </ResponsiveDialog>
-    </Card>
+    </Shell>
   );
 }
 
-function tone(view: Pick<DoorView, 'blocked' | 'warning'>) {
-  return view.blocked ? 'destructive' : view.warning ? 'warning' : 'success';
+/**
+ * Ending soon is still a member in good standing: green, with the gold "Expiring soon" chip.
+ * Amber is kept for what staff should act on (owes money, outside opening hours…).
+ */
+function onlyEndingSoon(view: Pick<DoorView, 'blocked' | 'issues'>) {
+  return !view.blocked && view.issues.length > 0 && view.issues.every((i) => i === 'EXPIRING_SOON');
+}
+
+function tone(view: Pick<DoorView, 'blocked' | 'warning' | 'issues'>) {
+  return view.blocked ? 'destructive' : view.warning && !onlyEndingSoon(view) ? 'warning' : 'success';
 }
 
 function DoorPanel({
@@ -296,7 +317,12 @@ function DoorPanel({
           {/* everything worth knowing (e.g. owes + outside hours), not only the deciding reason */}
           <div className="flex flex-wrap gap-1.5">
             {(view.issues.length ? view.issues : [view.status]).map((issue) => (
-              <DoorStatusBadge key={issue} status={issue} className="bg-background/70" />
+              // "Expiring soon" keeps its gold on the green panel, so it stands out as a heads-up
+              <DoorStatusBadge
+                key={issue}
+                status={issue}
+                className={issue === 'EXPIRING_SOON' && kind === 'success' ? undefined : 'bg-background/70'}
+              />
             ))}
           </div>
         </div>
@@ -308,7 +334,7 @@ function DoorPanel({
       <p className="flex items-start gap-2 text-title">
         <Icon className="mt-0.5 size-5 shrink-0" />
         <span>
-          {view.blocked ? t('blocked') : view.warning ? t('warning') : t('allowed')}
+          {view.blocked ? t('blocked') : kind === 'warning' ? t('warning') : t('allowed')}
           <span className="block text-body font-medium opacity-90">{view.message}</span>
         </span>
       </p>

@@ -384,7 +384,20 @@
       "invoices": "Invoices",
       "groups": "Groups",
       "payers": "Payers",
-      "draft": "Draft"
+      "draft": "Draft",
+      "barPlaceholder": "Find a member, receipt or phone…",
+      "memberPlaceholder": "Member name, phone or number…",
+      "intents": {
+        "checkin": "Who is checking in?",
+        "pay": "Who is paying?",
+        "sell": "Sell a membership to…"
+      },
+      "owes": "Owes {amount}",
+      "checkIn": "Check in",
+      "recordPayment": "Record payment",
+      "renew": "Renew",
+      "keysHint": "↑↓ to move · ↵ to open · the buttons act on the highlighted member",
+      "keysHintPick": "↑↓ to move · ↵ to pick"
     },
     "waiting": "{count, plural, one {# waiting} other {# waiting}}",
     "admin": "GymPin admin",
@@ -393,6 +406,43 @@
       "DEACTIVATED": "GymPin will archive this gym on {date}",
       "body": "Staff won’t be able to use GymPin from then. Reply to GymPin’s email to sort it out.",
       "reason": "Reason: {reason}"
+    },
+    "pickBranch": "Pick a branch",
+    "deskBranch": "Checking in at",
+    "bell": {
+      "label": "Waiting for you",
+      "labelCount": "Waiting for you: {count}",
+      "title": "Waiting for you",
+      "things": "{count, plural, one {# thing} other {# things}}",
+      "claims": "{count, plural, one {# payment to confirm} other {# payments to confirm}}",
+      "claimsBody": "Members sent {amount}",
+      "refunds": "{count, plural, one {# refund to approve} other {# refunds to approve}}",
+      "invoices": "{count, plural, one {# invoice overdue} other {# invoices overdue}}",
+      "invoicesBody": "{amount} still due",
+      "equipment": "{count, plural, one {# machine out of order} other {# machines out of order}}",
+      "review": "Review",
+      "decide": "Decide",
+      "open": "Open",
+      "empty": "Nothing waiting. All clear.",
+      "tasksBoth": "Tasks: {overdue} overdue, {today} due today",
+      "tasksOverdue": "{count, plural, one {# task overdue} other {# tasks overdue}}",
+      "tasksToday": "{count, plural, one {# task due today} other {# tasks due today}}"
+    },
+    "quick": {
+      "checkIn": "Check in",
+      "checkInBody": "Find the member or scan their QR code.",
+      "new": "New",
+      "member": "Member",
+      "newMember": "New member",
+      "sellPick": "Sell a membership…",
+      "payPick": "Record a payment…",
+      "sell": "Sell a membership",
+      "takePayment": "Take a payment",
+      "expense": "Expense",
+      "task": "Task",
+      "open": "New: check in, payment, member…",
+      "sheetTitle": "What do you want to do?",
+      "sheetBody": "Check in, take a payment, add a member, an expense or a task."
     }
   },
   "dashboard": {
