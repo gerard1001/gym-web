@@ -38,6 +38,7 @@ import { useMemberSearch } from '@/features/members/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 import { formatDate, formatDateTime, formatPhone, formatTime } from '@/lib/format';
+import { membershipActionKey } from '@/lib/membership-action';
 import { cn } from '@/lib/utils';
 import type { CheckInResponse, DoorView } from '@/shared';
 import { useCanAct } from '@/features/saas/queries';
@@ -262,6 +263,7 @@ function DoorPanel({
   onCancel: () => void;
 }) {
   const t = useTranslations('attendance.desk');
+  const tc = useTranslations('common');
   const canSell = useCanAct('sales', 'subscriptions.manage');
   const canPay = useCanAct('payments', 'payments.record');
   const checkIn = useCheckIn();
@@ -415,7 +417,7 @@ function DoorPanel({
           {canSell && view.actions.renew ? (
             <Button asChild size="lg" variant="outline" className="bg-background">
               <Link href={`/members/${view.member.id}/sell`}>
-                <CalendarClock data-icon="inline-start" /> {t('renew')}
+                <CalendarClock data-icon="inline-start" /> {tc(membershipActionKey(m.status))}
               </Link>
             </Button>
           ) : null}

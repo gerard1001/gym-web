@@ -62,6 +62,7 @@ import {
 } from '@/features/members/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { daysLeftLabel, formatDate, formatDateTime, formatPhone } from '@/lib/format';
+import { membershipActionKey } from '@/lib/membership-action';
 import { cn } from '@/lib/utils';
 import { LANGUAGE_NAMES, type MemberDetail, PAYMENT_METHOD_LABELS, addDays, todayInTimezone } from '@/shared';
 import { useHasFeature, useCanAct } from '@/features/saas/queries';
@@ -105,6 +106,7 @@ export function MemberProfile() {
 }
 
 function Profile({ member }: { member: MemberDetail }) {
+  const tc = useTranslations('common');
   const t = useTranslations('member');
   const tf = useTranslations('memberForm');
   const th = useTranslations('help');
@@ -210,7 +212,7 @@ function Profile({ member }: { member: MemberDetail }) {
           {canSell && !member.archivedAt ? (
             <Button asChild variant="pop">
               <Link href={`/members/${member.id}/sell`}>
-                <Plus data-icon="inline-start" /> {t('sell')}
+                <Plus data-icon="inline-start" /> {tc(membershipActionKey(member.membership.status))}
               </Link>
             </Button>
           ) : null}
@@ -446,6 +448,7 @@ function PhotoButton({ member, editable }: { member: MemberDetail; editable: boo
 }
 
 function Memberships({ member }: { member: MemberDetail }) {
+  const tc = useTranslations('common');
   const t = useTranslations('member');
   const tm = useTranslations('membership');
   const canSell = useCanAct('sales', 'subscriptions.manage');
@@ -464,7 +467,7 @@ function Memberships({ member }: { member: MemberDetail }) {
         {canSell && !member.archivedAt ? (
           <Button asChild variant="pop">
             <Link href={`/members/${member.id}/sell`}>
-              <Plus data-icon="inline-start" /> {t('sell')}
+              <Plus data-icon="inline-start" /> {tc(membershipActionKey(member.membership.status))}
             </Link>
           </Button>
         ) : null}

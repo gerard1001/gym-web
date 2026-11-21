@@ -27,6 +27,7 @@ import { useCanAct } from '@/features/saas/queries';
 import { useGlobalSearch } from '@/features/search/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatMoney, formatPhone } from '@/lib/format';
+import { membershipActionKey } from '@/lib/membership-action';
 import { cn } from '@/lib/utils';
 
 /** What picking a member does: open them, or go straight to an action for them. */
@@ -84,6 +85,7 @@ export function FinderDialog({
   onMember: (memberId: string, action: FindIntent) => void;
 }) {
   const t = useTranslations('shell.find');
+  const tc = useTranslations('common');
   const tg = useTranslations('groups.types');
   const tp = useTranslations('invoices.accounts.types');
   const router = useRouter();
@@ -201,7 +203,7 @@ export function FinderDialog({
                       <span className="hidden shrink-0 gap-1.5 sm:group-data-[selected=true]:flex">
                         {canCheckIn ? action(t('checkIn'), 'checkin') : null}
                         {canPay ? action(t('recordPayment'), 'pay', owes) : null}
-                        {canSell ? action(t('renew'), 'sell', !owes) : null}
+                        {canSell ? action(tc(membershipActionKey(m.membership.status)), 'sell', !owes) : null}
                       </span>
                     ) : null}
                     <MembershipStatusBadge

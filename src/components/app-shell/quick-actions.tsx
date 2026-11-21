@@ -269,8 +269,15 @@ export function QuickSheetButton() {
   const rows: { key: string; icon: typeof Plus; label: string; onClick: () => void; tint?: boolean }[] = [];
   if (can.member)
     rows.push({ key: 'member', icon: UserPlus, label: t('newMember'), tint: true, onClick: run(() => {}) });
-  if (can.sell)
-    rows.push({ key: 'sell', icon: Tags, label: t('sell'), tint: true, onClick: run(() => qa.find('sell')) });
+  // "Record payment": money not tied to a new membership (paying off what they owe)
+  if (can.pay)
+    rows.push({
+      key: 'pay',
+      icon: Banknote,
+      label: t('recordPayment'),
+      tint: true,
+      onClick: run(() => qa.find('pay')),
+    });
   if (can.expense)
     rows.push({ key: 'expense', icon: Wallet, label: t('expense'), onClick: run(qa.newExpense) });
   if (can.task) rows.push({ key: 'task', icon: ListTodo, label: t('task'), onClick: run(qa.newTask) });
@@ -295,7 +302,7 @@ export function QuickSheetButton() {
             <DrawerDescription className="sr-only">{t('sheetBody')}</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-1 overflow-y-auto px-4 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))]">
-            {can.checkIn || can.pay ? (
+            {can.checkIn || can.sell ? (
               <div className="mb-3 grid grid-cols-2 gap-2.5">
                 {can.checkIn ? (
                   <button
@@ -307,14 +314,16 @@ export function QuickSheetButton() {
                     <span className="text-title font-extrabold">{t('checkIn')}</span>
                   </button>
                 ) : null}
-                {can.pay ? (
+                {/* "Add membership" = sell or renew, payment taken in the same step: what most
+                    money at the desk is for */}
+                {can.sell ? (
                   <button
                     type="button"
-                    onClick={run(() => qa.find('pay'))}
+                    onClick={run(() => qa.find('sell'))}
                     className="flex flex-col items-start gap-2.5 rounded-2xl bg-pop p-4 text-left text-pop-foreground active:scale-[0.98]"
                   >
                     <Banknote className="size-6.5" />
-                    <span className="text-title font-extrabold">{t('takePayment')}</span>
+                    <span className="text-title font-extrabold">{t('addMembership')}</span>
                   </button>
                 ) : null}
               </div>

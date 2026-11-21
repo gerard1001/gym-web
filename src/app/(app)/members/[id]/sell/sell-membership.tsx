@@ -46,6 +46,7 @@ import { useSalePreview, useSellMembership } from '@/features/subscriptions/quer
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDate, formatMoney } from '@/lib/format';
+import { membershipActionKey } from '@/lib/membership-action';
 import { cn } from '@/lib/utils';
 import {
   type MemberDetail,
@@ -151,6 +152,9 @@ const parseAsIsoDate = createParser({
 
 function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const t = useTranslations('sell');
+  const tc = useTranslations('common');
+  // "Renew membership" for someone who has had one, else "Add membership"
+  const action = membershipActionKey(member.membership.status);
   const router = useRouter();
   const canOverride = useCan('subscriptions.override_price');
   const canAdjust = useCan('subscriptions.adjust');
@@ -232,7 +236,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
           <ArrowLeft data-icon="inline-start" /> {member.fullName}
         </Link>
       </Button>
-      <PageHeader title={t('title')} description={t('subtitle', { name: member.fullName })} />
+      <PageHeader title={tc(action)} description={t('subtitle', { name: member.fullName })} />
       <PaymentWaitingWarning
         member={member}
         currency={member.subscriptions[0]?.currency ?? 'RWF'}
@@ -589,7 +593,8 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
             loading={sell.isPending}
             onClick={() => void submit()}
           >
-            {paying ? t('submitAndPay') : t('submit')}
+            {tc(action)}
+            {paying ? ' ·' : null}
             {paying ? <Money amount={amount} currency={currency} /> : null}
           </Button>
         </div>

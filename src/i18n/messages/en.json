@@ -28,7 +28,9 @@
     "actions": "Actions",
     "close": "Close",
     "retry": "Try again",
-    "help": "What’s this?"
+    "help": "What’s this?",
+    "addMembership": "Add membership",
+    "renewMembership": "Renew membership"
   },
   "roles": {
     "OWNER": "Owner",
@@ -390,12 +392,11 @@
       "intents": {
         "checkin": "Who is checking in?",
         "pay": "Who is paying?",
-        "sell": "Sell a membership to…"
+        "sell": "Add a membership for…"
       },
       "owes": "Owes {amount}",
       "checkIn": "Check in",
       "recordPayment": "Record payment",
-      "renew": "Renew",
       "keysHint": "↑↓ to move · ↵ to open · the buttons act on the highlighted member",
       "keysHintPick": "↑↓ to move · ↵ to pick"
     },
@@ -434,15 +435,15 @@
       "new": "New",
       "member": "Member",
       "newMember": "New member",
-      "sellPick": "Sell a membership…",
-      "payPick": "Record a payment…",
-      "sell": "Sell a membership",
-      "takePayment": "Take a payment",
+      "sellPick": "Add membership…",
+      "payPick": "Record payment…",
       "expense": "Expense",
       "task": "Task",
       "open": "New: check in, payment, member…",
       "sheetTitle": "What do you want to do?",
-      "sheetBody": "Check in, take a payment, add a member, an expense or a task."
+      "sheetBody": "Check in, take a payment, add a member, an expense or a task.",
+      "recordPayment": "Record payment",
+      "addMembership": "Add membership"
     }
   },
   "dashboard": {
@@ -847,7 +848,6 @@
     "archive": "Archive",
     "restore": "Restore",
     "more": "More actions",
-    "sell": "Sell membership",
     "recordPayment": "Record payment",
     "archivedBanner": "Archived {date}{reason, select, none {} other {: {reason}}}",
     "archivedRestore": "Restore member",
@@ -872,7 +872,7 @@
       "calendar": "Calendar"
     },
     "membershipsEmpty": "No memberships yet",
-    "membershipsEmptyBody": "Sell this member their first membership.",
+    "membershipsEmptyBody": "Add this member’s first membership.",
     "paymentsEmpty": "No payments yet",
     "subscription": {
       "price": "Price",
@@ -1096,8 +1096,8 @@
     "printReceipt": "Print receipt"
   },
   "sell": {
-    "title": "Sell a membership",
-    "subtitle": "to {name}",
+    "title": "Add membership",
+    "subtitle": "for {name}",
     "choosePlan": "Choose a plan",
     "noPlans": "Add at least one plan, like Monthly or Day pass, with its price.",
     "managePlans": "Manage plans",
@@ -1138,9 +1138,7 @@
     "overlap": "Overlaps with {plans}. The member would have two memberships for those days.",
     "currentUntil": "Current membership ends {date}",
     "choosePlanFirst": "Choose a plan to see the price and dates.",
-    "submit": "Sell membership",
-    "submitAndPay": "Sell and record",
-    "sold": "{plan} sold to {name}",
+    "sold": "{plan} added for {name}",
     "printReceipt": "Print receipt",
     "discounts": "Discounts",
     "discountsHint": "Choose the ones that apply. Code-free promotions and group discounts are added automatically.",
@@ -1167,7 +1165,7 @@
     "stackReason": "Why both?",
     "stackReasonPlaceholder": "Gym membership plus the dance class pass",
     "chooseOverlap": "Choose how to handle the overlap first.",
-    "noPlansTitle": "There are no plans to sell yet",
+    "noPlansTitle": "There are no plans yet",
     "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
     "useCredit": "Use credit ({amount} available)",
     "useCreditAccount": "Use {name}'s credit ({amount} available)",
@@ -1693,7 +1691,7 @@
       "archive": "Archive",
       "restore": "Restore",
       "archivedNote": "This group is archived.",
-      "sell": "Sell memberships",
+      "sell": "Add memberships",
       "addMembers": "Add members",
       "remove": "Remove from group",
       "removed": "{name} removed from the group",
@@ -1714,7 +1712,7 @@
       "typeMore": "Type at least 2 characters."
     },
     "sale": {
-      "title": "Sell memberships to {group}",
+      "title": "Add memberships for {group}",
       "step1": "Plan",
       "step2": "Members",
       "step3": "Start & overlaps",
@@ -1725,19 +1723,19 @@
       "stackReason": "Why both?",
       "preview": "Preview",
       "previewing": "Checking…",
-      "confirm": "Sell {count, plural, one {# membership} other {# memberships}}",
+      "confirm": "Add {count, plural, one {# membership} other {# memberships}}",
       "summary": "{count, plural, one {# membership} other {# memberships}}",
       "skipped": "Skipped",
       "willCreate": "Will be created",
       "created": "Created",
-      "done": "{count, plural, one {# membership sold} other {# memberships sold}}",
+      "done": "{count, plural, one {# membership added} other {# memberships added}}",
       "backToGroup": "Back to the group",
       "replaces": "replaces {plan} (ends {date})",
       "stacked": "runs alongside",
       "invoice": "Bill the paying account on one invoice",
       "invoiceHint": "Creates and issues an invoice to {account}.",
       "noPlans": "No plans yet.",
-      "noPlansTitle": "There are no plans to sell yet",
+      "noPlansTitle": "There are no plans yet",
       "noPlansBody": "Add at least one plan, like Monthly or Day pass, with its price.",
       "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
       "managePlans": "Go to plans"
@@ -1795,7 +1793,6 @@
       "back": "Back",
       "askManager": "Ask a manager to let them in.",
       "turnAway": "Turn away",
-      "renew": "Renew",
       "openProfile": "Open profile",
       "checkedIn": "{name} checked in",
       "alreadyIn": "{name} is already checked in",
@@ -3879,7 +3876,7 @@
       "backOn": "Back on this day",
       "backOnDone": "Back from {date}",
       "removeFreeze": "Remove the freeze",
-      "sellFrom": "Sell a membership from this day",
+      "sellFrom": "Add a membership from this day",
       "removeVisit": "Remove",
       "freezeThese": "Freeze these days",
       "unfreezeThese": "Unfreeze these days",
@@ -3943,7 +3940,7 @@
     "call": "Call",
     "callLabel": "Call {phone}",
     "whatsapp": "WhatsApp",
-    "sell": "Sell renewal",
+    "sell": "Renew membership",
     "week": {
       "title": "Renewals this week",
       "open": "Calendar",
