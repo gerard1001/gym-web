@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { FormError } from '@/components/form-error';
@@ -22,7 +22,16 @@ import type { MemberDetail, PaymentMethod } from '@/shared';
 import { PaymentWaitingWarning } from './payment-waiting';
 
 /** Money received from a member, towards a membership or their oldest unpaid ones. */
-export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail; trigger: React.ReactNode }) {
+export function RecordPaymentDialog({
+  member,
+  trigger,
+  onClose,
+}: {
+  member: MemberDetail;
+  /** Without one the dialog opens as soon as it mounts (the top bar's "Record a payment"). */
+  trigger?: React.ReactNode;
+  onClose?: () => void;
+}) {
   const t = useTranslations('recordPayment');
   const tc = useTranslations('common');
   const router = useRouter();
@@ -53,7 +62,15 @@ export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail;
       setErrors({});
     }
     setOpen(next);
+    if (!next) onClose?.();
   };
+  // no trigger: opened from elsewhere, so open now (once)
+  const opened = useRef(false);
+  useEffect(() => {
+    if (trigger || opened.current) return;
+    opened.current = true;
+    onOpenChange(true);
+  });
 
   const submit = () => {
     if (!amount) return setErrors({ amount: t('amountRequired') });
@@ -73,6 +90,7 @@ export function RecordPaymentDialog({ member, trigger }: { member: MemberDetail;
       {
         onSuccess: (payment) => {
           setOpen(false);
+          onClose?.();
           const receipt = {
             label: t('printReceipt'),
             onClick: () => router.push(`/payments/${payment.id}/receipt`),

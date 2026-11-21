@@ -32,7 +32,7 @@ export function PricingPlans({ plans }: { plans: SaasPlanInfo[] }) {
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {plans.map((p) => (
           <div
             key={p.id}

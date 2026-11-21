@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMe } from '@/features/auth/queries';
 import { useBranches } from '@/features/branches/queries';
-import { useDeviceSetting } from '@/hooks/use-device-setting';
+import { useDeskBranch } from '@/hooks/use-desk-branch';
 import { formatDate } from '@/lib/format';
 import { addDays, todayInTimezone } from '@/shared';
 import { useCanAct } from '@/features/saas/queries';
@@ -43,14 +43,7 @@ export function AttendancePage() {
   const branchId = params.branch || undefined;
   const setDate = (d: string) => void setParams({ date: d === today ? null : d, page: null });
 
-  // the branch this desk checks in at: a locked receptionist's own branch; otherwise this
-  // device's choice, else the staff member's branch, else the only branch
-  const [stored, setStored] = useDeviceSetting(`gympin.deskBranch.${me?.tenant?.id ?? ''}`);
-  const locked = !!me?.branchLocked && !!me.branch;
-  const valid = (id: string | null | undefined) => (id && branches.some((b) => b.id === id) ? id : null);
-  const deskBranch = locked
-    ? me!.branch!.id
-    : (valid(stored) ?? valid(me?.branch?.id) ?? (branches.length === 1 ? branches[0]!.id : null));
+  const { deskBranch, locked, setDeskBranch: setStored } = useDeskBranch();
 
   return (
     <div className="space-y-6">

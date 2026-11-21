@@ -28,7 +28,9 @@
     "actions": "Actions",
     "close": "Close",
     "retry": "Try again",
-    "help": "What’s this?"
+    "help": "What’s this?",
+    "addMembership": "Add membership",
+    "renewMembership": "Renew membership"
   },
   "roles": {
     "OWNER": "Owner",
@@ -43,7 +45,17 @@
       "contact": "Contact",
       "signIn": "Sign in",
       "listGym": "List your gym",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "owners": "For gym owners",
+      "menu": "Open menu",
+      "closeMenu": "Close menu",
+      "menuHint": "Pages of the GymPin website",
+      "findGymHint": "Search by name, area or city",
+      "nearMe": "Gyms near me",
+      "nearMeHint": "The closest gyms, by distance",
+      "ownersHint": "Run your gym on GymPin and get listed here",
+      "pricingHint": "What GymPin costs a gym",
+      "contactHint": "Questions? Write to the GymPin team"
     },
     "footer": {
       "about": "GymPin helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
@@ -59,7 +71,7 @@
     "home": {
       "eyebrow": "Gyms in Rwanda",
       "title": "Find a gym near you.",
-      "body": "Compare gyms, their plans and prices, and see how to get there.",
+      "body": "See prices, opening hours and classes, then walk in or call the gym. Every listing comes straight from the gym.",
       "searchLabel": "Search gyms",
       "searchPlaceholder": "Gym name, area or city",
       "search": "Search",
@@ -93,6 +105,46 @@
             "body": "Money in, expenses out, by month, branch and plan."
           }
         }
+      },
+      "trainEyebrow": "Start with what you love",
+      "trainTitle": "What do you want to train?",
+      "activities": {
+        "strength": "Strength",
+        "cardio": "Cardio",
+        "yoga": "Yoga",
+        "boxing": "Boxing",
+        "hiit": "HIIT",
+        "swimming": "Swimming",
+        "dance": "Dance",
+        "cycling": "Cycling"
+      },
+      "featuredEyebrow": "Explore",
+      "howTitle": "From search to your first workout",
+      "how": {
+        "find": {
+          "title": "Find",
+          "body": "Search by area, or let GymPin find the gyms closest to you."
+        },
+        "compare": {
+          "title": "Compare",
+          "body": "Plans, prices, opening hours, classes and photos, straight from each gym."
+        },
+        "join": {
+          "title": "Join",
+          "body": "Walk in, WhatsApp the gym or call. Pay cash or mobile money at the desk."
+        }
+      },
+      "cards": {
+        "gymLabel": "On GymPin",
+        "gymSample": "Your next gym",
+        "placeSample": "Kigali",
+        "from": "From {price}",
+        "plansOnline": "Plans online",
+        "pricesShown": "Prices shown",
+        "momoTitle": "Pay with mobile money",
+        "momoBody": "MoMo and Airtel Money at most gyms.",
+        "qrTitle": "Check in with your QR card",
+        "qrBody": "Show your phone at the door."
       }
     },
     "card": {
@@ -205,7 +257,27 @@
       },
       "whatsapp": "WhatsApp",
       "whatsappText": "Hello {gym}, I found you on GymPin. ",
-      "readMore": "Read more"
+      "readMore": "Read more",
+      "tabs": {
+        "overview": "Overview",
+        "prices": "Prices",
+        "classes": "Classes",
+        "branches": "Branches",
+        "location": "Location",
+        "coaches": "Coaches",
+        "news": "News & events",
+        "photos": "Photos"
+      },
+      "sections": "Sections of the gym page",
+      "allPlans": "All {count} plans",
+      "fullTimetable": "Full timetable",
+      "branchesAndMap": "Branches & map",
+      "allNews": "All news & events",
+      "hours": "Opening hours",
+      "whatsappChat": "Chat on WhatsApp",
+      "fromPrice": "From {price}",
+      "fromCaption": "Plans from",
+      "seePlans": "See plans & join"
     },
     "contact": {
       "title": "Contact us",
@@ -384,7 +456,19 @@
       "invoices": "Invoices",
       "groups": "Groups",
       "payers": "Payers",
-      "draft": "Draft"
+      "draft": "Draft",
+      "barPlaceholder": "Find a member, receipt or phone…",
+      "memberPlaceholder": "Member name, phone or number…",
+      "intents": {
+        "checkin": "Who is checking in?",
+        "pay": "Who is paying?",
+        "sell": "Add a membership for…"
+      },
+      "owes": "Owes {amount}",
+      "checkIn": "Check in",
+      "recordPayment": "Record payment",
+      "keysHint": "↑↓ to move · ↵ to open · the buttons act on the highlighted member",
+      "keysHintPick": "↑↓ to move · ↵ to pick"
     },
     "waiting": "{count, plural, one {# waiting} other {# waiting}}",
     "admin": "GymPin admin",
@@ -393,6 +477,43 @@
       "DEACTIVATED": "GymPin will archive this gym on {date}",
       "body": "Staff won’t be able to use GymPin from then. Reply to GymPin’s email to sort it out.",
       "reason": "Reason: {reason}"
+    },
+    "pickBranch": "Pick a branch",
+    "deskBranch": "Checking in at",
+    "bell": {
+      "label": "Waiting for you",
+      "labelCount": "Waiting for you: {count}",
+      "title": "Waiting for you",
+      "things": "{count, plural, one {# thing} other {# things}}",
+      "claims": "{count, plural, one {# payment to confirm} other {# payments to confirm}}",
+      "claimsBody": "Members sent {amount}",
+      "refunds": "{count, plural, one {# refund to approve} other {# refunds to approve}}",
+      "invoices": "{count, plural, one {# invoice overdue} other {# invoices overdue}}",
+      "invoicesBody": "{amount} still due",
+      "equipment": "{count, plural, one {# machine out of order} other {# machines out of order}}",
+      "review": "Review",
+      "decide": "Decide",
+      "open": "Open",
+      "empty": "Nothing waiting. All clear.",
+      "tasksBoth": "Tasks: {overdue} overdue, {today} due today",
+      "tasksOverdue": "{count, plural, one {# task overdue} other {# tasks overdue}}",
+      "tasksToday": "{count, plural, one {# task due today} other {# tasks due today}}"
+    },
+    "quick": {
+      "checkIn": "Check in",
+      "checkInBody": "Find the member or scan their QR code.",
+      "new": "New",
+      "member": "Member",
+      "newMember": "New member",
+      "sellPick": "Add membership…",
+      "payPick": "Record payment…",
+      "expense": "Expense",
+      "task": "Task",
+      "open": "New: check in, payment, member…",
+      "sheetTitle": "What do you want to do?",
+      "sheetBody": "Check in, take a payment, add a member, an expense or a task.",
+      "recordPayment": "Record payment",
+      "addMembership": "Add membership"
     }
   },
   "dashboard": {
@@ -797,7 +918,6 @@
     "archive": "Archive",
     "restore": "Restore",
     "more": "More actions",
-    "sell": "Sell membership",
     "recordPayment": "Record payment",
     "archivedBanner": "Archived {date}{reason, select, none {} other {: {reason}}}",
     "archivedRestore": "Restore member",
@@ -822,7 +942,7 @@
       "calendar": "Calendar"
     },
     "membershipsEmpty": "No memberships yet",
-    "membershipsEmptyBody": "Sell this member their first membership.",
+    "membershipsEmptyBody": "Add this member’s first membership.",
     "paymentsEmpty": "No payments yet",
     "subscription": {
       "price": "Price",
@@ -1046,8 +1166,8 @@
     "printReceipt": "Print receipt"
   },
   "sell": {
-    "title": "Sell a membership",
-    "subtitle": "to {name}",
+    "title": "Add membership",
+    "subtitle": "for {name}",
     "choosePlan": "Choose a plan",
     "noPlans": "Add at least one plan, like Monthly or Day pass, with its price.",
     "managePlans": "Manage plans",
@@ -1088,9 +1208,7 @@
     "overlap": "Overlaps with {plans}. The member would have two memberships for those days.",
     "currentUntil": "Current membership ends {date}",
     "choosePlanFirst": "Choose a plan to see the price and dates.",
-    "submit": "Sell membership",
-    "submitAndPay": "Sell and record",
-    "sold": "{plan} sold to {name}",
+    "sold": "{plan} added for {name}",
     "printReceipt": "Print receipt",
     "discounts": "Discounts",
     "discountsHint": "Choose the ones that apply. Code-free promotions and group discounts are added automatically.",
@@ -1117,16 +1235,19 @@
     "stackReason": "Why both?",
     "stackReasonPlaceholder": "Gym membership plus the dance class pass",
     "chooseOverlap": "Choose how to handle the overlap first.",
-    "noPlansTitle": "There are no plans to sell yet",
+    "noPlansTitle": "There are no plans yet",
     "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
     "useCredit": "Use credit ({amount} available)",
-    "useCreditAccount": "Use {name}'s credit ({amount} available)",
     "creditSplitBoth": "{owed} pays what they already owe, {this} goes to this membership.",
     "creditSplitOwedOnly": "{owed} pays what they already owe (oldest first); none is left for this membership.",
     "creditSplitThis": "{this} goes to this membership.",
     "creditLeft": "{left} stays as credit.",
     "fromCredit": "From credit",
-    "soldWithCredit": "{amount} of credit used"
+    "soldWithCredit": "{amount} of credit used",
+    "creditTitle": "Use their credit",
+    "creditTitleAccount": "Use {name}'s credit",
+    "creditAvailable": "{amount} available",
+    "creditHint": "Turn on to pay from it first; the desk takes only the rest."
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -1397,8 +1518,6 @@
       "tagline": "Tagline",
       "taglinePlaceholder": "Strength and cardio in the heart of Kimihurura",
       "description": "About the gym",
-      "openingHours": "Opening hours",
-      "openingHoursPlaceholder": "Mon–Fri 05:30–22:00 · Sat 07:00–20:00 · Sun 08:00–14:00",
       "showPrices": "Show plan prices publicly",
       "city": "City",
       "district": "District",
@@ -1643,7 +1762,7 @@
       "archive": "Archive",
       "restore": "Restore",
       "archivedNote": "This group is archived.",
-      "sell": "Sell memberships",
+      "sell": "Add memberships",
       "addMembers": "Add members",
       "remove": "Remove from group",
       "removed": "{name} removed from the group",
@@ -1664,7 +1783,7 @@
       "typeMore": "Type at least 2 characters."
     },
     "sale": {
-      "title": "Sell memberships to {group}",
+      "title": "Add memberships for {group}",
       "step1": "Plan",
       "step2": "Members",
       "step3": "Start & overlaps",
@@ -1675,19 +1794,19 @@
       "stackReason": "Why both?",
       "preview": "Preview",
       "previewing": "Checking…",
-      "confirm": "Sell {count, plural, one {# membership} other {# memberships}}",
+      "confirm": "Add {count, plural, one {# membership} other {# memberships}}",
       "summary": "{count, plural, one {# membership} other {# memberships}}",
       "skipped": "Skipped",
       "willCreate": "Will be created",
       "created": "Created",
-      "done": "{count, plural, one {# membership sold} other {# memberships sold}}",
+      "done": "{count, plural, one {# membership added} other {# memberships added}}",
       "backToGroup": "Back to the group",
       "replaces": "replaces {plan} (ends {date})",
       "stacked": "runs alongside",
       "invoice": "Bill the paying account on one invoice",
       "invoiceHint": "Creates and issues an invoice to {account}.",
       "noPlans": "No plans yet.",
-      "noPlansTitle": "There are no plans to sell yet",
+      "noPlansTitle": "There are no plans yet",
       "noPlansBody": "Add at least one plan, like Monthly or Day pass, with its price.",
       "noPlansAsk": "Ask the owner or a manager to add a plan, like Monthly or Day pass.",
       "managePlans": "Go to plans"
@@ -1745,7 +1864,6 @@
       "back": "Back",
       "askManager": "Ask a manager to let them in.",
       "turnAway": "Turn away",
-      "renew": "Renew",
       "openProfile": "Open profile",
       "checkedIn": "{name} checked in",
       "alreadyIn": "{name} is already checked in",
@@ -3829,7 +3947,7 @@
       "backOn": "Back on this day",
       "backOnDone": "Back from {date}",
       "removeFreeze": "Remove the freeze",
-      "sellFrom": "Sell a membership from this day",
+      "sellFrom": "Add a membership from this day",
       "removeVisit": "Remove",
       "freezeThese": "Freeze these days",
       "unfreezeThese": "Unfreeze these days",
@@ -3893,7 +4011,7 @@
     "call": "Call",
     "callLabel": "Call {phone}",
     "whatsapp": "WhatsApp",
-    "sell": "Sell renewal",
+    "sell": "Renew membership",
     "week": {
       "title": "Renewals this week",
       "open": "Calendar",
@@ -4261,5 +4379,49 @@
     "videoAdd": "Embed",
     "videoInvalid": "Paste a YouTube or Vimeo video link",
     "videoHint": "The video plays inside the post."
+  },
+  "openingHours": {
+    "title": "Opening hours",
+    "body": "Used at check-in (warns outside these hours) and shown on your public page.",
+    "saved": "Opening hours saved",
+    "edit": "Edit",
+    "save": "Save hours",
+    "cancel": "Cancel",
+    "open": "Open",
+    "closed": "Closed",
+    "opens": "opens",
+    "closes": "closes",
+    "closesAfter": "Closing time must be after opening time.",
+    "weekdays": "Monday – Friday",
+    "eachDay": "Different hours each day",
+    "groupWeekdays": "Same hours Monday to Friday",
+    "presets": {
+      "same": "Same every day",
+      "closedSundays": "Closed on Sundays",
+      "allDay": "Open 24 hours"
+    },
+    "closedWord": "closed",
+    "allDayWord": "open 24 hours",
+    "notSet": "Not set yet",
+    "editOnBranches": "Edit",
+    "noBranches": "Add a branch first to set its hours.",
+    "short": {
+      "d0": "Sun",
+      "d1": "Mon",
+      "d2": "Tue",
+      "d3": "Wed",
+      "d4": "Thu",
+      "d5": "Fri",
+      "d6": "Sat"
+    },
+    "long": {
+      "d0": "Sunday",
+      "d1": "Monday",
+      "d2": "Tuesday",
+      "d3": "Wednesday",
+      "d4": "Thursday",
+      "d5": "Friday",
+      "d6": "Saturday"
+    }
   }
 }

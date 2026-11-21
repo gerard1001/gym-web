@@ -24,7 +24,7 @@ import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
 import { QrScanner } from '@/components/qr-scanner';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
-import { DoorStatusBadge, MembershipStatusBadge } from '@/components/status-badge';
+import { DoorStatusBadge, MembershipStatusMark } from '@/components/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,6 +38,7 @@ import { useMemberSearch } from '@/features/members/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 import { formatDate, formatDateTime, formatPhone, formatTime } from '@/lib/format';
+import { membershipActionKey } from '@/lib/membership-action';
 import { cn } from '@/lib/utils';
 import type { CheckInResponse, DoorView } from '@/shared';
 import { useCanAct } from '@/features/saas/queries';
@@ -51,13 +52,23 @@ const looksLikeQr = (text: string) => /^G[A-Z]\d-\S{6,}$/i.test(text.trim());
  * (attendance.override) or record that they were turned away.
  */
 /** `branchId` = the branch this desk counts for (sent on the preview and the check-in). */
-export function CheckInDesk({ branchId }: { branchId?: string }) {
+export function CheckInDesk({
+  branchId,
+  initialMemberId,
+  embedded = false,
+}: {
+  branchId?: string;
+  /** Open straight on this member (from the top bar's search). */
+  initialMemberId?: string;
+  /** Inside a dialog: no card or title of its own. */
+  embedded?: boolean;
+}) {
   const t = useTranslations('attendance.desk');
   const { data: me } = useMe();
   const timezone = me?.tenant?.timezone ?? 'Africa/Kigali';
   const inputRef = useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState('');
-  const [who, setWho] = useState<DoorLookup | null>(null);
+  const [who, setWho] = useState<DoorLookup | null>(initialMemberId ? { memberId: initialMemberId } : null);
   const [scanning, setScanning] = useState(false);
   const [last, setLast] = useState<CheckInResponse | null>(null);
   const q = useDebouncedValue(term, 250);
@@ -87,14 +98,17 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
     reset();
   };
 
+  const Shell = embedded ? 'div' : Card;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <DoorOpen className="size-5" /> {t('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Shell>
+      {embedded ? null : (
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DoorOpen className="size-5" /> {t('title')}
+          </CardTitle>
+        </CardHeader>
+      )}
+      <CardContent className={embedded ? 'space-y-4 px-0' : 'space-y-4'}>
         <InputGroup className="h-12">
           <InputGroupAddon>
             <Search />
@@ -140,11 +154,15 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
                     <MemberAvatar name={m.fullName} photoUrl={m.photoUrl} className="size-9" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{m.fullName}</span>
-                      <span className="block truncate text-caption text-muted-foreground tabular-nums">
-                        {m.memberNumber} · {formatPhone(m.phone)}
+                      {/* status before tapping (active, ending soon, expired…), small so the
+                          name keeps the whole width */}
+                      <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground tabular-nums">
+                        <MembershipStatusMark status={m.membership.status} />
+                        <span className="truncate">
+                          · {m.memberNumber} · {formatPhone(m.phone)}
+                        </span>
                       </span>
                     </span>
-                    <MembershipStatusBadge status={m.membership.status} className="hidden sm:inline-flex" />
                   </button>
                 </li>
               ))
@@ -215,12 +233,20 @@ export function CheckInDesk({ branchId }: { branchId?: string }) {
           />
         ) : null}
       </ResponsiveDialog>
-    </Card>
+    </Shell>
   );
 }
 
-function tone(view: Pick<DoorView, 'blocked' | 'warning'>) {
-  return view.blocked ? 'destructive' : view.warning ? 'warning' : 'success';
+/**
+ * Ending soon is still a member in good standing: green, with the gold "Expiring soon" chip.
+ * Amber is kept for what staff should act on (owes money, outside opening hours…).
+ */
+function onlyEndingSoon(view: Pick<DoorView, 'blocked' | 'issues'>) {
+  return !view.blocked && view.issues.length > 0 && view.issues.every((i) => i === 'EXPIRING_SOON');
+}
+
+function tone(view: Pick<DoorView, 'blocked' | 'warning' | 'issues'>) {
+  return view.blocked ? 'destructive' : view.warning && !onlyEndingSoon(view) ? 'warning' : 'success';
 }
 
 function DoorPanel({
@@ -241,6 +267,7 @@ function DoorPanel({
   onCancel: () => void;
 }) {
   const t = useTranslations('attendance.desk');
+  const tc = useTranslations('common');
   const canSell = useCanAct('sales', 'subscriptions.manage');
   const canPay = useCanAct('payments', 'payments.record');
   const checkIn = useCheckIn();
@@ -296,7 +323,12 @@ function DoorPanel({
           {/* everything worth knowing (e.g. owes + outside hours), not only the deciding reason */}
           <div className="flex flex-wrap gap-1.5">
             {(view.issues.length ? view.issues : [view.status]).map((issue) => (
-              <DoorStatusBadge key={issue} status={issue} className="bg-background/70" />
+              // "Expiring soon" keeps its gold on the green panel, so it stands out as a heads-up
+              <DoorStatusBadge
+                key={issue}
+                status={issue}
+                className={issue === 'EXPIRING_SOON' && kind === 'success' ? undefined : 'bg-background/70'}
+              />
             ))}
           </div>
         </div>
@@ -308,7 +340,7 @@ function DoorPanel({
       <p className="flex items-start gap-2 text-title">
         <Icon className="mt-0.5 size-5 shrink-0" />
         <span>
-          {view.blocked ? t('blocked') : view.warning ? t('warning') : t('allowed')}
+          {view.blocked ? t('blocked') : kind === 'warning' ? t('warning') : t('allowed')}
           <span className="block text-body font-medium opacity-90">{view.message}</span>
         </span>
       </p>
@@ -389,7 +421,7 @@ function DoorPanel({
           {canSell && view.actions.renew ? (
             <Button asChild size="lg" variant="outline" className="bg-background">
               <Link href={`/members/${view.member.id}/sell`}>
-                <CalendarClock data-icon="inline-start" /> {t('renew')}
+                <CalendarClock data-icon="inline-start" /> {tc(membershipActionKey(m.status))}
               </Link>
             </Button>
           ) : null}

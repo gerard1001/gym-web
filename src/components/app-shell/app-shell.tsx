@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  Building2,
   Check,
+  ChevronDown,
   ChevronsUpDown,
   Lock,
   LogOut,
@@ -42,12 +44,22 @@ import { useAttention } from '@/features/attention/queries';
 import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
 import { useLiveUpdates } from '@/features/live/queries';
 import { initials } from '@/lib/format';
+import { useDeskBranch } from '@/hooks/use-desk-branch';
 import { onScrollActivity } from '@/lib/scroll-activity';
 import { cn } from '@/lib/utils';
 import type { Attention, MeResponse } from '@/shared';
 
-import { MemberFinder } from './member-finder';
+import { AttentionBell } from './attention-bell';
+import { FinderButton } from './member-finder';
 import { MOBILE_PRIMARY, type NavItem, type NavKey, visibleNav } from './nav';
+import {
+  CheckInButton,
+  NewMenu,
+  QuickActionsProvider,
+  QuickSheetButton,
+  useQuickActions,
+  useQuickPermissions,
+} from './quick-actions';
 
 /**
  * The signed-in gym app: dark sidebar on large screens; top bar + bottom navigation on phones,
@@ -64,37 +76,101 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const groups = visibleNav(me.permissions, me.gymPlan);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex print:hidden">
-        <div className="px-4 pt-5 pb-3">
-          <Link href="/dashboard" aria-label="GymPin home">
-            <Logo variant="inverse" />
-          </Link>
-        </div>
-        <div className="space-y-2 px-3 pb-2">
-          <GymSwitcher me={me} />
-          <MemberFinder />
-        </div>
-        <SidebarNav groups={groups} className="scroll-subtle flex-1 overflow-y-auto px-3 py-2" />
-        <div className="border-t border-sidebar-border p-3">
-          <UserMenu me={me} side="right" align="end" />
-        </div>
-      </aside>
-
-      <div className="flex min-h-dvh min-w-0 flex-col">
-        <MobileTopBar me={me} />
-        <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
-          <div className="mx-auto w-full max-w-6xl">
-            <PlannedStopBanner />
-            <PlanBanner />
-            <PausedHere />
-            {children}
+    <QuickActionsProvider>
+      <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
+        <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex print:hidden">
+          <div className="px-4 pt-5 pb-3">
+            <Link href="/dashboard" aria-label="GymPin home">
+              <Logo variant="inverse" />
+            </Link>
           </div>
-        </main>
-      </div>
+          <div className="px-3 pb-2">
+            <GymSwitcher me={me} />
+          </div>
+          <SidebarNav groups={groups} className="scroll-subtle flex-1 overflow-y-auto px-3 py-2" />
+        </aside>
 
-      <MobileBottomNav groups={groups} />
-    </div>
+        <div className="flex min-h-dvh min-w-0 flex-col">
+          <TopBar me={me} />
+          <MobileTopBar me={me} />
+          <main data-shell-main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
+            <div className="mx-auto w-full max-w-6xl">
+              <PlannedStopBanner />
+              <PlanBanner />
+              <PausedHere />
+              {children}
+            </div>
+          </main>
+        </div>
+
+        <MobileBottomNav groups={groups} />
+      </div>
+    </QuickActionsProvider>
+  );
+}
+
+/* ─── Top bars ────────────────────────────────────────────────────────────── */
+
+/**
+ * Desktop: search on the left; on the right what gets done most (check in, + New), what waits
+ * (the bell), which branch this desk is at, and the account menu. Pages stay in the sidebar.
+ */
+function TopBar({ me }: { me: MeResponse }) {
+  const { find } = useQuickActions();
+  return (
+    <header className="sticky top-0 z-30 hidden h-16 items-center gap-2.5 border-b bg-card/95 px-6 backdrop-blur-md lg:flex xl:px-10 print:hidden">
+      <div className="min-w-0 flex-1">
+        <FinderButton variant="bar" onOpen={() => find()} />
+      </div>
+      <CheckInButton />
+      <NewMenu />
+      <span className="mx-1 h-7 w-px bg-border" aria-hidden />
+      <AttentionBell />
+      <BranchPicker />
+      <UserMenu me={me} variant="bar" />
+    </header>
+  );
+}
+
+/** Which branch this desk checks in at (only for gyms with several branches). */
+function BranchPicker() {
+  const t = useTranslations('shell');
+  const canCheckIn = useQuickPermissions().checkIn;
+  const { branches, deskBranch, locked, setDeskBranch } = useDeskBranch();
+  if (!canCheckIn || branches.length < 2) return null;
+  const current = branches.find((b) => b.id === deskBranch);
+  const label = (
+    <>
+      <Building2 data-icon="inline-start" className="text-muted-foreground" />
+      <span className="max-w-32 truncate">{current?.name ?? t('pickBranch')}</span>
+    </>
+  );
+  if (locked) {
+    return (
+      <span className="flex h-control items-center gap-2 rounded-lg border px-3 text-sm font-semibold">
+        {label}
+      </span>
+    );
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" aria-label={t('deskBranch')}>
+          {label}
+          <ChevronDown data-icon="inline-end" className="text-muted-foreground" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>{t('deskBranch')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={deskBranch ?? ''} onValueChange={setDeskBranch}>
+          {branches.map((b) => (
+            <DropdownMenuRadioItem key={b.id} value={b.id}>
+              {b.name}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -217,14 +293,16 @@ function NavLink({
 }
 
 function MobileTopBar({ me }: { me: MeResponse }) {
+  const { find } = useQuickActions();
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden print:hidden">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-background/90 px-4 backdrop-blur-md lg:hidden print:hidden">
       <Link href="/dashboard" aria-label="GymPin home">
         <Logo compact />
       </Link>
-      <p className="min-w-0 flex-1 truncate font-bold">{me.tenant?.name}</p>
-      <MemberFinder variant="icon" />
-      <UserMenu me={me} compact align="end" />
+      <p className="ml-2 min-w-0 flex-1 truncate font-bold">{me.tenant?.name}</p>
+      <FinderButton variant="icon" onOpen={() => find()} />
+      <AttentionBell className="size-11" />
+      <UserMenu me={me} variant="icon" />
     </header>
   );
 }
@@ -242,9 +320,9 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
   return (
     <nav
       aria-label={t('mainNav')}
-      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md short:hidden lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden print:hidden short:hidden"
     >
-      {primary.map((item) => {
+      {primary.flatMap((item, i) => {
         const Icon = item.icon;
         const active = isActive(item.href);
         const inner = (
@@ -257,20 +335,25 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
           </>
         );
         const cls = 'flex h-16 flex-col items-center justify-center gap-1';
-        return item.href ? (
-          <Link
-            key={item.key}
-            href={item.href}
-            aria-current={active ? 'page' : undefined}
-            className={cn(cls, active ? 'text-link' : 'text-muted-foreground')}
-          >
-            {inner}
-          </Link>
-        ) : (
-          <span key={item.key} aria-disabled className={cn(cls, 'text-muted-foreground/50')}>
-            {inner}
-          </span>
-        );
+        // the + sits in the middle, after the first two
+        const plus = i === 2 ? [<QuickSheetButton key="plus" />] : [];
+        return [
+          ...plus,
+          item.href ? (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(cls, active ? 'text-link' : 'text-muted-foreground')}
+            >
+              {inner}
+            </Link>
+          ) : (
+            <span key={item.key} aria-disabled className={cn(cls, 'text-muted-foreground/50')}>
+              {inner}
+            </span>
+          ),
+        ];
       })}
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetTrigger asChild>
@@ -371,17 +454,8 @@ function GymSwitcher({ me }: { me: MeResponse }) {
   );
 }
 
-function UserMenu({
-  me,
-  compact = false,
-  side = 'bottom',
-  align = 'end',
-}: {
-  me: MeResponse;
-  compact?: boolean;
-  side?: 'right' | 'bottom';
-  align?: 'start' | 'end';
-}) {
+/** The account menu: avatar (phones) or avatar with a chevron (desktop top bar). */
+function UserMenu({ me, variant }: { me: MeResponse; variant: 'icon' | 'bar' }) {
   const t = useTranslations('shell');
   const tc = useTranslations('common');
   const router = useRouter();
@@ -407,25 +481,18 @@ function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        {compact ? (
-          <Button variant="ghost" size="icon" className="rounded-full" aria-label={t('account')}>
+        {variant === 'icon' ? (
+          <Button variant="ghost" size="icon" className="size-11 rounded-full" aria-label={t('account')}>
             {avatar}
           </Button>
         ) : (
-          <button
-            type="button"
-            className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-          >
+          <Button variant="ghost" className="gap-1 rounded-full px-1" aria-label={t('account')}>
             {avatar}
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold text-white">{me.user.fullName}</span>
-              <span className="block truncate text-xs text-sidebar-foreground/60">{me.user.email}</span>
-            </span>
-            <ChevronsUpDown className="size-4 text-sidebar-foreground/60" />
-          </button>
+            <ChevronDown className="text-muted-foreground" />
+          </Button>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side={side} align={align} className="w-60">
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="font-normal">
           <span className="block truncate font-bold">{me.user.fullName}</span>
           <span className="block truncate text-xs text-muted-foreground">{me.user.email}</span>

@@ -7,6 +7,8 @@
 /* A short screen: on phones, mostly the keyboard being up (the page shrinks with it, see
    interactiveWidget in app/layout.tsx). Bottom sheets go full height, bottom bars step aside. */
 @custom-variant short (@media (max-height: 30rem));
+/* Small phones (≤ 440px): one padding instead of two, so form fields get the width. */
+@custom-variant compact (@media (max-width: 27.5rem));
 
 /*
  * ─── Semantic tokens ────────────────────────────────────────────────────────────
@@ -198,6 +200,35 @@
   --text-overline--line-height: 1.4;
   --text-overline--letter-spacing: 0.08em;
   --text-overline--font-weight: 700;
+
+  /* Public site motion. Every use goes through `motion-safe:`, so reduced-motion visitors get none. */
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 /* One height for every control (buttons, inputs, selects) so they line up in a row.
@@ -465,5 +496,55 @@
   -webkit-overflow-scrolling: touch;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/*
+ * Browser autofill (Chrome/Safari) paints its own pale-blue box on the <input> itself, square,
+ * over rounded fields and input groups (password + eye button). Keep our own background and
+ * text colour instead: the paint is delayed so long it never shows.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition:
+    background-color 100000s 0s,
+    color 100000s 0s;
+}
+
+/*
+ * Small phones (≤ 440px): page cards run edge to edge, with lines above and below instead of a
+ * floating rounded box, and the same 16px inside as the page's own padding. A field then sits
+ * inside one padding, not the page's plus the card's. Only cards in the app's page flow:
+ * not cards inside cards, nor cards side by side in a grid (stat tiles), nor dialogs/sheets.
+ */
+@media (max-width: 27.5rem) {
+  [data-shell-main]
+    [data-slot='card']:not([data-slot='card'] [data-slot='card']):not(
+      :is(.grid-cols-2, .grid-cols-3, .grid-cols-4, .scroll-row, .flex-row) > *
+    ) {
+    margin-inline: -1rem;
+    border-radius: 0;
+    box-shadow: none;
+    border-block: 1px solid var(--border);
+    --card-spacing: 1rem;
+  }
+}
+
+/*
+ * Public site: a section fades up as it scrolls into view (browsers with scroll-driven
+ * animations; elsewhere, and with reduced motion, it is simply there).
+ */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
   }
 }

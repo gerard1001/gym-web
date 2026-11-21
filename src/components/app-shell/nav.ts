@@ -111,8 +111,11 @@ export const NAV: NavGroup[] = [
   },
 ];
 
-/** Bottom bar on phones: the front desk's most used places; the rest live under "More". */
-export const MOBILE_PRIMARY: NavKey[] = ['dashboard', 'members', 'attendance', 'payments'];
+/**
+ * Bottom bar on phones: the most used places, with the + (check in, take a payment, …) in the
+ * middle after the first two; the rest live under "More".
+ */
+export const MOBILE_PRIMARY: NavKey[] = ['dashboard', 'members', 'payments'];
 
 export function visibleNav(
   permissions: readonly Permission[],

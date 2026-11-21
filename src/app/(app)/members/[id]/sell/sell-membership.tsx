@@ -2,7 +2,7 @@
 
 import { createParser, useQueryState } from 'nuqs';
 
-import { ArrowLeft, Info, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Info, TriangleAlert, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -46,6 +46,7 @@ import { useSalePreview, useSellMembership } from '@/features/subscriptions/quer
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDate, formatMoney } from '@/lib/format';
+import { membershipActionKey } from '@/lib/membership-action';
 import { cn } from '@/lib/utils';
 import {
   type MemberDetail,
@@ -151,6 +152,9 @@ const parseAsIsoDate = createParser({
 
 function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
   const t = useTranslations('sell');
+  const tc = useTranslations('common');
+  // "Renew membership" for someone who has had one, else "Add membership"
+  const action = membershipActionKey(member.membership.status);
   const router = useRouter();
   const canOverride = useCan('subscriptions.override_price');
   const canAdjust = useCan('subscriptions.adjust');
@@ -232,7 +236,7 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
           <ArrowLeft data-icon="inline-start" /> {member.fullName}
         </Link>
       </Button>
-      <PageHeader title={t('title')} description={t('subtitle', { name: member.fullName })} />
+      <PageHeader title={tc(action)} description={t('subtitle', { name: member.fullName })} />
       <PaymentWaitingWarning
         member={member}
         currency={member.subscriptions[0]?.currency ?? 'RWF'}
@@ -491,27 +495,44 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
               <CardContent>
                 <FieldGroup>
                   {hasCredit ? (
-                    <Field orientation="horizontal">
-                      <FieldContent>
-                        <FieldLabel htmlFor="useCredit">
+                    // money the payer already has with the gym: hard to miss, so it gets used
+                    <label
+                      htmlFor="useCredit"
+                      className={cn(
+                        'flex cursor-pointer items-start gap-3 rounded-2xl bg-success-soft p-4 text-success-soft-foreground ring-1 ring-success/25 transition',
+                        state.useCredit && 'ring-2 ring-success',
+                      )}
+                    >
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-background/70">
+                        <Wallet className="size-5.5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-caption font-bold tracking-wide uppercase">
                           {p?.billingAccount
-                            ? t('useCreditAccount', {
-                                name: p.billingAccount.name,
-                                amount: formatMoney(credit.available, currency),
-                              })
-                            : t('useCredit', { amount: formatMoney(credit.available, currency) })}
-                        </FieldLabel>
-                        {state.useCredit ? <CreditSplit credit={credit} currency={currency} /> : null}
-                      </FieldContent>
+                            ? t('creditTitleAccount', { name: p.billingAccount.name })
+                            : t('creditTitle')}
+                        </span>
+                        <span className="block text-h3 font-extrabold tabular-nums">
+                          {t('creditAvailable', { amount: formatMoney(credit.available, currency) })}
+                        </span>
+                        <span className="mt-0.5 block text-body text-foreground">
+                          {state.useCredit ? (
+                            <CreditSplit credit={credit} currency={currency} />
+                          ) : (
+                            t('creditHint')
+                          )}
+                        </span>
+                      </span>
                       <Switch
                         id="useCredit"
+                        className="mt-1"
                         checked={state.useCredit}
                         onCheckedChange={(v) => {
                           set('useCredit', v);
                           set('amount', null); // follow the new amount due
                         }}
                       />
-                    </Field>
+                    </label>
                   ) : null}
                   <Field orientation="horizontal">
                     <FieldContent>
@@ -589,7 +610,8 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
             loading={sell.isPending}
             onClick={() => void submit()}
           >
-            {paying ? t('submitAndPay') : t('submit')}
+            {tc(action)}
+            {paying ? ' ·' : null}
             {paying ? <Money amount={amount} currency={currency} /> : null}
           </Button>
         </div>
@@ -696,14 +718,14 @@ function CreditSplit({ credit, currency }: { credit: SaleCreditOutlook; currency
   const t = useTranslations('sell');
   const m = (v: number) => formatMoney(v, currency);
   return (
-    <FieldDescription>
+    <span>
       {credit.toAlreadyOwed > 0
         ? credit.toThis > 0
           ? t('creditSplitBoth', { owed: m(credit.toAlreadyOwed), this: m(credit.toThis) })
           : t('creditSplitOwedOnly', { owed: m(credit.toAlreadyOwed) })
         : t('creditSplitThis', { this: m(credit.toThis) })}
       {credit.left > 0 ? ` ${t('creditLeft', { left: m(credit.left) })}` : null}
-    </FieldDescription>
+    </span>
   );
 }
 

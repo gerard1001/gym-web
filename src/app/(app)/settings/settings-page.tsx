@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ImageIcon, Trash2, Upload } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Controller, type FieldValues, type UseFormReturn, useForm, useWatch } from 'react-hook-form';
@@ -9,6 +10,9 @@ import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
+import { isConfigured, toDays } from '@/components/opening-hours/hours';
+import { OpeningHoursEditor, useHoursSummary } from '@/components/opening-hours/opening-hours-editor';
+import { useSaveHours } from '@/components/opening-hours/use-save-hours';
 import { LocationPicker } from '@/components/map';
 import { PageHeader } from '@/components/page-header';
 import { PhoneInput } from '@/components/phone-input';
@@ -28,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { useBranches } from '@/features/branches/queries';
 import { useTenantImages, useTenantSettings, useUpdateTenant } from '@/features/tenant/queries';
 import { errorMessage } from '@/lib/api/errors';
 import { formatPhone } from '@/lib/format';
@@ -59,6 +64,7 @@ export function SettingsPage() {
       ) : (
         <>
           <GeneralCard settings={settings} />
+          <OpeningHoursCard />
           <DoorCard settings={settings} />
           <PaymentDetailsCard settings={settings} />
           <MessagingCard settings={settings} />
@@ -458,13 +464,74 @@ function ImageSlot({
   );
 }
 
+/* ─── Opening hours ───────────────────────────────────────────────────────── */
+
+/**
+ * The weekly schedule check-in and the public page both use. One branch (most gyms): edit it
+ * here. Several: each branch's summary with a link to edit it on the Branches page.
+ */
+function OpeningHoursCard() {
+  const t = useTranslations('openingHours');
+  const { data: branches, isPending } = useBranches();
+  const { save, saving } = useSaveHours();
+  const summary = useHoursSummary();
+  const active = (branches ?? []).filter((b) => b.status === 'ACTIVE');
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('body')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isPending ? (
+          <Skeleton className="h-16" />
+        ) : active.length === 1 ? (
+          <OpeningHoursEditor
+            hours={active[0]!.hours}
+            saving={saving}
+            onSave={(days) =>
+              save(active[0]!.id, days).then(
+                () => toast.success(t('saved')),
+                (err: unknown) => {
+                  toast.error(errorMessage(err));
+                  throw err;
+                },
+              )
+            }
+          />
+        ) : active.length ? (
+          <ul className="divide-y rounded-xl border">
+            {active.map((b) => (
+              <li key={b.id} className="flex items-center gap-3 px-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{b.name}</span>
+                  <span className="block text-caption text-muted-foreground">
+                    {isConfigured(b.hours) ? summary(toDays(b.hours)) : t('notSet')}
+                  </span>
+                </span>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={{ pathname: '/branches', query: { branch: b.id, tab: 'hours', edit: 'true' } }}>
+                    {t('editOnBranches')}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-body text-muted-foreground">{t('noBranches')}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 /* ─── Public page ─────────────────────────────────────────────────────────── */
 
 const publicSchema = updateTenantSchema.pick({
   isListed: true,
   tagline: true,
   description: true,
-  openingHours: true,
   showPricesPublicly: true,
   city: true,
   district: true,
@@ -483,7 +550,6 @@ function PublicCard({ settings: s }: { settings: TenantSettings }) {
       isListed: s.isListed,
       tagline: s.tagline ?? '',
       description: s.description ?? '',
-      openingHours: s.openingHours ?? '',
       showPricesPublicly: s.showPricesPublicly,
       city: s.city ?? '',
       district: s.district ?? '',
@@ -535,10 +601,6 @@ function PublicCard({ settings: s }: { settings: TenantSettings }) {
             <Field>
               <FieldLabel htmlFor="p-description">{t('description')}</FieldLabel>
               <Textarea id="p-description" rows={4} {...register('description')} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="p-hours">{t('openingHours')}</FieldLabel>
-              <Input id="p-hours" placeholder={t('openingHoursPlaceholder')} {...register('openingHours')} />
             </Field>
             {toggle('showPricesPublicly', t('showPrices'))}
             <div className="grid gap-5 sm:grid-cols-3">

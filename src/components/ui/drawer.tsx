@@ -4,8 +4,13 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
-function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+/**
+ * `repositionInputs` off: the page itself shrinks with the phone keyboard (interactiveWidget in
+ * app/layout.tsx). vaul's own resizing on top of that left sheets stuck short on Android after
+ * the keyboard closed.
+ */
+function Drawer({ repositionInputs = false, ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
+  return <DrawerPrimitive.Root data-slot="drawer" repositionInputs={repositionInputs} {...props} />;
 }
 
 function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {

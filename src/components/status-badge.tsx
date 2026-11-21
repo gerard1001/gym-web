@@ -94,6 +94,42 @@ function StatusPill({ style, detail, className }: BaseProps & { style: StatusSty
   );
 }
 
+const MARK_TONE: Record<Tone, string> = {
+  success: 'text-success-soft-foreground',
+  warning: 'text-warning-soft-foreground',
+  destructive: 'text-destructive-soft-foreground',
+  info: 'text-info-soft-foreground',
+  upcoming: 'text-upcoming-soft-foreground',
+  neutral: 'text-muted-foreground',
+};
+
+/**
+ * The membership state as small coloured text (icon + word, no pill) for tight rows such as
+ * search results on phones, where a badge would cut the member's name.
+ */
+export function MembershipStatusMark({
+  status,
+  className,
+}: {
+  status: MembershipStatus;
+  className?: string;
+}) {
+  const style = MEMBERSHIP[status];
+  const Icon = style.icon;
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-0.5 text-[0.75rem] font-bold whitespace-nowrap',
+        MARK_TONE[style.tone],
+        className,
+      )}
+    >
+      <Icon className="size-3" aria-hidden strokeWidth={2.75} />
+      {style.label}
+    </span>
+  );
+}
+
 /** A member's membership state. Colour + icon + word, never colour alone. */
 export function MembershipStatusBadge({ status, ...props }: BaseProps & { status: MembershipStatus }) {
   return <StatusPill style={MEMBERSHIP[status]} {...props} />;
