@@ -467,3 +467,20 @@
     display: none;
   }
 }
+
+/*
+ * Browser autofill (Chrome/Safari) paints its own pale-blue box on the <input> itself, square,
+ * over rounded fields and input groups (password + eye button). Keep our own background and
+ * text colour instead: the paint is delayed so long it never shows.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition:
+    background-color 100000s 0s,
+    color 100000s 0s;
+}

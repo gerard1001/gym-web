@@ -158,7 +158,8 @@ export function CheckInDesk({
                         {m.memberNumber} · {formatPhone(m.phone)}
                       </span>
                     </span>
-                    <MembershipStatusBadge status={m.membership.status} className="hidden sm:inline-flex" />
+                    {/* status before tapping: active, ending soon, expired… (phones too) */}
+                    <MembershipStatusBadge status={m.membership.status} className="shrink-0" />
                   </button>
                 </li>
               ))

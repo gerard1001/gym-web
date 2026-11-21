@@ -208,10 +208,7 @@ export function FinderDialog({
                     ) : null}
                     <MembershipStatusBadge
                       status={m.membership.status}
-                      className={cn(
-                        'hidden sm:inline-flex',
-                        intent === 'open' && 'sm:group-data-[selected=true]:hidden',
-                      )}
+                      className={cn('shrink-0', intent === 'open' && 'sm:group-data-[selected=true]:hidden')}
                     />
                   </CommandItem>
                 );

@@ -32,15 +32,20 @@ export function MessagingCard({ settings }: { settings: TenantSettings }) {
   const [body, setBody] = useState('');
 
   const row = (label: string, on: boolean, note?: string) => (
-    <li className="flex items-center gap-2 text-body">
+    // icon never shrinks; the note goes on its own line, so phones don't squeeze the label
+    <li className="flex items-start gap-2.5 text-body">
       {on ? (
-        <CircleCheck className="size-4 text-success" />
+        <CircleCheck className="mt-0.5 size-4.5 shrink-0 text-success" />
       ) : (
-        <CircleDashed className="size-4 text-muted-foreground" />
+        <CircleDashed className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" />
       )}
-      <span className="font-semibold">{label}</span>
-      <span className="text-muted-foreground">{on ? t('on') : t('off')}</span>
-      {note ? <span className="text-caption text-muted-foreground">· {note}</span> : null}
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-semibold">{label}</span>
+          <span className="text-muted-foreground">{on ? t('on') : t('off')}</span>
+        </span>
+        {note ? <span className="block text-caption text-muted-foreground">{note}</span> : null}
+      </span>
     </li>
   );
 
@@ -55,7 +60,7 @@ export function MessagingCard({ settings }: { settings: TenantSettings }) {
           <Skeleton className="h-24" />
         ) : (
           <>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2.5">
               {row(
                 'WhatsApp',
                 status.channels.WHATSAPP.enabled,
