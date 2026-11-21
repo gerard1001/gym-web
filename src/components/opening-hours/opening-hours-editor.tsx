@@ -2,7 +2,7 @@
 
 import { Clock, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,6 +18,7 @@ import {
   invalidDays,
   isConfigured,
   summarize,
+  summaryParts,
   toDays,
   weekdaysMatch,
 } from './hours';
@@ -54,7 +55,6 @@ export function OpeningHoursEditor({
   startEditing?: boolean;
 }) {
   const t = useTranslations('openingHours');
-  const summary = useHoursSummary();
   const configured = isConfigured(hours);
   const [editing, setEditing] = useState(!configured || startEditing);
   const [days, setDays] = useState<DayHours[]>(() => toDays(hours));
@@ -97,10 +97,25 @@ export function OpeningHoursEditor({
   };
 
   if (!editing) {
+    const parts = summaryParts(toDays(hours), {
+      day: (d) => t(`short.d${d as 0 | 1 | 2 | 3 | 4 | 5 | 6}`),
+      closed: t('closed'),
+      allDay: t('presets.allDay'),
+    });
+    // one line per run of days: days on the left, hours on the right, never broken mid-time
     return (
       <div className="flex items-start gap-3 rounded-xl bg-muted/50 p-3">
-        <Clock className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" />
-        <p className="min-w-0 flex-1 text-body font-semibold">{summary(toDays(hours))}</p>
+        <Clock className="mt-1 size-4.5 shrink-0 text-muted-foreground" />
+        <dl className="grid min-w-0 flex-1 grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
+          {parts.map((p) => (
+            <Fragment key={p.days}>
+              <dt className="font-semibold whitespace-nowrap">{p.days}</dt>
+              <dd className={cn('tabular-nums', p.closed ? 'text-muted-foreground' : 'font-medium')}>
+                {p.hours}
+              </dd>
+            </Fragment>
+          ))}
+        </dl>
         <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
           <Pencil data-icon="inline-start" /> {t('edit')}
         </Button>

@@ -36,28 +36,35 @@ export function weekdaysMatch(days: DayHours[]): boolean {
   return wd.every((d) => same(d, wd[0]!));
 }
 
-/**
- * "Mon–Fri 05:30–22:00 · Sat 07:00–20:00 · Sun closed": runs of days with the same hours,
- * Monday first. `day(n)` gives the short day name.
- */
-export function summarize(
+type SummaryLabels = { day: (dow: number) => string; closed: string; allDay: string };
+
+/** Runs of days with the same hours, Monday first: [{ days: "Mon–Fri", hours: "05:30–22:00" }…]. */
+export function summaryParts(
   days: DayHours[],
-  labels: { day: (dow: number) => string; closed: string; allDay: string },
-): string {
-  const parts: string[] = [];
+  labels: SummaryLabels,
+): { days: string; hours: string; closed: boolean }[] {
+  const parts: { days: string; hours: string; closed: boolean }[] = [];
   let i = 0;
   while (i < days.length) {
     let j = i;
     while (j + 1 < days.length && same(days[j + 1]!, days[i]!)) j++;
     const from = labels.day(days[i]!.dayOfWeek);
-    const range = j > i ? `${from}–${labels.day(days[j]!.dayOfWeek)}` : from;
     const d = days[i]!;
-    parts.push(
-      `${range} ${d.isClosed ? labels.closed : isAllDay(d) ? labels.allDay : `${d.opensAt}–${d.closesAt}`}`,
-    );
+    parts.push({
+      days: j > i ? `${from}–${labels.day(days[j]!.dayOfWeek)}` : from,
+      hours: d.isClosed ? labels.closed : isAllDay(d) ? labels.allDay : `${d.opensAt}–${d.closesAt}`,
+      closed: d.isClosed,
+    });
     i = j + 1;
   }
-  return parts.join(' · ');
+  return parts;
+}
+
+/** "Mon–Fri 05:30–22:00 · Sat 07:00–20:00 · Sun closed" (one line, for the public page). */
+export function summarize(days: DayHours[], labels: SummaryLabels): string {
+  return summaryParts(days, labels)
+    .map((p) => `${p.days} ${p.hours}`)
+    .join(' · ');
 }
 
 /** Times in the pickers: every 30 minutes, plus 23:59 (end of day). */
