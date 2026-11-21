@@ -66,7 +66,7 @@ export function ContactForm() {
         <CardContent>
           <form onSubmit={submit} noValidate>
             <FieldGroup>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field data-invalid={!!errors.name}>
                   <FieldLabel htmlFor="c-name">{t('name')}</FieldLabel>
                   <Input id="c-name" autoComplete="name" {...register('name')} />

@@ -149,7 +149,7 @@ export function Team({ gym: g }: { gym: PublicGymDetail }) {
       <h2 className="flex items-center gap-2 text-h3">
         <Users className="size-5 text-muted-foreground" /> {t('team')}
       </h2>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {g.trainers.map((tr) => (
           <li key={tr.name} className="flex gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/8">
             {tr.photoUrl ? (

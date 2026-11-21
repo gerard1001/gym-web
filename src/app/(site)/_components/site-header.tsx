@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 
 import { Logo } from '@/components/brand/logo';
 import { ThemeMenu } from '@/components/theme-menu';
@@ -9,6 +10,7 @@ import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 import { ScrollHeader } from './scroll-header';
+import { SiteMenu } from './site-menu';
 
 /** Public site top bar. `dark` on the home page, where it floats over the hero below it. */
 export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
@@ -24,16 +26,16 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
         <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/gyms">{t('findGym')}</Link>
         </Button>
+        <Button asChild variant="ghost" size="sm" className={ghost}>
+          <Link href="/#for-gyms">{t('owners')}</Link>
+        </Button>
         <PricingLink className={ghost} label={t('pricing')} />
         <Button asChild variant="ghost" size="sm" className={ghost}>
           <Link href="/contact">{t('contact')}</Link>
         </Button>
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        <ThemeMenu className={ghost} />
-        <Button asChild variant="ghost" size="sm" className={cn('md:hidden', ghost)}>
-          <Link href="/gyms">{t('findGym')}</Link>
-        </Button>
+        <ThemeMenu className={cn('max-md:hidden', ghost)} />
         <Button
           asChild
           variant="outline"
@@ -47,6 +49,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
         <Button asChild variant="pop" size="sm" className="hidden sm:inline-flex">
           <Link href="/register">{t('listGym')}</Link>
         </Button>
+        <MobileMenu className={cn('-mr-2', ghost)} />
       </div>
     </div>
   );
@@ -66,5 +69,32 @@ async function PricingLink({ className, label }: { className?: string; label: st
     <Button asChild variant="ghost" size="sm" className={className}>
       <Link href="/pricing">{label}</Link>
     </Button>
+  );
+}
+
+/** The phone menu (☰): every page of the site with a one-line hint. */
+async function MobileMenu({ className }: { className?: string }) {
+  const [t, plans] = await Promise.all([getTranslations('site.nav'), getPublicSaasPlans()]);
+  return (
+    <SiteMenu
+      className={className}
+      labels={{
+        open: t('menu'),
+        close: t('closeMenu'),
+        title: t('label'),
+        hint: t('menuHint'),
+        signIn: t('signIn'),
+        listGym: t('listGym'),
+      }}
+      items={[
+        { href: '/gyms', label: t('findGym'), hint: t('findGymHint') },
+        { href: '/gyms?near=me', label: t('nearMe'), hint: t('nearMeHint') },
+        { href: '/#for-gyms', label: t('owners'), hint: t('ownersHint') },
+        ...(plans?.length
+          ? [{ href: '/pricing' as const, label: t('pricing'), hint: t('pricingHint') }]
+          : []),
+        { href: '/contact', label: t('contact'), hint: t('contactHint') },
+      ]}
+    />
   );
 }

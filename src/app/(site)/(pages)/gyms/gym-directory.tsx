@@ -233,7 +233,7 @@ export function GymDirectory({ cities }: { cities: string[] }) {
       ) : (
         <ul
           className={cn(
-            'grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3',
+            'grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3',
             isFetching && 'opacity-60',
           )}
         >

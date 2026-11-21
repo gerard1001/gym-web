@@ -45,7 +45,17 @@
       "contact": "Contact",
       "signIn": "Sign in",
       "listGym": "List your gym",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "owners": "For gym owners",
+      "menu": "Open menu",
+      "closeMenu": "Close menu",
+      "menuHint": "Pages of the GymPin website",
+      "findGymHint": "Search by name, area or city",
+      "nearMe": "Gyms near me",
+      "nearMeHint": "The closest gyms, by distance",
+      "ownersHint": "Run your gym on GymPin and get listed here",
+      "pricingHint": "What GymPin costs a gym",
+      "contactHint": "Questions? Write to the GymPin team"
     },
     "footer": {
       "about": "GymPin helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
@@ -61,7 +71,7 @@
     "home": {
       "eyebrow": "Gyms in Rwanda",
       "title": "Find a gym near you.",
-      "body": "Compare gyms, their plans and prices, and see how to get there.",
+      "body": "See prices, opening hours and classes, then walk in or call the gym. Every listing comes straight from the gym.",
       "searchLabel": "Search gyms",
       "searchPlaceholder": "Gym name, area or city",
       "search": "Search",
@@ -95,6 +105,46 @@
             "body": "Money in, expenses out, by month, branch and plan."
           }
         }
+      },
+      "trainEyebrow": "Start with what you love",
+      "trainTitle": "What do you want to train?",
+      "activities": {
+        "strength": "Strength",
+        "cardio": "Cardio",
+        "yoga": "Yoga",
+        "boxing": "Boxing",
+        "hiit": "HIIT",
+        "swimming": "Swimming",
+        "dance": "Dance",
+        "cycling": "Cycling"
+      },
+      "featuredEyebrow": "Explore",
+      "howTitle": "From search to your first workout",
+      "how": {
+        "find": {
+          "title": "Find",
+          "body": "Search by area, or let GymPin find the gyms closest to you."
+        },
+        "compare": {
+          "title": "Compare",
+          "body": "Plans, prices, opening hours, classes and photos, straight from each gym."
+        },
+        "join": {
+          "title": "Join",
+          "body": "Walk in, WhatsApp the gym or call. Pay cash or mobile money at the desk."
+        }
+      },
+      "cards": {
+        "gymLabel": "On GymPin",
+        "gymSample": "Your next gym",
+        "placeSample": "Kigali",
+        "from": "From {price}",
+        "plansOnline": "Plans online",
+        "pricesShown": "Prices shown",
+        "momoTitle": "Pay with mobile money",
+        "momoBody": "MoMo and Airtel Money at most gyms.",
+        "qrTitle": "Check in with your QR card",
+        "qrBody": "Show your phone at the door."
       }
     },
     "card": {
@@ -207,7 +257,27 @@
       },
       "whatsapp": "WhatsApp",
       "whatsappText": "Hello {gym}, I found you on GymPin. ",
-      "readMore": "Read more"
+      "readMore": "Read more",
+      "tabs": {
+        "overview": "Overview",
+        "prices": "Prices",
+        "classes": "Classes",
+        "branches": "Branches",
+        "location": "Location",
+        "coaches": "Coaches",
+        "news": "News & events",
+        "photos": "Photos"
+      },
+      "sections": "Sections of the gym page",
+      "allPlans": "All {count} plans",
+      "fullTimetable": "Full timetable",
+      "branchesAndMap": "Branches & map",
+      "allNews": "All news & events",
+      "hours": "Opening hours",
+      "whatsappChat": "Chat on WhatsApp",
+      "fromPrice": "From {price}",
+      "fromCaption": "Plans from",
+      "seePlans": "See plans & join"
     },
     "contact": {
       "title": "Contact us",
