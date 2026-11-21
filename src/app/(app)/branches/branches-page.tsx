@@ -2,6 +2,7 @@
 
 import { Building2, Clock, MapPin, Plus, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { parseAsBoolean, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/page-header';
@@ -29,8 +30,18 @@ export function BranchesPage() {
   const t = useTranslations('branches');
   const [showInactive, setShowInactive] = useState(false);
   const { data: branches, isPending } = useBranches(showInactive);
-  // null = closed; 'new' = creating; otherwise the branch id
-  const [open, setOpen] = useState<string | null>(null);
+  // ?branch= null = closed; 'new' = creating; otherwise the branch id. ?tab= and ?edit= let other
+  // pages open a branch on a tab (Settings → Opening hours → Edit opens its hours, editing).
+  const [params, setParams] = useQueryStates(
+    {
+      branch: parseAsString,
+      tab: parseAsStringLiteral(['details', 'hours', 'closures'] as const),
+      edit: parseAsBoolean,
+    },
+    { history: 'replace' },
+  );
+  const open = params.branch;
+  const setOpen = (branch: string | null) => void setParams({ branch, tab: null, edit: null });
 
   return (
     <div className="space-y-6">
@@ -78,7 +89,13 @@ export function BranchesPage() {
         </div>
       )}
 
-      <BranchSheet branchId={open} onClose={() => setOpen(null)} />
+      <BranchSheet
+        key={open ?? ''}
+        branchId={open}
+        tab={params.tab ?? 'details'}
+        editHours={!!params.edit}
+        onClose={() => setOpen(null)}
+      />
     </div>
   );
 }

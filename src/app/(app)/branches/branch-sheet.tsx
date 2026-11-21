@@ -33,7 +33,20 @@ import { applyServerErrors } from '@/lib/forms';
 import { type BranchDetail, branchSchema } from '@/shared';
 
 /** Create a branch (`branchId === 'new'`), or manage one: details, weekly hours, closures. */
-export function BranchSheet({ branchId, onClose }: { branchId: string | null; onClose: () => void }) {
+export type BranchTab = 'details' | 'hours' | 'closures';
+
+export function BranchSheet({
+  branchId,
+  onClose,
+  tab = 'details',
+  editHours = false,
+}: {
+  branchId: string | null;
+  onClose: () => void;
+  /** The tab it opens on, and whether the hours open in edit mode (from Settings → Edit). */
+  tab?: BranchTab;
+  editHours?: boolean;
+}) {
   const t = useTranslations('branches');
   const isNew = branchId === 'new';
   const { data: branch, isPending } = useBranch(isNew ? null : branchId);
@@ -50,7 +63,7 @@ export function BranchSheet({ branchId, onClose }: { branchId: string | null; on
           ) : isPending || !branch ? (
             <Skeleton className="h-96 rounded-xl" />
           ) : (
-            <Tabs defaultValue="details">
+            <Tabs defaultValue={tab}>
               <TabsList>
                 <TabsTrigger value="details">{t('tabs.details')}</TabsTrigger>
                 <TabsTrigger value="hours">{t('tabs.hours')}</TabsTrigger>
@@ -60,7 +73,7 @@ export function BranchSheet({ branchId, onClose }: { branchId: string | null; on
                 <DetailsForm key={branch.id} branch={branch} />
               </TabsContent>
               <TabsContent value="hours" className="pt-4">
-                <HoursForm key={branch.id} branch={branch} />
+                <HoursForm key={branch.id} branch={branch} startEditing={editHours} />
               </TabsContent>
               <TabsContent value="closures" className="pt-4">
                 <Closures branch={branch} />
@@ -187,12 +200,13 @@ function DetailsForm({ branch, onDone }: { branch?: BranchDetail; onDone?: () =>
 
 /* ─── Weekly hours ──────────────────────────────────────────────────────────── */
 
-function HoursForm({ branch }: { branch: BranchDetail }) {
+function HoursForm({ branch, startEditing }: { branch: BranchDetail; startEditing?: boolean }) {
   const t = useTranslations('branches');
   const { save, saving } = useSaveHours();
   return (
     <OpeningHoursEditor
       hours={branch.hours}
+      startEditing={startEditing}
       saving={saving}
       onSave={(days) =>
         save(branch.id, days).then(

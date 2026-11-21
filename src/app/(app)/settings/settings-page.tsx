@@ -511,7 +511,9 @@ function OpeningHoursCard() {
                   </span>
                 </span>
                 <Button asChild variant="outline" size="sm">
-                  <Link href="/branches">{t('editOnBranches')}</Link>
+                  <Link href={{ pathname: '/branches', query: { branch: b.id, tab: 'hours', edit: 'true' } }}>
+                    {t('editOnBranches')}
+                  </Link>
                 </Button>
               </li>
             ))}

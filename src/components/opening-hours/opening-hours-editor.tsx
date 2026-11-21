@@ -44,16 +44,19 @@ export function OpeningHoursEditor({
   hours,
   saving,
   onSave,
+  startEditing = false,
 }: {
   hours: BranchHoursDay[];
   saving: boolean;
   /** Resolve when saved; reject to stay in the editor. */
   onSave: (days: DayHours[]) => Promise<unknown>;
+  /** Open straight in edit mode (e.g. from Settings → Edit). */
+  startEditing?: boolean;
 }) {
   const t = useTranslations('openingHours');
   const summary = useHoursSummary();
   const configured = isConfigured(hours);
-  const [editing, setEditing] = useState(!configured);
+  const [editing, setEditing] = useState(!configured || startEditing);
   const [days, setDays] = useState<DayHours[]>(() => toDays(hours));
   const [perDay, setPerDay] = useState(() => !weekdaysMatch(toDays(hours)));
   const dayName = (d: number) => t(`long.d${d as 0 | 1 | 2 | 3 | 4 | 5 | 6}`);
@@ -124,22 +127,23 @@ export function OpeningHoursEditor({
           const d = first(row);
           const invalid = row.days.some((x) => bad.has(x));
           return (
-            <li key={row.key} className="space-y-2 px-3 py-3">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            // narrow (phones, side panels): the times go under the day instead of squeezing it
+            <li key={row.key} className="@container space-y-2 px-3 py-3">
+              <div className="flex flex-col gap-2 @min-[26rem]:flex-row @min-[26rem]:items-center @min-[26rem]:gap-3">
                 <label className="flex min-w-0 flex-1 items-center gap-3">
                   <Switch
                     checked={!d.isClosed}
                     onCheckedChange={(open) => setRow(row, { isClosed: !open })}
                   />
                   <span className="min-w-0">
-                    <span className="block font-semibold">{row.label}</span>
+                    <span className="block font-semibold whitespace-nowrap">{row.label}</span>
                     <span className="block text-caption text-muted-foreground">
                       {d.isClosed ? t('closed') : t('open')}
                     </span>
                   </span>
                 </label>
                 {d.isClosed ? null : (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 pl-[3.25rem] *:data-[slot=select-trigger]:flex-1 @min-[26rem]:pl-0 @min-[26rem]:*:data-[slot=select-trigger]:flex-none">
                     <TimePick
                       label={`${row.label} ${t('opens')}`}
                       value={d.opensAt}
