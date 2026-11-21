@@ -1,7 +1,8 @@
 /**
  * MapLibre 6 runs its tile parsing in a web worker that it loads by URL. Bundlers (Turbopack)
  * don't emit that file, so we serve it from /public, versioned so it always matches the
- * installed maplibre-gl. Runs on `pnpm install` (postinstall). Output is git-ignored.
+ * installed maplibre-gl. Runs on `pnpm install` (postinstall) and again before every `pnpm build`:
+ * hosts that restore node_modules from a cache (Vercel) may skip postinstall. Output is git-ignored.
  */
 import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
