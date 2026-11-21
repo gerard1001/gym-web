@@ -24,7 +24,7 @@ import { MemberAvatar } from '@/components/member-avatar';
 import { Money } from '@/components/money';
 import { QrScanner } from '@/components/qr-scanner';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
-import { DoorStatusBadge, MembershipStatusBadge } from '@/components/status-badge';
+import { DoorStatusBadge, MembershipStatusMark } from '@/components/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -154,12 +154,15 @@ export function CheckInDesk({
                     <MemberAvatar name={m.fullName} photoUrl={m.photoUrl} className="size-9" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{m.fullName}</span>
-                      <span className="block truncate text-caption text-muted-foreground tabular-nums">
-                        {m.memberNumber} · {formatPhone(m.phone)}
+                      {/* status before tapping (active, ending soon, expired…), small so the
+                          name keeps the whole width */}
+                      <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground tabular-nums">
+                        <MembershipStatusMark status={m.membership.status} />
+                        <span className="truncate">
+                          · {m.memberNumber} · {formatPhone(m.phone)}
+                        </span>
                       </span>
                     </span>
-                    {/* status before tapping: active, ending soon, expired… (phones too) */}
-                    <MembershipStatusBadge status={m.membership.status} className="shrink-0" />
                   </button>
                 </li>
               ))

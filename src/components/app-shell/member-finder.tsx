@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { MemberAvatar } from '@/components/member-avatar';
-import { MembershipStatusBadge } from '@/components/status-badge';
+import { MembershipStatusBadge, MembershipStatusMark } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -188,7 +188,10 @@ export function FinderDialog({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{m.fullName}</span>
                       <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                        {/* phones: a small status mark here instead of the badge */}
+                        <MembershipStatusMark status={m.membership.status} className="sm:hidden" />
                         <span className="truncate">
+                          <span className="sm:hidden">· </span>
                           {m.memberNumber} · {formatPhone(m.phone)}
                         </span>
                         {owes ? (
@@ -208,7 +211,10 @@ export function FinderDialog({
                     ) : null}
                     <MembershipStatusBadge
                       status={m.membership.status}
-                      className={cn('shrink-0', intent === 'open' && 'sm:group-data-[selected=true]:hidden')}
+                      className={cn(
+                        'hidden shrink-0 sm:inline-flex',
+                        intent === 'open' && 'sm:group-data-[selected=true]:hidden',
+                      )}
                     />
                   </CommandItem>
                 );
