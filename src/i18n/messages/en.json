@@ -188,8 +188,6 @@
       "where": "Where to find us",
       "branches": "{count} branches",
       "facilities": "Facilities & activities",
-      "photos": "Photos",
-      "photoAlt": "{name}, photo {n}",
       "classes": "Classes this week",
       "openClass": "Open",
       "full": "Full",
@@ -274,7 +272,6 @@
       "join": "Join this gym",
       "dayPassFor": "Day pass · {price}",
       "payWith": "Pay with MTN MoMo or Airtel Money",
-      "allPhotos": "All {count} photos",
       "fromPriceRich": "From <b>{price}</b>",
       "distance": {
         "fromYou": "{km} km from you",
@@ -306,6 +303,17 @@
         "contactPlaceholder": "If you'd like an answer",
         "send": "Send report",
         "thanks": "Thanks. GymPin will look into it."
+      },
+      "gallery": {
+        "label": "Photos of {name}",
+        "open": "Open photo {n}",
+        "alt": "{name}, photo {n}",
+        "showAll": "Show all {count} photos",
+        "title": "Photos",
+        "close": "Close",
+        "previous": "Previous photo",
+        "next": "Next photo",
+        "viewerHint": "Swipe, or use the arrow keys, to see the other photos."
       }
     },
     "contact": {
@@ -5070,22 +5078,6 @@
       "d4": "Thursday",
       "d5": "Friday",
       "d6": "Saturday"
-    }
-  },
-  "accentLab": {
-    "button": "Colour",
-    "open": "Try another accent colour",
-    "close": "Close",
-    "title": "Accent colour",
-    "recommended": "recommended",
-    "hint": "Only in this browser, for trying colours. Buttons, links, focus and selected states change.",
-    "names": {
-      "cobalt": "Cobalt",
-      "ink": "Ink (black)",
-      "emerald": "Emerald",
-      "gold": "Gold",
-      "orange": "Orange",
-      "sky": "Sky"
     }
   },
   "listingStatus": {

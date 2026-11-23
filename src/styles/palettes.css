@@ -8,10 +8,8 @@
  *                one colour; the older palettes below give it a second, brighter hue.
  *   --neutral-*  greys: surfaces, borders, body text
  *
- * Default (design-trial-1): the QUIET look: warm off-white ground, near-black ink, white cards and
- * ONE accent. The accent can be swapped with <html data-accent="ink|cobalt|emerald|gold|orange|sky">
- * (the colour switcher in development does this). The earlier palettes stay for comparison with
- * <html data-palette="teal|sun|sky"> on /ui-kit.
+ * Default: the QUIET look: warm off-white ground, near-black ink, white cards and ONE accent,
+ * cobalt. The earlier palettes stay for comparison with <html data-palette="teal|sun|sky"> on /ui-kit.
  */
 
 /* ── Quiet (default): warm neutrals + cobalt ─────────────────────────────── */
@@ -53,68 +51,6 @@
   --pop-800: var(--brand-800);
   --pop-900: var(--brand-900);
   --pop-950: var(--brand-950);
-}
-
-/* Ink: no colour at all, black does the work. */
-:root[data-accent='ink'] {
-  --brand-50: #f4f4f2;
-  --brand-100: #e9eae7;
-  --brand-200: #d5d6d2;
-  --brand-300: #b3b5b2;
-  --brand-400: #d9dbe0;
-  --brand-500: #5e636b;
-  --brand-600: #2a2e36;
-  --brand-700: #12141a;
-  --brand-800: #2a2e36;
-}
-
-:root[data-accent='emerald'] {
-  --brand-50: #ecf8f2;
-  --brand-100: #d2f0e1;
-  --brand-200: #a6e0c4;
-  --brand-300: #6fcba1;
-  --brand-400: #3bb07d;
-  --brand-500: #1f9466;
-  --brand-600: #157a55;
-  --brand-700: #0f6b4a;
-  --brand-800: #0d573d;
-}
-
-/* Gold: the yellow is a fill with dark text; links and focus use the deep gold (readable on white). */
-:root[data-accent='gold'] {
-  --brand-50: #fff9e8;
-  --brand-100: #fdefc2;
-  --brand-200: #fadf8a;
-  --brand-300: #f6cb4a;
-  --brand-400: #f0b820;
-  --brand-500: #d69e07;
-  --brand-600: #b07f00;
-  --brand-700: #8c6400;
-  --brand-800: #6f4f06;
-}
-
-:root[data-accent='orange'] {
-  --brand-50: #fff4ed;
-  --brand-100: #ffe6d4;
-  --brand-200: #ffc9a8;
-  --brand-300: #ffa571;
-  --brand-400: #ff7f3f;
-  --brand-500: #f7631e;
-  --brand-600: #e04e12;
-  --brand-700: #c2410c;
-  --brand-800: #9a3412;
-}
-
-:root[data-accent='sky'] {
-  --brand-50: #eef8fd;
-  --brand-100: #d5eefa;
-  --brand-200: #abdcf4;
-  --brand-300: #74c3ea;
-  --brand-400: #38a6dc;
-  --brand-500: #168ac4;
-  --brand-600: #0b70a3;
-  --brand-700: #075e8a;
-  --brand-800: #0a4e72;
 }
 
 /* ── Teal & Tangerine (the previous default) ──────────────────────────────── */

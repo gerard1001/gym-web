@@ -99,13 +99,6 @@
   --sidebar-ring: var(--brand-500);
 }
 
-/* Gold is a fill with dark text on it; everything else keeps white text on the deep step. */
-:root[data-accent='gold'] {
-  --primary: var(--brand-400);
-  --primary-foreground: var(--neutral-950);
-  --pop-foreground: var(--neutral-950);
-}
-
 .dark {
   color-scheme: dark;
 
@@ -174,16 +167,6 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: color-mix(in oklab, #ffffff 8%, transparent);
   --sidebar-ring: var(--pop-400);
-}
-
-/* Ink in the dark: near-white does the work black does in the light. */
-:root.dark[data-accent='ink'] {
-  --primary: #f2f2f0;
-  --primary-foreground: var(--neutral-950);
-  --sidebar-primary: #f2f2f0;
-  --sidebar-primary-foreground: var(--neutral-950);
-  --ring: var(--neutral-400);
-  --link: #e9eae7;
 }
 
 /* ─── Tailwind theme ─────────────────────────────────────────────────────────── */

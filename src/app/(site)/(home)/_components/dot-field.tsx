@@ -113,7 +113,7 @@ export function DotField({ children, className }: { children: React.ReactNode; c
     ro.observe(host);
     // re-read colours when the accent or dark mode changes
     const mo = new MutationObserver(readColours);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-accent'] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     build();
     const timer = reduce
       ? 0

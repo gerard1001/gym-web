@@ -2,10 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { Inter, Manrope } from 'next/font/google';
 
-import { AccentLab } from '@/components/accent-lab';
 import { Providers } from '@/components/providers/providers';
 import { defaultLocale } from '@/i18n/config';
-import { accentInitScript, sidebarInitScript, themeLabEnabled } from '@/lib/accent';
+import { sidebarInitScript } from '@/lib/init-scripts';
 import { site } from '@/lib/site';
 
 import './globals.css';
@@ -37,13 +36,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // suppressHydrationWarning: next-themes sets the `dark` class before React hydrates.
     <html lang={defaultLocale} className={`${inter.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
-        {/* stored accent colour and sidebar state, applied before first paint */}
-        <script dangerouslySetInnerHTML={{ __html: accentInitScript + sidebarInitScript }} />
+        {/* the sidebar's collapsed state, applied before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
       </head>
       <body className="min-h-dvh">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
-          {themeLabEnabled ? <AccentLab /> : null}
         </NextIntlClientProvider>
       </body>
     </html>

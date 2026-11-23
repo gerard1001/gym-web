@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Bike,
   Car,
+  CarFront,
   Copy,
   CornerUpLeft,
   CornerUpRight,
@@ -14,6 +15,7 @@ import {
   Footprints,
   Layers,
   LocateFixed,
+  Map as MapIcon,
   Maximize,
   MessageCircle,
   Navigation,
@@ -654,8 +656,8 @@ function Directions({
             </a>
           </Button>
           <div className="mt-2 grid grid-cols-4 gap-1.5">
-            <Action href={links.apple} label={t('apple')} icon={Navigation} />
-            <Action href={links.waze} label={t('waze')} icon={Navigation} />
+            <Action href={links.apple} label={t('apple')} icon={MapIcon} />
+            <Action href={links.waze} label={t('waze')} icon={CarFront} />
             <Action onClick={() => void share()} label={t('share')} icon={Share2} />
             <Action onClick={() => void copyAddress()} label={t('copyAddress')} icon={Copy} />
           </div>
@@ -693,7 +695,7 @@ function Action({
   href?: string;
   onClick?: () => void;
   label: string;
-  icon: typeof Navigation;
+  icon: React.ComponentType<{ className?: string }>;
 }) {
   const cls =
     'flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground';

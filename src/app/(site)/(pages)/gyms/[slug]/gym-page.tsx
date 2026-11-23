@@ -2,7 +2,6 @@ import {
   ArrowRight,
   Check,
   Clock,
-  Images,
   Mail,
   MapPin,
   MessageCircle,
@@ -15,6 +14,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
+import { type GymPhoto, PhotoGrid, PhotoHeader } from '@/components/gym-page/photo-gallery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -30,7 +30,7 @@ import {
 import { OpenStatus } from '../../../_components/open-status';
 import { BranchesMap } from './branches-map';
 import { DistanceFromYou } from './distance-from-you';
-import { Amenities, Events, Gallery, PostTeaser, Posts, SocialLinks, Team, Timetable } from './gym-extras';
+import { Amenities, Events, PostTeaser, Posts, SocialLinks, Team, Timetable } from './gym-extras';
 import { type GymTab, GymTabs, JoinBar, TabLink } from './gym-tabs';
 import { HoursTable } from './hours-table';
 import { ReportGym } from './report-gym';
@@ -67,6 +67,11 @@ export function GymPage({
   preview?: boolean;
 }) {
   const t = useTranslations('site.gym');
+  // the cover first (often a banner: shown whole), then the gallery
+  const photos: GymPhoto[] = [
+    ...(g.coverUrl ? [{ url: g.coverUrl, caption: null, cover: true }] : []),
+    ...g.gallery.filter((p) => p.url !== g.coverUrl),
+  ];
   const place = [g.address, g.sector, g.district, g.city].filter(Boolean).join(', ');
   const located = g.latitude !== null && g.longitude !== null;
   // their WhatsApp number if they gave one, else the gym phone (in Rwanda it's almost always on WhatsApp)
@@ -129,7 +134,7 @@ export function GymPage({
     ...(g.posts.length || g.events.length
       ? [{ id: 'news', label: t('tabs.news'), count: g.postsTotal + g.events.length || undefined }]
       : []),
-    ...(g.gallery.length ? [{ id: 'photos', label: t('tabs.photos'), count: g.gallery.length }] : []),
+    ...(g.gallery.length ? [{ id: 'photos', label: t('tabs.photos'), count: photos.length }] : []),
   ];
   const has = (id: string) => tabs.some((x) => x.id === id);
   const more = (tab: string, label: string) =>
@@ -282,7 +287,7 @@ export function GymPage({
         <Posts gym={g} />
       </div>
     ),
-    photos: <Gallery gym={g} />,
+    photos: <PhotoGrid photos={photos} gymName={g.name} />,
   };
 
   const aside = (
@@ -427,7 +432,7 @@ export function GymPage({
           <span className="truncate text-foreground">{g.name}</span>
         </nav>
 
-        <Photos gym={g} hasTab={has('photos')} />
+        <PhotoHeader photos={photos} gymName={g.name} />
 
         <header className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-4 pt-6 pb-2 lg:flex lg:items-center">
           {g.logoUrl ? (
@@ -517,51 +522,6 @@ export function GymPage({
 
       {cheapest !== null && !preview ? (
         <JoinBar caption={t('fromCaption')} price={formatMoney(cheapest, g.currency)} cta={t('seePlans')} />
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * The gym's photos at the top: one large and up to four small (large screens), one on phones with
- * how many there are. No photos: nothing here, the name comes first.
- */
-function Photos({ gym: g, hasTab }: { gym: PublicGymDetail; hasTab: boolean }) {
-  const t = useTranslations('site.gym');
-  const urls = [...new Set([g.coverUrl, ...g.gallery.map((p) => p.url)].filter((u): u is string => !!u))];
-  if (!urls.length) return null;
-  const [first, ...rest] = urls;
-  const thumbs = rest.slice(0, 4);
-  return (
-    <div className="relative mt-4 grid h-56 grid-cols-1 gap-2 overflow-hidden rounded-2xl sm:h-80 sm:grid-cols-4 sm:grid-rows-2">
-      {/* eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API */}
-      <img
-        src={first}
-        alt=""
-        className={cn(
-          'size-full object-cover',
-          thumbs.length ? 'sm:col-span-2 sm:row-span-2' : 'sm:col-span-4 sm:row-span-2',
-        )}
-      />
-      {thumbs.map((u, i) => (
-        // eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API
-        <img
-          key={u}
-          src={u}
-          alt=""
-          className={cn(
-            'size-full object-cover max-sm:hidden',
-            thumbs.length < 4 && i === thumbs.length - 1 && 'sm:col-span-2',
-            thumbs.length === 1 && 'sm:row-span-2',
-          )}
-        />
-      ))}
-      {hasTab && g.gallery.length > 1 ? (
-        <Button asChild variant="outline" size="sm" className="absolute right-3 bottom-3 bg-card shadow-md">
-          <TabLink tab="photos">
-            <Images data-icon="inline-start" /> {t('allPhotos', { count: g.gallery.length })}
-          </TabLink>
-        </Button>
       ) : null}
     </div>
   );
