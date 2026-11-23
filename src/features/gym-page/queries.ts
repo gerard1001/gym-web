@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { refreshPublicSite } from '@/features/public/actions';
 import type { GymEventDetail, GymPageEditor } from '@/shared';
 
 import {
@@ -53,10 +54,15 @@ export function useGymPost(id: string | null) {
 /** Editor changes answer with the whole editor: put it straight in the cache. */
 export function useGymPageMutations() {
   const qc = useQueryClient();
-  const set = (editor: GymPageEditor) => qc.setQueryData(gymPageKeys.editor(), editor);
+  const set = (editor: GymPageEditor) => {
+    qc.setQueryData(gymPageKeys.editor(), editor);
+    // listing on/off and page edits show on the public site at once
+    void refreshPublicSite();
+  };
   const m = <A>(fn: (a: A) => Promise<GymPageEditor>) => ({ mutationFn: fn, onSuccess: set });
   return {
     update: useMutation(m((b: GymPageInput) => gymPageApi.update(b))),
+    resubmitListing: useMutation(m(() => gymPageApi.resubmitListing())),
     setSlug: useMutation(m((slug: string) => gymPageApi.setSlug(slug))),
     addPhoto: useMutation(m((f: File) => gymPageApi.addPhoto(f))),
     orderPhotos: useMutation(m((ids: string[]) => gymPageApi.orderPhotos(ids))),
@@ -79,7 +85,10 @@ export function useGymPageMutations() {
 /** Posts change the editor's counts too. */
 export function usePostMutations() {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: gymPageKeys.all });
+  const refresh = () => {
+    void refreshPublicSite();
+    return qc.invalidateQueries({ queryKey: gymPageKeys.all });
+  };
   return {
     create: useMutation({ mutationFn: (b: GymPostInput) => gymPageApi.createPost(b), onSuccess: refresh }),
     update: useMutation({
@@ -127,6 +136,7 @@ export function useEventMutations() {
   const qc = useQueryClient();
   const done = (e: GymEventDetail) => {
     qc.setQueryData(gymPageKeys.event(e.id), e);
+    void refreshPublicSite();
     void qc.invalidateQueries({ queryKey: [...gymPageKeys.all, 'events'] });
   };
   return {

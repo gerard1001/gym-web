@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { refreshPublicSite } from '@/features/public/actions';
 import { saasAdminKeys } from '@/features/saas-admin/keys';
 
 import {
@@ -28,6 +29,8 @@ export function useGymLifecycleMutations() {
     Promise.all([
       qc.invalidateQueries({ queryKey: gymLifecycleKeys.all }),
       qc.invalidateQueries({ queryKey: saasAdminKeys.all }),
+      // a stopped or archived gym leaves the public site now, not after its cache runs out
+      refreshPublicSite(),
     ]);
   return {
     setStatus: useMutation({

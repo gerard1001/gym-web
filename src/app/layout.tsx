@@ -1,19 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { Nunito_Sans } from 'next/font/google';
+import { Inter, Manrope } from 'next/font/google';
 
 import { Providers } from '@/components/providers/providers';
 import { defaultLocale } from '@/i18n/config';
+import { sidebarInitScript } from '@/lib/init-scripts';
 import { site } from '@/lib/site';
 
 import './globals.css';
 
 // Self-hosted at build time by next/font: no request to Google at runtime, no layout shift.
-const nunitoSans = Nunito_Sans({
-  subsets: ['latin'],
-  variable: '--font-nunito-sans',
-  display: 'swap',
-});
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,15 +26,19 @@ export const viewport: Viewport = {
   // Android: the keyboard shrinks the page instead of covering it, so bottom sheets sit above it
   interactiveWidget: 'resizes-content',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f1f4f5' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d1416' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f6f3' },
+    { media: '(prefers-color-scheme: dark)', color: '#12141a' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: next-themes sets the `dark` class before React hydrates.
-    <html lang={defaultLocale} className={nunitoSans.variable} suppressHydrationWarning>
+    <html lang={defaultLocale} className={`${inter.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        {/* the sidebar's collapsed state, applied before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
+      </head>
       <body className="min-h-dvh">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

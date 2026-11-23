@@ -57,35 +57,6 @@ export function Amenities({ gym: g }: { gym: PublicGymDetail }) {
   );
 }
 
-/** Photos: a scrolling row on phones, a grid on larger screens. */
-export function Gallery({ gym: g }: { gym: PublicGymDetail }) {
-  const t = useTranslations('site.gym');
-  if (!g.gallery.length) return null;
-  return (
-    <section className="space-y-3">
-      <h2 className="text-h3">{t('photos')}</h2>
-      <ul className="-mx-4 scroll-subtle flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-        {g.gallery.map((p, i) => (
-          <li key={p.url} className="w-64 shrink-0 snap-start sm:w-auto">
-            <figure className="space-y-1">
-              {/* eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API */}
-              <img
-                src={p.url}
-                alt={p.caption ?? t('photoAlt', { name: g.name, n: i + 1 })}
-                loading="lazy"
-                className="aspect-[4/3] w-full rounded-xl object-cover"
-              />
-              {p.caption ? (
-                <figcaption className="text-caption text-muted-foreground">{p.caption}</figcaption>
-              ) : null}
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** The next 7 days of classes, by day, with places left. */
 export function Timetable({ gym: g }: { gym: PublicGymDetail }) {
   const t = useTranslations('site.gym');

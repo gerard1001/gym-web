@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CircleCheck,
   CirclePause,
+  LifeBuoy,
   MoreHorizontal,
   RotateCcw,
   Search,
@@ -47,6 +48,7 @@ import {
   useGymLifecycleMutations,
 } from '@/features/gym-lifecycle/queries';
 import { errorMessage, isApiError } from '@/lib/api/errors';
+import { EnterGymDialog } from '../_components/enter-gym-dialog';
 import { formatDate, formatDateTime } from '@/lib/format';
 
 const FILTERS = ['all', 'ACTIVE', 'SUSPENDED', 'DEACTIVATED', 'planned', 'deleting', 'deleted'] as const;
@@ -58,7 +60,8 @@ type Dialog =
   | { kind: 'status'; gym: AdminGymRow; status: Stop | 'ACTIVE' }
   | { kind: 'cancelPlanned'; gym: AdminGymRow }
   | { kind: 'delete'; gym: AdminGymRow }
-  | { kind: 'cancelDelete'; gym: AdminGymRow };
+  | { kind: 'cancelDelete'; gym: AdminGymRow }
+  | { kind: 'enter'; gym: AdminGymRow };
 
 const daysUntil = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / DAY));
 
@@ -195,6 +198,7 @@ export function GymLifecycle() {
         <StatusDialog gym={dialog.gym} status={dialog.status} onClose={() => setDialog(null)} />
       ) : null}
       {dialog?.kind === 'delete' ? <DeleteDialog gym={dialog.gym} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === 'enter' ? <EnterGymDialog gym={dialog.gym} onClose={() => setDialog(null)} /> : null}
       {dialog?.kind === 'cancelPlanned' || dialog?.kind === 'cancelDelete' ? (
         <CancelDialog kind={dialog.kind} gym={dialog.gym} onClose={() => setDialog(null)} />
       ) : null}
@@ -270,6 +274,10 @@ function RowMenu({ gym: g, open }: { gym: AdminGymRow; open: (d: Dialog) => void
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => open({ kind: 'enter', gym: g })}>
+          <LifeBuoy /> {t('openGym')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {g.status !== 'ACTIVE' ? (
           <DropdownMenuItem onSelect={() => open({ kind: 'status', gym: g, status: 'ACTIVE' })}>
             <RotateCcw /> {t('restore')}

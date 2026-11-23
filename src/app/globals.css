@@ -9,6 +9,8 @@
 @custom-variant short (@media (max-height: 30rem));
 /* Small phones (≤ 440px): one padding instead of two, so form fields get the width. */
 @custom-variant compact (@media (max-width: 27.5rem));
+/* Inside the desktop sidebar while it is collapsed to icons (<html data-sidebar="collapsed">). */
+@custom-variant collapsed (&:where([data-sidebar='collapsed'] [data-desktop-sidebar] *, [data-sidebar='collapsed'] [data-desktop-sidebar]));
 
 /*
  * ─── Semantic tokens ────────────────────────────────────────────────────────────
@@ -43,7 +45,7 @@
   /* shadcn's "accent" = hover/focus tint for menu items, not a brand colour */
   --accent: var(--brand-50);
   --accent-foreground: var(--brand-800);
-  --link: var(--brand-600);
+  --link: var(--brand-700);
 
   --border: var(--neutral-200);
   --input: var(--neutral-300);
@@ -86,14 +88,15 @@
   --series-5: #d14d7d;
   --series-other: var(--neutral-300);
 
-  --sidebar: var(--brand-950);
-  --sidebar-foreground: var(--brand-50);
-  --sidebar-primary: var(--pop-400);
-  --sidebar-primary-foreground: var(--brand-950);
-  --sidebar-accent: color-mix(in oklab, #ffffff 8%, transparent);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: color-mix(in oklab, #ffffff 10%, transparent);
-  --sidebar-ring: var(--pop-400);
+  /* the quiet look: a white sidebar, like the cards */
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--neutral-700);
+  --sidebar-primary: var(--brand-700);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-50);
+  --sidebar-accent-foreground: var(--neutral-950);
+  --sidebar-border: var(--neutral-200);
+  --sidebar-ring: var(--brand-500);
 }
 
 .dark {
@@ -157,7 +160,13 @@
   --series-other: var(--neutral-600);
 
   --sidebar: var(--neutral-900);
+  --sidebar-foreground: var(--neutral-300);
+  --sidebar-primary: var(--pop-400);
+  --sidebar-primary-foreground: var(--brand-950);
+  --sidebar-accent: color-mix(in oklab, #ffffff 8%, transparent);
+  --sidebar-accent-foreground: #ffffff;
   --sidebar-border: color-mix(in oklab, #ffffff 8%, transparent);
+  --sidebar-ring: var(--pop-400);
 }
 
 /* ─── Tailwind theme ─────────────────────────────────────────────────────────── */
@@ -167,7 +176,7 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* Type scale (Nunito Sans). Use with responsive prefixes, e.g. `text-h1 md:text-display`. */
+  /* Type scale (Inter body, Manrope headings). Use with responsive prefixes, e.g. `text-h1 md:text-display`. */
   /* Marketing hero only (public home page): grows with the screen. */
   --text-hero: clamp(2.5rem, 5.5vw, 4rem);
   --text-hero--line-height: 1.05;
@@ -244,8 +253,8 @@
 
 @theme inline {
   --spacing-control: var(--control-height);
-  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-sans);
 
   /* raw scales */
   --color-brand-50: var(--brand-50);
@@ -363,6 +372,12 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
   }
   button:not(:disabled),
   [role='button']:not(:disabled) {
@@ -546,5 +561,32 @@ select:-webkit-autofill {
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
+  }
+}
+
+/* A soft dot grid (gym card covers, page title bands): quiet texture instead of a photo. */
+@utility dots {
+  background-color: var(--muted);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 16%, transparent) 1.2px,
+    transparent 1.4px
+  );
+  background-size: 14px 14px;
+}
+@utility dots-accent {
+  background-color: var(--accent);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--brand-500) 45%, transparent) 1.3px,
+    transparent 1.5px
+  );
+}
+
+/* a progress line filling once (the home page's auto-playing steps) */
+@keyframes fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
   }
 }

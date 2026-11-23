@@ -55,7 +55,9 @@
       "nearMeHint": "The closest gyms, by distance",
       "ownersHint": "Run your gym on GymPin and get listed here",
       "pricingHint": "What GymPin costs a gym",
-      "contactHint": "Questions? Write to the GymPin team"
+      "contactHint": "Questions? Write to the GymPin team",
+      "map": "Map",
+      "mapHint": "Every gym on a map, with directions"
     },
     "footer": {
       "about": "GymPin helps gyms in Rwanda run their front desk, and helps people find a gym near them.",
@@ -68,101 +70,29 @@
       "contact": "Contact us",
       "rights": "© {year} {name}"
     },
-    "home": {
-      "eyebrow": "Gyms in Rwanda",
-      "title": "Find a gym near you.",
-      "body": "See prices, opening hours and classes, then walk in or call the gym. Every listing comes straight from the gym.",
-      "searchLabel": "Search gyms",
-      "searchPlaceholder": "Gym name, area or city",
-      "search": "Search",
-      "nearMe": "Near me",
-      "stats": "{gyms, plural, one {# gym} other {# gyms}} in {cities, plural, one {# city} other {# cities}}",
-      "citiesTitle": "Browse by city",
-      "featuredTitle": "Gyms on GymPin",
-      "seeAll": "See all gyms",
-      "owners": {
-        "eyebrow": "For gym owners",
-        "title": "One calm system for your front desk.",
-        "body": "Members, memberships and payments in one place, with a free listing in this directory so new members can find you.",
-        "cta": "Register your gym",
-        "talk": "Talk to us",
-        "phones": "Works on the phone and computer you already have.",
-        "features": {
-          "members": {
-            "title": "Members & renewals",
-            "body": "Who's active, who's expiring, and who to call this week."
-          },
-          "payments": {
-            "title": "Cash, MoMo & Airtel",
-            "body": "Record every payment, print receipts, see what's owed."
-          },
-          "checkin": {
-            "title": "Check-in at the door",
-            "body": "Search or scan a QR card; the door rules do the rest."
-          },
-          "reports": {
-            "title": "Revenue & profit",
-            "body": "Money in, expenses out, by month, branch and plan."
-          }
-        }
-      },
-      "trainEyebrow": "Start with what you love",
-      "trainTitle": "What do you want to train?",
-      "activities": {
-        "strength": "Strength",
-        "cardio": "Cardio",
-        "yoga": "Yoga",
-        "boxing": "Boxing",
-        "hiit": "HIIT",
-        "swimming": "Swimming",
-        "dance": "Dance",
-        "cycling": "Cycling"
-      },
-      "featuredEyebrow": "Explore",
-      "howTitle": "From search to your first workout",
-      "how": {
-        "find": {
-          "title": "Find",
-          "body": "Search by area, or let GymPin find the gyms closest to you."
-        },
-        "compare": {
-          "title": "Compare",
-          "body": "Plans, prices, opening hours, classes and photos, straight from each gym."
-        },
-        "join": {
-          "title": "Join",
-          "body": "Walk in, WhatsApp the gym or call. Pay cash or mobile money at the desk."
-        }
-      },
-      "cards": {
-        "gymLabel": "On GymPin",
-        "gymSample": "Your next gym",
-        "placeSample": "Kigali",
-        "from": "From {price}",
-        "plansOnline": "Plans online",
-        "pricesShown": "Prices shown",
-        "momoTitle": "Pay with mobile money",
-        "momoBody": "MoMo and Airtel Money at most gyms.",
-        "qrTitle": "Check in with your QR card",
-        "qrBody": "Show your phone at the door."
-      }
-    },
     "card": {
       "from": "From {price}",
       "plans": "{count, plural, =0 {Ask for prices} one {# plan} other {# plans}}",
-      "distance": "{km} km"
+      "distance": "{km} km",
+      "closest": "Closest to you",
+      "walkMin": "{min} min walk",
+      "rideMin": "{min} min drive",
+      "dayPass": "Day pass",
+      "monthly": "Monthly",
+      "askPrices": "Ask the gym for prices",
+      "perMonthPrice": "{price} / month"
     },
     "directory": {
       "title": "Find a gym",
       "titleNear": "Gyms near you",
       "titleCity": "Gyms in {city}",
       "count": "{count, plural, =0 {No gyms} one {# gym} other {# gyms}}",
-      "loading": "Looking for gyms…",
+      "loading": "Finding gyms…",
       "within": "within {km} km",
       "withinShort": "Within {km} km",
       "radius": "Distance",
       "clearNear": "Anywhere",
-      "search": "Gym name, area or city",
+      "search": "Search by name, area or activity",
       "nearMe": "Near me",
       "city": "City",
       "allCities": "All cities",
@@ -177,7 +107,68 @@
       "noLocation": "{count, plural, one {# gym isn't} other {# gyms aren't}} on the map because no location was given.",
       "page": "Page {page} of {pages}",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "gyms": "Gyms",
+      "titleNearPlace": "Gyms near {place}",
+      "titleAll": "Gyms in Rwanda",
+      "subNear": "Around <b>{place}</b> · {count, plural, one {# gym} other {# gyms}}, closest first",
+      "subAll": "<b>{count, plural, one {# gym} other {# gyms}}</b> in {cities, plural, one {# city} other {# cities}}",
+      "you": "you",
+      "closestFirst": "Show the closest first",
+      "locating": "Finding you…",
+      "deniedShort": "Location is blocked in your browser. Allow it, or pick an area in the location menu at the top.",
+      "unavailableShort": "Your device didn't give a position. Try again, or pick an area in the location menu at the top.",
+      "clearSearch": "Clear the search",
+      "where": "Where",
+      "allRwanda": "All of Rwanda",
+      "km": "{km} km",
+      "distance": "Distance from you",
+      "anyDistance": "Any",
+      "quick": {
+        "open": "Open now",
+        "under30": "Under RWF 30k a month",
+        "dayPass": "Day pass"
+      },
+      "clear": "Clear",
+      "clearAll": "Clear filters",
+      "caption": "{count, plural, one {# gym} other {# gyms}}",
+      "captionNear": "{count, plural, one {# gym} other {# gyms}}, closest first",
+      "sort": "Sort",
+      "sorts": {
+        "near": "Nearest",
+        "price": "Lowest monthly price",
+        "name": "Name"
+      },
+      "view": "View",
+      "views": {
+        "grid": "Grid",
+        "list": "List",
+        "map": "Map"
+      },
+      "cols": {
+        "gym": "Gym",
+        "dayPass": "Day pass",
+        "monthly": "Monthly"
+      },
+      "pageOf": "Page {page} of {pages} · {total} gyms",
+      "further": "Further away",
+      "strip": {
+        "label": "How far each gym is from you",
+        "closest": "Closest: {name}, {km} km ({trip})",
+        "closestFar": "The closest gym is {km} km away ({trip})",
+        "walk": "{min} min walk",
+        "ride": "{min} min by car",
+        "summary": "{walk} on foot · {five} within 5 km · {further} further",
+        "onFoot": "On foot",
+        "within": "within {km} km",
+        "you": "You",
+        "km": "{km} km",
+        "further": "further",
+        "dot": "{name}, {km} km"
+      },
+      "openFullMap": "Full map"
     },
     "gym": {
       "back": "All gyms",
@@ -197,8 +188,6 @@
       "where": "Where to find us",
       "branches": "{count} branches",
       "facilities": "Facilities & activities",
-      "photos": "Photos",
-      "photoAlt": "{name}, photo {n}",
       "classes": "Classes this week",
       "openClass": "Open",
       "full": "Full",
@@ -277,7 +266,55 @@
       "whatsappChat": "Chat on WhatsApp",
       "fromPrice": "From {price}",
       "fromCaption": "Plans from",
-      "seePlans": "See plans & join"
+      "seePlans": "See plans & join",
+      "breadcrumb": "Breadcrumb",
+      "gyms": "Gyms",
+      "join": "Join this gym",
+      "dayPassFor": "Day pass · {price}",
+      "payWith": "Pay with MTN MoMo or Airtel Money",
+      "fromPriceRich": "From <b>{price}</b>",
+      "distance": {
+        "fromYou": "{km} km from you",
+        "fromPlace": "{km} km from {place}",
+        "walk": "{min} min walk",
+        "ride": "{min} min by car"
+      },
+      "hoursTable": {
+        "closed": "Closed",
+        "allDay": "Open 24 hours"
+      },
+      "monthlyFrom": "Monthly plans from",
+      "reportGym": {
+        "link": "Report this gym",
+        "title": "Report this gym",
+        "body": "Tell GymPin what's wrong with this page. We check every report.",
+        "reasonLabel": "What's wrong?",
+        "reasons": {
+          "FAKE": "This gym doesn't exist",
+          "CLOSED": "It has closed",
+          "WRONG_INFO": "Wrong address, hours or prices",
+          "OFFENSIVE": "Offensive or inappropriate",
+          "OTHER": "Something else"
+        },
+        "pickReason": "Pick what's wrong",
+        "details": "Details (optional)",
+        "detailsRequired": "Tell us what's wrong",
+        "contact": "Your phone or email (optional)",
+        "contactPlaceholder": "If you'd like an answer",
+        "send": "Send report",
+        "thanks": "Thanks. GymPin will look into it."
+      },
+      "gallery": {
+        "label": "Photos of {name}",
+        "open": "Open photo {n}",
+        "alt": "{name}, photo {n}",
+        "showAll": "Show all {count} photos",
+        "title": "Photos",
+        "close": "Close",
+        "previous": "Previous photo",
+        "next": "Next photo",
+        "viewerHint": "Swipe, or use the arrow keys, to see the other photos."
+      }
     },
     "contact": {
       "title": "Contact us",
@@ -297,6 +334,397 @@
       "send": "Send message",
       "sentTitle": "Message sent",
       "sentBody": "Thank you. We'll reply to the email you gave."
+    },
+    "location": {
+      "set": "Set your location",
+      "nearYou": "Near you",
+      "nearPlace": "Near {place}",
+      "useMine": "Use my current location",
+      "useMineHint": "Lists show the closest gyms first",
+      "locating": "Finding you…",
+      "denied": "Allow location for this site in your browser settings, or type an area in Where.",
+      "unavailable": "Your device didn't give a position. Try again, or type an area in Where.",
+      "typePlace": "Or type an area, e.g. Remera",
+      "stop": "Don't use my location",
+      "privacy": "Your location stays on this device and only sorts gyms by distance.",
+      "browseAll": "Browse all gyms",
+      "gymCount": "{count, plural, one {# gym} other {# gyms}}",
+      "suggestions": "Suggestions",
+      "searching": "Searching…",
+      "useMineShort": "Use my location",
+      "deniedTitle": "Location is blocked",
+      "unavailableTitle": "Couldn't find your location",
+      "deniedShort": "Location is blocked in your browser. Allow it, or type an area above.",
+      "unavailableShort": "Your device didn't give a position. Try again or type an area above."
+    },
+    "open": {
+      "until": "Open · until {time}",
+      "allDay": "Open 24 hours",
+      "closed": "Closed",
+      "opensAt": "Opens {time}",
+      "opensTomorrow": "Opens tomorrow {time}",
+      "opensOn": "Opens {day} {time}"
+    },
+    "landing": {
+      "hero": {
+        "new": "New",
+        "newText": "Join and pay with MTN MoMo or Airtel Money",
+        "title1": "Gyms near you.",
+        "title2": "Prices up front.",
+        "body": "Compare gyms by distance, price, hours and classes. Join online and pay from your phone.",
+        "popular": "Popular:",
+        "chips": {
+          "strength": "Strength",
+          "yoga": "Yoga",
+          "boxing": "Boxing",
+          "swimming": "Swimming"
+        }
+      },
+      "search": {
+        "what": "What",
+        "whatPlaceholder": "Gym name, yoga, boxing, sauna…",
+        "where": "Where",
+        "wherePlaceholder": "City or area, e.g. Remera",
+        "nearMe": "Near me",
+        "locating": "Finding you…",
+        "searchElsewhere": "Search somewhere else",
+        "submit": "Search"
+      },
+      "nearby": {
+        "count": "{count, plural, one {# gym} other {# gyms}}",
+        "withinKm": "within {km} km of you",
+        "onGymPin": "on GymPin",
+        "filters": {
+          "open": "Open now",
+          "under30": "Under RWF 30k a month",
+          "dayPass": "Day pass"
+        },
+        "browseAll": "Browse all",
+        "tabsLabel": "Gyms or areas",
+        "tabs": {
+          "gyms": "Gyms",
+          "areas": "Areas & cities"
+        },
+        "loading": "Finding gyms…",
+        "empty": "No gyms match these filters.",
+        "from": "from",
+        "perMonth": "a month",
+        "areasNear": "Areas around you",
+        "areasAll": "Areas",
+        "kmAway": "{km} km away",
+        "cities": "Cities",
+        "mapLabel": "Gyms on the map",
+        "promptTitle": "See the gyms closest to you",
+        "promptBody": "Share your location and every list puts the closest gyms first. It stays on your device.",
+        "useLocation": "Use my location",
+        "locating": "Finding you…",
+        "fullMap": "Full map",
+        "km": "{km} km",
+        "walkMin": "{min} min walk",
+        "rideMin": "{min} min drive",
+        "dayPass": "Day pass",
+        "monthly": "Monthly",
+        "directions": "Directions",
+        "viewGym": "View gym",
+        "onFoot": "on foot",
+        "byCar": "by car or moto",
+        "min": "{min} min",
+        "promptShort": "Share your location to sort every list by distance. It stays on your device.",
+        "seeAll": "See all {count} gyms",
+        "close": "Close",
+        "withinKmOf": "within {km} km of {place}",
+        "tryAgain": "Try again"
+      },
+      "now": {
+        "titleNear": "Around you right now",
+        "titleAll": "On GymPin today",
+        "gyms": "{count, plural, one {# gym} other {# gyms}}",
+        "within5": "within 5 km of you",
+        "openNow": "{count} open now",
+        "openNowHint": "within 5 km",
+        "nextClass": "next: {name}, {gym}",
+        "noClass": "no class in the next hours",
+        "cheapestNear": "cheapest day pass nearby",
+        "listed": "listed on GymPin",
+        "cities": "{count, plural, one {# city} other {# cities}}",
+        "citiesHint": "across Rwanda",
+        "showPrices": "show their prices",
+        "early": "open before 06:00",
+        "within5Of": "within 5 km of {place}"
+      },
+      "classes": {
+        "eyebrow": "Today",
+        "title": "Classes starting soon.",
+        "km": "{km} km",
+        "full": "Full",
+        "open": "Open to all",
+        "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+        "book": "Book",
+        "waitlist": "Waitlist",
+        "emptyTitle": "No classes in the next few hours",
+        "emptyBody": "Gyms post their timetables on their pages. Check back tonight or tomorrow morning.",
+        "trainTitle": "What do you want to train?",
+        "trainNear": "Gyms within 5 km that offer it",
+        "trainAll": "Gyms that offer it",
+        "goodToHave": "Good to have"
+      },
+      "prices": {
+        "eyebrow": "Prices",
+        "title": "Know the price before you go.",
+        "rangeNear": "What gyms within 5 km charge",
+        "rangeAll": "What gyms charge",
+        "rangeHint": "Lowest to highest, the typical price marked",
+        "typical": "typical",
+        "kinds": {
+          "dayPass": "Day pass",
+          "monthly": "Monthly",
+          "threeMonths": "3 months",
+          "year": "Year"
+        },
+        "noPrices": "No prices to compare yet.",
+        "compareAll": "Browse every gym"
+      },
+      "how": {
+        "eyebrow": "How joining works",
+        "title": "Join a gym from your phone.",
+        "body": "No forms at the front desk. Choose a plan, approve the payment and walk in. The gym sees it the moment you pay.",
+        "worksWith": "Works with",
+        "momo": "MTN MoMo",
+        "airtel": "Airtel Money",
+        "cash": "Cash at the desk",
+        "desk": "At the front desk",
+        "steps": {
+          "plan": {
+            "title": "Choose a plan",
+            "body": "Day pass, a month or longer. The price is there before you start.",
+            "deskTitle": "Prices always current",
+            "deskLine": "Change a plan once; it updates everywhere"
+          },
+          "pay": {
+            "title": "Approve the payment",
+            "body": "MTN MoMo or Airtel Money sends a prompt to your phone. Enter your PIN and the receipt comes by SMS.",
+            "deskTitle": "Payment arrives in seconds",
+            "deskLine": "Aline Uwase · Monthly · MoMo"
+          },
+          "walkIn": {
+            "title": "Walk in with your code",
+            "body": "Your membership lives on your phone. One scan at the desk and you are in.",
+            "deskTitle": "Aline Uwase checked in",
+            "deskLine": "Monthly · active until 21 Dec"
+          },
+          "renew": {
+            "title": "Renew in one tap",
+            "body": "A reminder three days before it ends, so you never lose a day of training.",
+            "deskTitle": "24 reminders sent this week",
+            "deskLine": "Members whose plan ends in 3 days"
+          }
+        },
+        "phone": {
+          "label": "A phone showing GymPin",
+          "gym": "Kacyiru Fitness Club",
+          "gymMeta": "1.2 km · open until 22:00",
+          "choose": "Choose a plan",
+          "dayPass": "Day pass",
+          "monthly": "Monthly",
+          "threeMonths": "3 months",
+          "mostChosen": "Most chosen",
+          "perMonth": "21,700 a month",
+          "pricesBy": "Prices in RWF, set by the gym",
+          "continue": "Continue · RWF 25,000",
+          "payTitle": "Pay RWF 25,000",
+          "payWith": "Pay with",
+          "momo": "MTN MoMo",
+          "airtel": "Airtel Money",
+          "phone": "Phone",
+          "approve": "Approve it on your phone",
+          "approveHint": "Enter your PIN in the prompt. The receipt comes by SMS.",
+          "checkedIn": "Checked in · 06:12",
+          "validUntil": "Valid until 21 Dec",
+          "daysLeft": "29 days left",
+          "showCode": "Show this code at the front desk",
+          "now": "now",
+          "reminder": "Your membership at Kacyiru Fitness Club ends in 3 days. Renew in one tap.",
+          "planLine": "Monthly · Kacyiru Fitness Club",
+          "endsIn": "Ends in 3 days · 21 Dec",
+          "visits": "visits this month",
+          "classes": "classes booked",
+          "renew": "Renew · RWF 25,000",
+          "changePlan": "or change plan"
+        },
+        "deskShort": "Front desk:",
+        "stepOf": "Step {n} of {total}",
+        "goToStep": "Show step {n}"
+      },
+      "owners": {
+        "eyebrow": "For gym owners",
+        "title": "Get found nearby. Run the rest in one place.",
+        "body": "People search by distance. List your gym for free and you show up on the map for everyone around you. Members join online and pay with Mobile Money; you see who is in, who has paid and who is about to expire.",
+        "points": {
+          "map": "On the map for free",
+          "payments": "MoMo & Airtel payments",
+          "checkin": "QR check-in",
+          "branches": "Every branch pinned"
+        },
+        "cta": "List your gym",
+        "signIn": "Sign in",
+        "demo": {
+          "members": "Members",
+          "summary": "318 active · 24 expiring this week",
+          "name": "Name",
+          "plan": "Plan",
+          "status": "Status",
+          "monthly": "Monthly",
+          "threeMonths": "3 months",
+          "dayPass": "Day pass",
+          "statuses": {
+            "active": "Active",
+            "expiring": "Expires in 3 days",
+            "checkedIn": "Checked in 06:12",
+            "expired": "Expired"
+          }
+        }
+      },
+      "faq": {
+        "eyebrow": "Questions",
+        "title": "Good to know.",
+        "ownerLink": "List your gym",
+        "items": {
+          "location": {
+            "q": "Why do you ask for my location?",
+            "a": "Only to show the gyms closest to you first. It stays on your device, and you can switch it off from the location button at the top of every page."
+          },
+          "account": {
+            "q": "Do I need an account to see prices?",
+            "a": "No. Prices, opening hours and classes are open to everyone. You only sign in when you join a gym or book a class."
+          },
+          "pay": {
+            "q": "How do I pay?",
+            "a": "With MTN MoMo or Airtel Money, from your phone. Some gyms also take cash or card at the front desk."
+          },
+          "realPrices": {
+            "q": "Are these the gym's real prices?",
+            "a": "Yes. Each gym sets its own prices on GymPin. If the desk asks for something different, tell us."
+          },
+          "owner": {
+            "q": "I own a gym. What does it cost?",
+            "a": "Listing your gym is free. Paid plans add online payments, check-in and reminders."
+          }
+        }
+      },
+      "support": {
+        "eyebrow": "Support",
+        "title": "Talk to a person in Kigali.",
+        "body": "Questions about a gym, a payment or listing your own? We answer in English, Kinyarwanda and French.",
+        "message": "Send us a message",
+        "messageHint": "We usually reply within the hour, 7:00–21:00",
+        "email": "Email us",
+        "emailHint": "Through the contact form; we answer every message",
+        "owner": "Own a gym?",
+        "ownerHint": "We set up your page and plans with you, free"
+      }
+    },
+    "map": {
+      "label": "Map of gyms",
+      "search": "Search gyms or areas",
+      "distance": "Distance",
+      "km": "{km} km",
+      "kmShort": "{km} km",
+      "m": "{m} m",
+      "any": "Any",
+      "promptTitle": "See what's closest",
+      "promptBody": "Share your location for distances and directions.",
+      "denied": "Location is blocked. Allow it in your browser settings, or pick an area at the top.",
+      "unavailable": "Couldn't find your location. Try again, or pick an area at the top.",
+      "useLocation": "Use my location",
+      "locating": "Finding you…",
+      "quick": {
+        "open": "Open now",
+        "under30": "Under RWF 30k / month",
+        "dayPass": "Day pass"
+      },
+      "loading": "Loading gyms…",
+      "count": "{count, plural, =0 {No gyms} one {# gym} other {# gyms}}",
+      "countNear": "{count, plural, =0 {No gyms} one {# gym, closest first} other {# gyms, closest first}}",
+      "countWithin": "{count, plural, =0 {No gyms within {km} km} one {# gym within {km} km} other {# gyms within {km} km}}",
+      "perMonth": "/ month",
+      "empty": "No gyms match. Try a wider distance or fewer filters.",
+      "centreOnMe": "Centre on me",
+      "fullScreen": "Full screen",
+      "options": {
+        "button": "Map options",
+        "style": "Map style",
+        "styles": {
+          "auto": "Default",
+          "calm": "Calm",
+          "streets": "Streets",
+          "night": "Night"
+        },
+        "pins": "Pins show",
+        "pinPrice": "Monthly price",
+        "pinName": "Gym name",
+        "ring": "Distance ring",
+        "closed": "Gyms closed now"
+      },
+      "legend": {
+        "you": "You",
+        "open": "Open",
+        "closed": "Closed now",
+        "selected": "Selected",
+        "route": "Route"
+      },
+      "back": "All gyms",
+      "from": "From {price} / month",
+      "noPin": "This gym hasn't put itself on the map yet. Call them or open their page for the address.",
+      "needLocation": "Where are you starting from?",
+      "needLocationBody": "Share your location to see the route, times and steps.",
+      "how": "How are you going?",
+      "modes": {
+        "walk": "Walk",
+        "moto": "Moto",
+        "car": "Car"
+      },
+      "min": "{min} min",
+      "summary": "{min} min · {km} km",
+      "arrive": "Arrive around {time}",
+      "motoNote": "moto time is an estimate",
+      "routeFailed": "Couldn't work out the route right now. Open it in Google Maps below.",
+      "allSteps": "Show all {count} steps",
+      "fewerSteps": "Show fewer steps",
+      "startGoogle": "Start in Google Maps",
+      "apple": "Apple Maps",
+      "waze": "Waze",
+      "share": "Share",
+      "copyAddress": "Copy address",
+      "linkCopied": "Link copied",
+      "addressCopied": "Address copied",
+      "copyFailed": "Couldn't copy. Select the address and copy it yourself.",
+      "call": "Call",
+      "callGym": "Call {phone}",
+      "contact": "Contact",
+      "gymPage": "Gym page",
+      "estimates": "Routes from OpenStreetMap. Times are estimates; traffic in Kigali can change them a lot.",
+      "steps": {
+        "start": "Head out",
+        "startOn": "Head out on {name}",
+        "arrive": "Arrive at {gym}",
+        "onto": " onto {name}",
+        "turn": "Turn {turn}{onto}",
+        "continue": "Continue straight",
+        "continueOnto": "Continue on {name}",
+        "uturn": "Make a U-turn{onto}",
+        "roundabout": "Go through the roundabout{onto}",
+        "roundaboutExit": "At the roundabout, take exit {exit}{onto}",
+        "turns": {
+          "left": "left",
+          "right": "right",
+          "slight_left": "slightly left",
+          "slight_right": "slightly right",
+          "sharp_left": "sharp left",
+          "sharp_right": "sharp right",
+          "straight": "straight",
+          "uturn": "around"
+        }
+      }
     }
   },
   "authLayout": {
@@ -432,7 +860,8 @@
       "audit": "Activity log",
       "more": "More",
       "locked": "Not in your plan",
-      "gymPage": "My gym page"
+      "gymPage": "My gym page",
+      "withWaiting": "{label} · {count} waiting"
     },
     "switchGym": "Switch gym",
     "account": "My account",
@@ -511,9 +940,19 @@
       "task": "Task",
       "open": "New: check in, payment, member…",
       "sheetTitle": "What do you want to do?",
-      "sheetBody": "Check in, take a payment, add a member, an expense or a task.",
+      "sheetBody": "Check in, take a payment, add a member, equipment, an expense or a task.",
       "recordPayment": "Record payment",
-      "addMembership": "Add membership"
+      "addMembership": "Add membership",
+      "equipment": "Equipment"
+    },
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "support": {
+      "title": "You're in {gym} as GymPin support",
+      "readOnly": "read only (gym stopped)",
+      "until": "until {time}",
+      "exit": "Exit",
+      "role": "GymPin support"
     }
   },
   "dashboard": {
@@ -552,7 +991,12 @@
       "outstandingMembers": "{count, plural, one {# member} other {# members}}",
       "revenue": "Net revenue",
       "revenueSub": "{received} in · {refunded} refunded",
-      "profitSub": "Profit {profit} after {expenses} expenses"
+      "profitSub": "Profit {profit} after {expenses} expenses",
+      "expiringSub": "in the next {days, plural, one {day} other {# days}}",
+      "expiredSub": "not renewed yet",
+      "outstandingSub": "{currency} · {count, plural, one {# member} other {# members}}",
+      "revenueCaption": "{currency} · {refunded} refunded",
+      "profitCaption": "{currency} · {profit} profit"
     },
     "expiringTitle": "Expiring soon",
     "expiringEmpty": "No memberships end in the next few days.",
@@ -605,7 +1049,68 @@
     "activeTotal": "Active",
     "setupNext": "Next: {step}",
     "setupShow": "Show steps",
-    "setupHide": "Hide steps"
+    "setupHide": "Hide steps",
+    "periodLabelShort": "Period",
+    "tabs": {
+      "label": "Dashboard view",
+      "today": "Today",
+      "insights": "Insights"
+    },
+    "attention": {
+      "label": "Needs attention",
+      "tasks": "{count, plural, one {# open task} other {# open tasks}}",
+      "tasksOverdue": "{count} overdue",
+      "tasksToday": "{count} due today",
+      "tasksLater": "None due today",
+      "seeTasks": "See my tasks",
+      "confirm": "{count, plural, one {# payment to confirm} other {# payments to confirm}}",
+      "confirmBody": "{amount} sent by members",
+      "review": "Review",
+      "refunds": "{count, plural, one {# refund to approve} other {# refunds to approve}}",
+      "amountTotal": "{amount} in total",
+      "invoicesOverdue": "{count, plural, one {# invoice overdue} other {# invoices overdue}}",
+      "stillDue": "{amount} still due",
+      "seeInvoices": "See invoices",
+      "machinesDown": "{count, plural, one {# machine out of order} other {# machines out of order}}"
+    },
+    "periodsLower": {
+      "month": "this month",
+      "lastMonth": "last month",
+      "year": "this year"
+    },
+    "checkSomeoneIn": "Check someone in",
+    "endsIn": "{count, plural, =0 {ends today} one {ends tomorrow} other {ends in # days}}",
+    "owingTotal": "{amount} in total",
+    "takePayment": "Take payment",
+    "todaySummary": "{count, plural, one {# payment} other {# payments}} · {amount}",
+    "allPayments": "All payments",
+    "cols": {
+      "time": "Time",
+      "member": "Member",
+      "method": "Method",
+      "status": "Status",
+      "amount": "Amount"
+    },
+    "methodsSubtitle": "Share of money received",
+    "byPlanSubtitle": "Net revenue in the period",
+    "distributionSubtitle": "{count} active today",
+    "membersCount": "{count, plural, one {# member} other {# members}}",
+    "insights": {
+      "renewed": "Renewed on time",
+      "renewedSub": "within {days} days of the end",
+      "noneEnded": "No memberships ended",
+      "newMembers": "New members",
+      "visitsPerMember": "Visits per member",
+      "visitsSub": "{visits} visits by {members} members",
+      "busiestDay": "Busiest day",
+      "busiestDaySub": "{count} visits in the period",
+      "noVisits": "No visits yet",
+      "busiestHours": "Busiest hours",
+      "busiestHoursSub": "Check-ins per hour · busiest at {hours}",
+      "busiestHoursNone": "No check-ins in this period yet",
+      "checkIns": "{count, plural, one {# check-in} other {# check-ins}}"
+    },
+    "subtitleSupport": "{gym} · GymPin support visit"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymPin",
@@ -616,7 +1121,7 @@
     "district": "District",
     "sector": "Sector",
     "listed": "Show my gym in the public directory",
-    "listedHint": "Name, location and opening hours only. Never members or payments.",
+    "listedHint": "GymPin checks new gyms before they appear, usually within a day. Only your name, location and opening hours are public; never members or payments.",
     "submit": "Save and continue",
     "saved": "Location saved",
     "noPermission": "Only the owner or a manager can set the gym's location."
@@ -1088,14 +1593,35 @@
       "duration": "Duration",
       "durationUnit": "Unit",
       "benefits": "What's included",
-      "benefitsHint": "One per line, e.g. Gym floor, Cardio, Lockers",
       "restrictions": "Restrictions",
       "restrictionsPlaceholder": "Weekdays before 4 pm only",
       "isPublic": "Show on the gym's public page",
       "submitCreate": "Create plan",
       "submitEdit": "Save plan",
       "created": "Plan created",
-      "saved": "Plan saved"
+      "saved": "Plan saved",
+      "benefitsPlaceholder": "Type one and press Enter",
+      "removeBenefit": "Remove {benefit}",
+      "yourBenefits": "Used in your plans",
+      "commonBenefitsTitle": "Common",
+      "commonBenefits": [
+        "Gym floor",
+        "Cardio zone",
+        "Weights area",
+        "Group classes",
+        "Personal training session",
+        "Fitness assessment",
+        "Diet plan",
+        "Sauna",
+        "Steam room",
+        "Swimming pool",
+        "Locker",
+        "Towel",
+        "Showers",
+        "Parking",
+        "Wi-Fi",
+        "Guest pass"
+      ]
     },
     "optionForm": {
       "addTitle": "Add a price option",
@@ -1112,8 +1638,22 @@
       "add": "Add option",
       "save": "Save option",
       "added": "Option added",
-      "saved": "Option saved"
-    }
+      "saved": "Option saved",
+      "remove": "Remove option",
+      "removeConfirm": "Remove {label}? It can't be sold any more. Memberships already sold with it keep working, and you can put it back.",
+      "removeYes": "Remove",
+      "keep": "Keep it",
+      "removed": "{label} removed",
+      "undo": "Undo",
+      "defaultCantRemove": "This is the plan's default option. Make another option the default to remove this one.",
+      "onlyOption": "A plan needs at least one option. To stop selling it, archive the whole plan."
+    },
+    "removedOptions": "{count, plural, one {# removed option} other {# removed options}}",
+    "putBack": "Put back",
+    "restored": "{label} is back on sale",
+    "optionActions": "{label}: actions",
+    "makeDefault": "Make default",
+    "madeDefault": "{label} is now the default"
   },
   "payments": {
     "title": "Payments",
@@ -1247,7 +1787,8 @@
     "creditTitle": "Use their credit",
     "creditTitleAccount": "Use {name}'s credit",
     "creditAvailable": "{amount} available",
-    "creditHint": "Turn on to pay from it first; the desk takes only the rest."
+    "creditHint": "Turn on to pay from it first; the desk takes only the rest.",
+    "perMonth": "≈ {amount} a month"
   },
   "recordPayment": {
     "title": "Record a payment",
@@ -1721,7 +2262,8 @@
     "after": "After",
     "empty": "Nothing recorded yet.",
     "openMember": "Open member",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "viaSupport": "GymPin support"
   },
   "groups": {
     "title": "Groups",
@@ -2863,7 +3405,16 @@
       "warranty": "Warranty until",
       "notes": "Notes",
       "save": "Save",
-      "saved": "{name} saved"
+      "saved": "{name} saved",
+      "quickBody": "A photo and a name are enough. Add the rest now or later.",
+      "takePhoto": "Take a photo",
+      "choosePhoto": "or choose one",
+      "retake": "Change photo",
+      "removePhoto": "Remove photo",
+      "moreDetails": "More details (category, brand, service, purchase)",
+      "lessDetails": "Fewer details",
+      "open": "Open",
+      "photoFailed": "{name} is saved, but its photo didn't upload. Add it from its page."
     },
     "fault": {
       "title": "Report a problem with {name}",
@@ -3746,7 +4297,8 @@
         "cancelDeleteBody": "Nothing is erased. The gym stays archived."
       },
       "cardCounts": "{members, plural, one {# member} other {# members}}, {staff} staff",
-      "joined": "joined {date}"
+      "joined": "joined {date}",
+      "openGym": "Open gym"
     },
     "nav": {
       "label": "Admin",
@@ -3754,6 +4306,8 @@
       "overviewShort": "Home",
       "gyms": "Gyms",
       "gymsShort": "Gyms",
+      "listings": "Listings",
+      "listingsShort": "Listings",
       "billing": "Billing",
       "billingShort": "Billing",
       "posts": "Reported posts",
@@ -3768,6 +4322,7 @@
       "todoTitle": "Needs you",
       "allClear": "All clear: nothing is waiting for you.",
       "todo": {
+        "listings": "{count, plural, one {listing to review} other {listings to review}}",
         "payments": "{count, plural, one {payment to confirm} other {payments to confirm}}",
         "reports": "{count, plural, one {reported post} other {reported posts}}",
         "messages": "{count, plural, one {new message} other {new messages}}",
@@ -3810,6 +4365,102 @@
       "markNew": "Mark as new",
       "markedHandled": "Marked handled",
       "markedNew": "Moved back to new"
+    },
+    "listings": {
+      "title": "Directory listings",
+      "subtitle": "GymPin approves a gym before it appears in the public directory. Visitors' reports about listed gyms land here too.",
+      "tabs": {
+        "PENDING": "To review",
+        "APPROVED": "Approved",
+        "REJECTED": "Not approved",
+        "HIDDEN": "Hidden",
+        "reports": "Reports"
+      },
+      "search": "Search by gym name or page address",
+      "empty": {
+        "PENDING": "Nothing to review. All caught up.",
+        "APPROVED": "No approved gyms match.",
+        "REJECTED": "No requests were turned down.",
+        "HIDDEN": "No gyms are hidden."
+      },
+      "openReports": "{count, plural, one {# open report} other {# open reports}}",
+      "joined": "Joined {date}",
+      "asked": "Asked {date}",
+      "decided": "Decided {date} by {by}",
+      "verified": "email confirmed",
+      "notVerified": "email not confirmed",
+      "checksLabel": "What the page has",
+      "checks": {
+        "location": "On the map",
+        "logo": "Logo",
+        "cover": "Cover photo",
+        "plans": "{count, plural, =0 {No plans} one {# plan} other {# plans}}",
+        "photos": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+        "stopped": "Gym stopped"
+      },
+      "rejectedBecause": "Not approved: {reason}",
+      "hiddenBecause": "Hidden on {date}: {reason}",
+      "state": {
+        "hidden": "Hidden",
+        "pending": "To review",
+        "rejected": "Not approved",
+        "live": "Live",
+        "approvedOff": "Approved · listing off",
+        "notAsked": "Not asked",
+        "approvedStopped": "Approved · gym stopped"
+      },
+      "openPublic": "Open public page",
+      "review": "Review",
+      "approve": "Approve",
+      "reject": "Reject",
+      "hide": "Hide",
+      "unhide": "Show again",
+      "approved": "{name} is approved and in the directory",
+      "unhidden": "{name} is back in the directory",
+      "rejectTitle": "Turn down {name}?",
+      "rejectBody": "The owner gets this reason by email and on their gym page, and can fix it and ask again.",
+      "hideTitle": "Hide {name} from the directory?",
+      "hideBody": "The gym keeps working; only its public listing goes. The owner gets this reason by email.",
+      "rejectedToast": "{name} was not approved",
+      "hiddenToast": "{name} is hidden",
+      "pageOf": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next",
+      "back": "All listings",
+      "notFound": "This gym wasn't found.",
+      "previewTitle": "How visitors will see it once approved",
+      "noPreview": "No preview available.",
+      "reports": {
+        "open": "Open",
+        "handled": "Handled",
+        "emptyOpen": "No open reports.",
+        "emptyHandled": "No handled reports yet.",
+        "gymHidden": "Hidden",
+        "gymLive": "Live",
+        "contact": "Reporter: {contact}",
+        "resolvedHide": "Gym hidden by {by} on {date}",
+        "resolvedDismiss": "Closed by {by} on {date}",
+        "dismiss": "Nothing wrong",
+        "hideGym": "Hide gym",
+        "resolveHidden": "Close as hidden",
+        "dismissed": "Report closed",
+        "moreOpen": "{count, plural, one {# more open report} other {# more open reports}} about this gym",
+        "hideTitle": "Hide {name} from the directory?",
+        "hideBody": "The gym keeps working; only its public listing goes. The owner gets this reason by email, and every open report about the gym is closed.",
+        "hiddenToast": "{name} is hidden"
+      },
+      "previewLive": "How visitors see it now",
+      "openGym": "Open gym"
+    },
+    "support": {
+      "title": "Open {name} as GymPin support",
+      "body": "You'll work inside the gym with the owner's access, except exporting members, for up to {hours} hours. Everything you do is recorded in the gym's activity log as GymPin support.",
+      "bodyReadOnly": "This gym is stopped, so you can look around but not change anything. The visit lasts up to {hours} hours and is recorded in the gym's activity log.",
+      "open": "Open gym",
+      "reason": "Why? (optional)",
+      "reasonPlaceholder": "e.g. Helping the owner add their plans",
+      "reasonHint": "Shown in the gym's activity log.",
+      "ended": "Your support visit ended."
     }
   },
   "help": {
@@ -4019,7 +4670,11 @@
       "ending": "{count, plural, one {# membership ends} other {# memberships end}}",
       "notRenewed": "{count} not renewed yet",
       "allRenewed": "All renewed",
-      "expected": "{amount} expected"
+      "expected": "{amount} expected",
+      "summary": "{count, plural, one {# member} other {# members}}",
+      "today": "Today",
+      "dayMembers": "{count, plural, one {# member} other {# members}}",
+      "dayRenewed": "{count} renewed"
     }
   },
   "inGym": {
@@ -4293,7 +4948,8 @@
       "oldTitle": "Earlier addresses",
       "oldHint": "They still open your page, so posters and shared links never break.",
       "qr": "Download QR for posters"
-    }
+    },
+    "resubmitted": "Sent. GymPin will look at your page again."
   },
   "eventCancel": {
     "title": "Cancel your place",
@@ -4422,6 +5078,31 @@
       "d4": "Thursday",
       "d5": "Friday",
       "d6": "Saturday"
+    }
+  },
+  "listingStatus": {
+    "off": {
+      "title": "Not in the directory",
+      "body": "Turn on listing to ask GymPin to add your gym. You can share your page's link either way."
+    },
+    "pending": {
+      "title": "Under review",
+      "body": "GymPin checks new gyms before they appear in the directory, usually within a day, and emails you when it's done. Asked on {date}."
+    },
+    "rejected": {
+      "title": "Not approved",
+      "body": "GymPin's reason: {reason}. Fix it on your page, then ask us to look again.",
+      "bodyOff": "GymPin's reason: {reason}. Fix it, then turn listing on to ask for a new review.",
+      "again": "Ask for review again"
+    },
+    "hidden": {
+      "title": "Hidden by GymPin",
+      "body": "Your gym was taken off the directory: {reason}. Everything else keeps working. Write to us if you think this is a mistake.",
+      "contact": "Contact GymPin"
+    },
+    "live": {
+      "title": "Live in the directory",
+      "body": "Visitors can find your gym on GymPin."
     }
   }
 }

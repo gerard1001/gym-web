@@ -137,7 +137,7 @@ export function EventSignup({ slug, event: e }: { slug: string; event: PublicGym
       <Button
         type="submit"
         size="lg"
-        className="w-full bg-[var(--gym-accent)] text-white hover:bg-[var(--gym-accent)] hover:opacity-90"
+        className="w-full"
         disabled={name.trim().length < 2 || phone.trim().length < 9}
         loading={signup.isPending}
       >

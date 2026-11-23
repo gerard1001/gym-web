@@ -32,6 +32,8 @@ export type TrainerCardInput = z.input<typeof staffPageProfileSchema>;
 export const gymPageApi = {
   get: () => api.get<GymPageEditor>('/page'),
   update: (body: GymPageInput) => api.patch<GymPageEditor>('/page', body),
+  /** A rejected listing that is still switched on: ask GymPin to look again. */
+  resubmitListing: () => api.post<GymPageEditor>('/page/listing/resubmit'),
   /** Is this page address free? (format, reserved words, another gym, already yours) */
   checkSlug: (slug: string, signal?: AbortSignal) =>
     api.get<PageSlugCheck>('/page/slug/check', { query: { slug }, signal }),

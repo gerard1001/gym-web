@@ -105,7 +105,7 @@ function TabsView({
                 onClick={() => onSelect?.(t.id)}
                 className={cn(
                   'flex h-12 shrink-0 items-center gap-1.5 px-3 text-body font-semibold whitespace-nowrap text-muted-foreground shadow-[inset_0_-3px_0_transparent] transition-[color,box-shadow] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  on && 'font-extrabold text-foreground shadow-[inset_0_-3px_0_var(--gym-accent)]',
+                  on && 'font-bold text-foreground shadow-[inset_0_-2px_0_var(--color-foreground)]',
                 )}
               >
                 {t.label}
@@ -204,11 +204,7 @@ export function JoinBar({ caption, price, cta }: { caption: string; price: strin
         <span className="block text-caption text-muted-foreground">{caption}</span>
         <span className="block text-title tabular-nums">{price}</span>
       </span>
-      <Button
-        asChild
-        size="lg"
-        className="h-12 bg-[var(--gym-accent)] text-white hover:bg-[var(--gym-accent)] hover:opacity-90"
-      >
+      <Button asChild size="lg" className="h-12">
         <TabLink tab="prices">{cta}</TabLink>
       </Button>
     </div>

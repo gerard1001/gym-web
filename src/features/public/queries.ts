@@ -5,7 +5,15 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { usePageLanguage } from '@/lib/page-language';
 import type { ContactInput } from '@/shared';
 
-import { type EventSignupInput, type PublicGymsQuery, publicApi } from './api';
+import {
+  type EventSignupInput,
+  type ReportGymInput,
+  type NearQuery,
+  type PricesQuery,
+  type PublicGymsQuery,
+  type UpcomingClassesQuery,
+  publicApi,
+} from './api';
 import { publicKeys } from './keys';
 
 export { publicKeys };
@@ -19,8 +27,56 @@ export function usePublicGyms(query: PublicGymsQuery) {
   });
 }
 
+export function usePublicGym(slug: string | null) {
+  return useQuery({
+    queryKey: slug ? publicKeys.gym(slug) : [...publicKeys.all, 'gym', 'none'],
+    queryFn: ({ signal }) => publicApi.gym(slug!, signal),
+    enabled: !!slug,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function usePublicAreas(query: { city?: string; near?: string }) {
+  return useQuery({
+    queryKey: publicKeys.areas(query),
+    queryFn: ({ signal }) => publicApi.areas(query, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useUpcomingClasses(query: UpcomingClassesQuery) {
+  return useQuery({
+    queryKey: publicKeys.upcomingClasses(query),
+    queryFn: ({ signal }) => publicApi.upcomingClasses(query, signal),
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function usePublicActivities(query: NearQuery) {
+  return useQuery({
+    queryKey: publicKeys.activities(query),
+    queryFn: ({ signal }) => publicApi.activities(query, signal),
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function usePublicPrices(query: PricesQuery) {
+  return useQuery({
+    queryKey: publicKeys.prices(query),
+    queryFn: ({ signal }) => publicApi.prices(query, signal),
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useSendContact() {
   return useMutation({ mutationFn: (body: ContactInput) => publicApi.contact(body) });
+}
+
+export function useReportGym(slug: string) {
+  return useMutation({ mutationFn: (body: ReportGymInput) => publicApi.reportGym(slug, body) });
 }
 
 export function useReportPost(slug: string) {

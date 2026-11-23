@@ -3,8 +3,6 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Logo } from '@/components/brand/logo';
-import { ThemeMenu } from '@/components/theme-menu';
-
 /**
  * Sign-in, registration, password and invitation screens: brand panel on large screens,
  * the form alone on phones. Nothing here reads the session, so the shell is static.
@@ -59,7 +57,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="w-fit lg:invisible">
             <Logo />
           </Link>
-          <ThemeMenu />
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center pb-10">{children}</div>
       </main>

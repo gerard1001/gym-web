@@ -13,6 +13,8 @@ const buttonVariants = cva(
       variant: {
         /** The main action on a screen: "Record payment", "Save". */
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        /** Near-black, whatever the accent: quiet secondary actions on public pages ("List your gym"). */
+        ink: 'bg-foreground text-background hover:bg-foreground/85',
         /** Bright, energetic action: "Add member", highlights on marketing pages. */
         pop: 'bg-pop text-pop-foreground hover:bg-pop/85 dark:hover:bg-pop/70',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/70',

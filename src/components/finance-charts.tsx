@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { formatMoney } from '@/lib/format';
 import { type DashboardFinance, PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/shared';
@@ -15,16 +15,15 @@ import { type DashboardFinance, PAYMENT_METHOD_LABELS, type PaymentMethod } from
 
 const revenueChart = { net: { label: 'Net revenue', color: 'var(--chart-1)' } } satisfies ChartConfig;
 
-export function FinanceSection({ finance }: { finance: DashboardFinance }) {
+export function FinanceSection({
+  finance,
+  extra,
+}: {
+  finance: DashboardFinance;
+  /** First in the grid under the revenue chart (the dashboard puts busiest hours there). */
+  extra?: React.ReactNode;
+}) {
   const t = useTranslations('dashboard');
-  // a plan keeps its colour in both plan cards: ordered by members, then by revenue
-  const planOrder = [
-    ...new Set([
-      ...[...finance.planDistribution].sort((a, b) => b.count - a.count).map((p) => p.planName),
-      ...[...finance.revenueByPlan].sort((a, b) => b.net - a.net).map((p) => p.planName),
-    ]),
-  ];
-  const planSlot = (name: string) => planOrder.indexOf(name);
   const months = finance.revenueByMonth.map((m) => ({
     ...m,
     label: new Date(`${m.month}-01T00:00:00Z`).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }),
@@ -35,6 +34,14 @@ export function FinanceSection({ finance }: { finance: DashboardFinance }) {
         <CardHeader>
           <CardTitle>{t('revenueTitle')}</CardTitle>
           <CardDescription>{t('revenueSubtitle')}</CardDescription>
+          {months.length ? (
+            <CardAction className="text-sm font-bold tabular-nums">
+              {formatMoney(
+                months.reduce((sum, m) => sum + m.net, 0),
+                finance.currency,
+              )}
+            </CardAction>
+          ) : null}
         </CardHeader>
         <CardContent>
           {months.length ? (
@@ -88,9 +95,11 @@ export function FinanceSection({ finance }: { finance: DashboardFinance }) {
         </CardContent>
       </Card>
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {extra}
         <ShareCard
           title={t('methodsTitle')}
+          description={t('methodsSubtitle')}
           total={formatMoney(
             finance.paymentMethods.reduce((sum, m) => sum + m.amount, 0),
             finance.currency,
@@ -101,10 +110,10 @@ export function FinanceSection({ finance }: { finance: DashboardFinance }) {
             value: m.amount,
             display: formatMoney(m.amount, finance.currency),
           }))}
-          slotOf={(key) => METHOD_SLOTS.indexOf(key as PaymentMethod)}
         />
         <ShareCard
           title={t('byPlanTitle')}
+          description={t('byPlanSubtitle')}
           total={formatMoney(
             finance.revenueByPlan.reduce((sum, p) => sum + p.net, 0),
             finance.currency,
@@ -115,29 +124,23 @@ export function FinanceSection({ finance }: { finance: DashboardFinance }) {
             value: p.net,
             display: formatMoney(p.net, finance.currency),
           }))}
-          slotOf={planSlot}
         />
         <ShareCard
           title={t('distributionTitle')}
-          total={String(finance.planDistribution.reduce((sum, p) => sum + p.count, 0))}
-          totalLabel={t('activeTotal')}
+          description={t('distributionSubtitle', {
+            count: finance.planDistribution.reduce((sum, p) => sum + p.count, 0),
+          })}
           rows={finance.planDistribution.map((p) => ({
             key: p.planName,
             label: p.planName,
             value: p.count,
-            display: String(p.count),
+            display: t('membersCount', { count: p.count }),
           }))}
-          slotOf={planSlot}
         />
       </div>
     </div>
   );
 }
-
-/** Payment methods always wear the same colour (MoMo first: the most common in Rwanda). */
-const METHOD_SLOTS: PaymentMethod[] = ['MTN_MOMO', 'CASH', 'BANK_TRANSFER', 'AIRTEL_MONEY', 'CARD'];
-
-const SERIES = [1, 2, 3, 4, 5].map((n) => ({ fill: `var(--series-${n})` }));
 
 interface ShareRow {
   key: string;
@@ -147,116 +150,54 @@ interface ShareRow {
 }
 
 /**
- * Parts of a whole: a donut with the total in the middle, then each part with its colour, value
- * and share. Colour follows the thing (a plan is the same colour in every card), never its rank;
- * anything without one of the 5 colours is folded into "Other" in neutral grey.
+ * Parts of a whole as rows: name, a bar for its share, the share and the amount. One hue (it is
+ * magnitude, not categories), biggest first; easier to compare than slices of a donut.
  */
 export function ShareCard({
   title,
+  description,
   total,
-  totalLabel,
   rows,
-  slotOf,
 }: {
   title: string;
-  /** In the middle of the donut. */
-  total: string;
-  /** Above the total; default "Received". */
-  totalLabel?: string;
+  description?: string;
+  /** Top right, e.g. the money received in all. */
+  total?: string;
   rows: ShareRow[];
-  /** 0–4 = that series colour; anything else goes to "Other". */
-  slotOf: (key: string) => number;
 }) {
   const t = useTranslations('dashboard');
-  const sum = rows.reduce((s, r) => s + Math.max(r.value, 0), 0);
-  const coloured = rows
-    .filter((r) => r.value > 0 && slotOf(r.key) >= 0 && slotOf(r.key) < SERIES.length)
-    .sort((a, b) => b.value - a.value);
-  const rest = rows.filter((r) => r.value > 0 && !coloured.includes(r));
-  const parts = [
-    ...coloured.map((r) => ({ ...r, fill: SERIES[slotOf(r.key)]!.fill })),
-    ...(rest.length
-      ? [
-          {
-            key: '__other',
-            label: rest.length === 1 ? rest[0]!.label : t('otherShare', { count: rest.length }),
-            value: rest.reduce((s, r) => s + r.value, 0),
-            display: rest.length === 1 ? rest[0]!.display : null,
-            fill: 'var(--series-other)',
-          },
-        ]
-      : []),
-  ];
+  const parts = rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+  const sum = parts.reduce((s, r) => s + r.value, 0);
   const pct = (v: number) => (sum ? Math.round((v / sum) * 100) : 0);
-
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+        {total ? <CardAction className="text-sm font-bold tabular-nums">{total}</CardAction> : null}
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent>
         {sum ? (
-          <>
-            <div className="relative mx-auto size-44">
-              <ChartContainer config={{}} className="aspect-square size-44">
-                <PieChart>
-                  <ChartTooltip
-                    content={
-                      <ChartTooltipContent
-                        hideLabel
-                        hideIndicator
-                        formatter={(_value, _name, item) => {
-                          const part = item.payload as (typeof parts)[number];
-                          return (
-                            <span className="flex flex-col">
-                              <span className="font-semibold">{part.label}</span>
-                              <span className="tabular-nums">
-                                {part.display ? `${part.display} · ` : ''}
-                                {pct(part.value)}%
-                              </span>
-                            </span>
-                          );
-                        }}
-                      />
-                    }
+          <ul>
+            {parts.map((p) => (
+              <li
+                key={p.key}
+                className="group grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-3 py-2 text-sm sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto]"
+              >
+                <span className="truncate">{p.label}</span>
+                <span className="h-2.5 rounded-r bg-muted" aria-hidden>
+                  <span
+                    className="block h-full rounded-r bg-chart-1 transition-opacity group-hover:opacity-85"
+                    style={{ width: `${Math.max(pct(p.value), 1)}%` }}
                   />
-                  <Pie
-                    data={parts}
-                    dataKey="value"
-                    nameKey="label"
-                    innerRadius="70%"
-                    outerRadius="100%"
-                    startAngle={90}
-                    endAngle={-270}
-                    stroke="var(--card)"
-                    strokeWidth={2}
-                    isAnimationActive={false}
-                  >
-                    {parts.map((p) => (
-                      <Cell key={p.key} fill={p.fill} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ChartContainer>
-              {/* the whole, in the hole */}
-              <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-                <span className="text-caption text-muted-foreground">{totalLabel ?? t('receivedTotal')}</span>
-                <span className="max-w-28 text-title leading-tight font-bold tabular-nums">{total}</span>
-              </div>
-            </div>
-            <ul className="space-y-2.5">
-              {parts.map((p) => (
-                <li key={p.key} className="flex items-center gap-2.5 text-caption">
-                  <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.fill }} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate font-semibold">{p.label}</span>
-                  {p.display ? <span className="shrink-0 font-bold tabular-nums">{p.display}</span> : null}
-                  <span className="w-10 shrink-0 text-right text-muted-foreground tabular-nums">
-                    {pct(p.value)}%
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
+                </span>
+                <span className="text-right tabular-nums">
+                  <b>{pct(p.value)}%</b>{' '}
+                  <span className="text-caption text-muted-foreground max-sm:hidden">{p.display}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         ) : (
           <p className="text-body text-muted-foreground">{t('noData')}</p>
         )}

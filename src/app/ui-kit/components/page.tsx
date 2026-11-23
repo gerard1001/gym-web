@@ -35,6 +35,7 @@ import {
   ToastDemo,
 } from '../_components/interactive-demos';
 import { BranchFormDemo } from '../_components/branch-form';
+import { GalleryDemo } from '../_components/gallery-demo';
 import { MemberForm } from '../_components/member-form';
 import { MembersTable } from '../_components/members-table';
 import { Group, PageIntro, Section, Toc } from '../_components/section';
@@ -56,6 +57,7 @@ export default function ComponentsPage() {
           { id: 'table', label: 'Table' },
           { id: 'forms', label: 'Forms' },
           { id: 'location', label: 'Location picker' },
+          { id: 'gallery', label: 'Gym photos' },
           { id: 'feedback', label: 'Feedback' },
           { id: 'overlays', label: 'Overlays' },
           { id: 'data', label: 'Charts & tabs' },
@@ -192,6 +194,14 @@ export default function ComponentsPage() {
         description="Every form with latitude/longitude (gym profile, branches) uses this instead of number inputs. Search an address, use your location, tap the map or drag the pin. Map: MapLibre + OpenFreeMap tiles; search: Photon (OpenStreetMap)."
       >
         <BranchFormDemo />
+      </Section>
+
+      <Section
+        id="gallery"
+        title="Gym photos"
+        description="The top of a gym's page: a mosaic on larger screens, a strip to swipe on phones. The cover is often a promo banner, so it is shown whole on a blurred copy of itself. Every photo opens a full-screen viewer (swipe, arrow keys, thumbnails). Below: the Photos tab."
+      >
+        <GalleryDemo />
       </Section>
 
       <Section

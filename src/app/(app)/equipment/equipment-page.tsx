@@ -279,6 +279,8 @@ function Register({ categories, onCreate }: { categories: string[]; onCreate?: (
                       alt=""
                       width={44}
                       height={44}
+                      // a private file (needs the session cookie): the browser fetches it, not the optimiser
+                      unoptimized
                       className="size-11 shrink-0 rounded-xl object-cover"
                     />
                   ) : (

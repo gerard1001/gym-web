@@ -1,11 +1,12 @@
+import { SiteFooter } from '../_components/site-chrome';
 import { SiteHeader } from '../_components/site-header';
 
-/** Home: dark top bar, continuing into the hero. */
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SiteHeader tone="dark" />
+      <SiteHeader />
       <main className="flex-1">{children}</main>
+      <SiteFooter />
     </>
   );
 }

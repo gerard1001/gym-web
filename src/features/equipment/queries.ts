@@ -61,6 +61,15 @@ export function useSaveEquipment() {
   });
 }
 
+/** The photo of an item just created (its id only exists after saving). */
+export function useUploadEquipmentPhoto() {
+  const invalidate = useInvalidateEquipment();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => equipmentApi.uploadPhoto(id, file),
+    onSuccess: invalidate,
+  });
+}
+
 export function useEquipmentActions(id: string) {
   const invalidate = useInvalidateEquipment();
   return {

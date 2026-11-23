@@ -57,7 +57,7 @@ export default function LocationPicker({
   label = 'Location',
 }: LocationPickerProps) {
   const mapRef = useRef<MapRef>(null);
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme: theme } = useTheme();
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
@@ -70,6 +70,17 @@ export default function LocationPicker({
   useEffect(() => {
     if (resolved) onResolvedRef.current?.(resolved);
   }, [resolved]);
+
+  // a pin set from outside after the map was made (the form's data arriving, another branch
+  // opened in the same sheet): bring it into view instead of leaving it off-screen
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !value) return;
+    if (!map.getBounds().contains([value.longitude, value.latitude])) {
+      map.jumpTo({ center: [value.longitude, value.latitude], zoom: Math.max(map.getZoom(), 15) });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the point itself moves
+  }, [value?.latitude, value?.longitude]);
 
   const select = (point: LatLng, zoom?: number) => {
     const rounded = { latitude: round(point.latitude), longitude: round(point.longitude) };
@@ -113,7 +124,7 @@ export default function LocationPicker({
             longitude: value?.longitude ?? DEFAULT_CENTER.longitude,
             zoom: value ? 16 : 12,
           }}
-          mapStyle={resolvedTheme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light}
+          mapStyle={theme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light}
           onClick={(e: MapLayerMouseEvent) => select({ latitude: e.lngLat.lat, longitude: e.lngLat.lng })}
           cursor="crosshair"
           attributionControl={{ compact: true }}

@@ -54,6 +54,7 @@ import {
   type OverlapResolution,
   type PaymentMethod,
   type Plan,
+  type PriceOption,
   type SaleCreditOutlook,
   type SubscriptionPreview,
 } from '@/shared';
@@ -265,52 +266,14 @@ function SaleForm({ member, plans }: { member: MemberDetail; plans: Plan[] }) {
                   {canManagePlans ? t('noPlans') : t('noPlansAsk')}
                 </PrerequisiteAlert>
               ) : (
-                <div role="radiogroup" className="space-y-4">
-                  {plans.map((plan) => (
-                    <div key={plan.id} className="space-y-2">
-                      <p className="font-bold">{plan.name}</p>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {plan.options
-                          .filter((o) => o.status === 'ACTIVE')
-                          .map((o) => {
-                            const selected = state.priceOptionId === o.id;
-                            return (
-                              <button
-                                key={o.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={selected}
-                                onClick={() =>
-                                  setState((st) => ({
-                                    ...st,
-                                    priceOptionId: o.id,
-                                    discountIds: [],
-                                    onOverlap: null,
-                                  }))
-                                }
-                                className={cn(
-                                  'flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                                  selected
-                                    ? 'border-primary bg-accent ring-1 ring-primary'
-                                    : 'bg-card hover:border-brand-300',
-                                )}
-                              >
-                                <span className="font-semibold">{o.label}</span>
-                                <span className="text-right">
-                                  {o.salePrice !== null ? (
-                                    <span className="block text-caption text-muted-foreground line-through">
-                                      <Money amount={o.basePrice} currency={o.currency} />
-                                    </span>
-                                  ) : null}
-                                  <Money amount={o.price} currency={o.currency} className="font-bold" />
-                                </span>
-                              </button>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <PlanChooser
+                  plans={plans}
+                  value={state.priceOptionId}
+                  label={t('choosePlan')}
+                  onChange={(id) =>
+                    setState((st) => ({ ...st, priceOptionId: id, discountIds: [], onOverlap: null }))
+                  }
+                />
               )}
               {errors.planId || errors.priceOptionId ? (
                 <p className="mt-3 text-caption font-semibold text-destructive-soft-foreground">
@@ -849,5 +812,121 @@ function OverlapChoice({
         ) : null}
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Plans as one calm list to choose from: a plan with one price is a single row (name, length,
+ * what's included, price); a plan with several prices gets a header and a row per price. Longer
+ * periods also show what they come to a month, which is how members compare.
+ */
+function PlanChooser({
+  plans,
+  value,
+  label,
+  onChange,
+}: {
+  plans: Plan[];
+  value: string | null;
+  label: string;
+  onChange: (priceOptionId: string) => void;
+}) {
+  const t = useTranslations('sell');
+  const tp = useTranslations('plans');
+  const detail = (o: PriceOption) =>
+    o.pricingKind === 'PERIOD' && o.durationValue && o.durationUnit
+      ? tp('duration', { value: o.durationValue, unit: tp(`units.${o.durationUnit}`) })
+      : o.pricingKind === 'VISIT_PACK'
+        ? tp('visits', { count: o.visitLimit ?? 0, days: o.validityDays ?? 0 })
+        : tp(`kinds.${o.pricingKind}`);
+  const months = (o: PriceOption) =>
+    o.pricingKind !== 'PERIOD' || !o.durationValue
+      ? 0
+      : o.durationUnit === 'MONTH'
+        ? o.durationValue
+        : o.durationUnit === 'YEAR'
+          ? o.durationValue * 12
+          : 0;
+  const included = (plan: Plan) =>
+    plan.benefits.length
+      ? plan.benefits.slice(0, 3).join(', ') +
+        (plan.benefits.length > 3 ? ` +${plan.benefits.length - 3}` : '')
+      : null;
+
+  const row = (plan: Plan, o: PriceOption, single: boolean) => {
+    const selected = value === o.id;
+    const m = months(o);
+    return (
+      <button
+        key={o.id}
+        type="button"
+        role="radio"
+        aria-checked={selected}
+        onClick={() => onChange(o.id)}
+        className={cn(
+          'flex w-full items-center gap-3.5 py-3.5 pr-4 text-left transition-colors focus-visible:bg-muted/60 focus-visible:outline-none sm:pr-5',
+          single ? 'pl-4 sm:pl-5' : 'pl-8 sm:pl-12',
+          selected ? 'bg-accent/60 shadow-[inset_3px_0_0_var(--color-primary)]' : 'hover:bg-muted/40',
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors',
+            selected ? 'border-primary' : 'border-input',
+          )}
+        >
+          {selected ? <span className="size-2.5 rounded-full bg-primary" /> : null}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">{single ? plan.name : o.label}</span>
+          <span className="block truncate text-caption text-muted-foreground">
+            {[single && o.label !== plan.name ? o.label : null, detail(o), single ? included(plan) : null]
+              .filter((x, i, all) => x && all.indexOf(x) === i)
+              .join(' · ')}
+          </span>
+        </span>
+        <span className="shrink-0 text-right">
+          {o.salePrice !== null ? (
+            <Money
+              amount={o.basePrice}
+              currency={o.currency}
+              className="block text-caption text-muted-foreground line-through"
+            />
+          ) : null}
+          <Money
+            amount={o.price}
+            currency={o.currency}
+            className="block font-heading text-[1.0625rem] font-extrabold"
+          />
+          {m >= 2 ? (
+            <span className="block text-caption text-muted-foreground tabular-nums">
+              {t('perMonth', { amount: formatMoney(Math.round(o.price / m / 100) * 100, o.currency) })}
+            </span>
+          ) : null}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <div role="radiogroup" aria-label={label} className="divide-y overflow-hidden rounded-xl border">
+      {plans.map((plan) => {
+        const options = plan.options.filter((o) => o.status === 'ACTIVE');
+        if (!options.length) return null;
+        if (options.length === 1) return row(plan, options[0]!, true);
+        return (
+          <div key={plan.id} className="divide-y">
+            <div className="bg-muted/30 px-4 py-2.5 sm:px-5">
+              <p className="font-bold">{plan.name}</p>
+              {included(plan) ? (
+                <p className="truncate text-caption text-muted-foreground">{included(plan)}</p>
+              ) : null}
+            </div>
+            {options.map((o) => row(plan, o, false))}
+          </div>
+        );
+      })}
+    </div>
   );
 }
