@@ -57,7 +57,7 @@ export default function LocationPicker({
   label = 'Location',
 }: LocationPickerProps) {
   const mapRef = useRef<MapRef>(null);
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme: theme } = useTheme();
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
@@ -124,7 +124,7 @@ export default function LocationPicker({
             longitude: value?.longitude ?? DEFAULT_CENTER.longitude,
             zoom: value ? 16 : 12,
           }}
-          mapStyle={resolvedTheme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light}
+          mapStyle={theme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light}
           onClick={(e: MapLayerMouseEvent) => select({ latitude: e.lngLat.lat, longitude: e.lngLat.lng })}
           cursor="crosshair"
           attributionControl={{ compact: true }}

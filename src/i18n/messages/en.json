@@ -1779,7 +1779,8 @@
     "creditTitle": "Use their credit",
     "creditTitleAccount": "Use {name}'s credit",
     "creditAvailable": "{amount} available",
-    "creditHint": "Turn on to pay from it first; the desk takes only the rest."
+    "creditHint": "Turn on to pay from it first; the desk takes only the rest.",
+    "perMonth": "≈ {amount} a month"
   },
   "recordPayment": {
     "title": "Record a payment",

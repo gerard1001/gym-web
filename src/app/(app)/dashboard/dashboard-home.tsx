@@ -1,6 +1,9 @@
 'use client';
 
 import {
+  Activity,
+  CalendarClock,
+  CalendarDays,
   ChartColumn,
   ChevronDown,
   CircleCheck,
@@ -12,9 +15,13 @@ import {
   MapPin,
   Phone,
   ReceiptText,
+  Repeat,
   Tags,
+  TrendingUp,
   Undo2,
   UserPlus,
+  UserX,
+  Users,
   Wallet,
   Wrench,
 } from 'lucide-react';
@@ -31,6 +38,7 @@ import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
 import { ComingSoonBadge, MembershipStatusBadge, PaymentRecordBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
+import { WAVE_TONES, WaveBackdrop, type WaveTone } from '@/components/wave-surface';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -353,12 +361,16 @@ function Kpis({
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
       <Kpi
         label={t('kpi.active')}
+        tone="info"
+        icon={Users}
         value={counts.active}
         sub={t('kpi.activeOf', { total: counts.total })}
         href="/members?filter=active"
       />
       <Kpi
         label={t('kpi.expiring')}
+        tone="warning"
+        icon={CalendarClock}
         value={counts.expiring}
         sub={t('kpi.expiringSub', { days: expiringDays })}
         href="/members?filter=expiring"
@@ -366,6 +378,8 @@ function Kpis({
       {ops ? (
         <Kpi
           label={t('kpi.outstanding')}
+          tone="destructive"
+          icon={Wallet}
           value={digits(ops.outstanding.total, ops.currency)}
           sub={t('kpi.outstandingSub', { currency: ops.currency, count: ops.outstanding.members })}
           href="/members?filter=unpaid"
@@ -373,6 +387,8 @@ function Kpis({
       ) : null}
       <Kpi
         label={t('kpi.expired')}
+        tone="neutral"
+        icon={UserX}
         value={counts.expired}
         sub={t('kpi.expiredSub')}
         href="/members?filter=expired"
@@ -380,6 +396,8 @@ function Kpis({
       {finance ? (
         <Kpi
           label={t('kpi.revenue')}
+          tone="success"
+          icon={TrendingUp}
           value={digits(finance.revenue.net, finance.currency)}
           sub={
             finance.expenses.count
@@ -396,47 +414,90 @@ function Kpis({
           href="/reports"
         />
       ) : (
-        <Kpi label={t('kpi.new')} value={counts.newThisPeriod} sub={t(`periodsLower.${periodKey}`)} />
+        <Kpi
+          label={t('kpi.new')}
+          tone="upcoming"
+          icon={UserPlus}
+          value={counts.newThisPeriod}
+          sub={t(`periodsLower.${periodKey}`)}
+        />
       )}
     </div>
   );
 }
 
-/** A headline number on a plain card: what it is, the number, one line of context. */
+/**
+ * A headline number: what it is, the number, one line of context. With a `tone` it sits on a soft
+ * tinted card with waves and an icon (the Today and Insights cards); without, a plain card.
+ */
 function Kpi({
   label,
   value,
   sub,
   href,
   title,
+  tone,
+  icon: Icon,
 }: {
   label: string;
   value: React.ReactNode;
   sub?: string;
   href?: Route;
   title?: string;
+  tone?: WaveTone;
+  icon?: React.ComponentType<{ className?: string }>;
 }) {
+  const wave = tone ? WAVE_TONES[tone] : null;
   const body = (
     <>
-      <span className="block truncate text-[0.8125rem] text-muted-foreground">{label}</span>
-      <span className="mt-2 block truncate font-heading text-[1.5rem] leading-tight font-extrabold tracking-tight tabular-nums sm:text-[1.75rem]">
+      {wave ? <WaveBackdrop className={wave.ink} /> : null}
+      <span className="flex items-start justify-between gap-2">
+        <span
+          className={cn(
+            'truncate text-[0.8125rem]',
+            wave ? cn('font-semibold', wave.ink) : 'text-muted-foreground',
+          )}
+        >
+          {label}
+        </span>
+        {Icon ? (
+          <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-card/70', wave?.ink)}>
+            <Icon className="size-4" />
+          </span>
+        ) : null}
+      </span>
+      <span
+        className={cn(
+          'block truncate font-heading text-[1.5rem] leading-tight font-extrabold tracking-tight text-foreground tabular-nums sm:text-[1.75rem]',
+          Icon ? 'mt-1' : 'mt-2',
+        )}
+      >
         {value}
       </span>
       {sub ? (
-        <span className="mt-0.5 block truncate text-[0.8125rem] text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            'mt-0.5 block truncate text-[0.8125rem] tabular-nums',
+            wave ? cn(wave.ink, 'opacity-85') : 'text-muted-foreground',
+          )}
+        >
           {sub}
         </span>
       ) : null}
     </>
   );
-  const cls = 'block rounded-xl border bg-card px-4 py-4 shadow-xs sm:px-5';
+  const cls = cn(
+    'relative isolate block overflow-hidden rounded-xl px-4 py-4 sm:px-5',
+    wave ? wave.surface : 'border bg-card shadow-xs',
+  );
   return href ? (
     <Link
       href={href}
       title={title}
       className={cn(
         cls,
-        'transition-[border-color,box-shadow] hover:border-brand-200 hover:shadow-[0_14px_30px_-18px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        'transition-[border-color,box-shadow] hover:shadow-[0_14px_30px_-18px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        !wave && 'hover:border-brand-200',
       )}
     >
       {body}
@@ -879,6 +940,8 @@ function InsightsView({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] sm:gap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <Kpi
           label={t('renewed')}
+          tone="success"
+          icon={Repeat}
           value={r?.renewalRate != null ? `${Math.round(r.renewalRate)}%` : '—'}
           sub={
             r?.ended
@@ -889,9 +952,18 @@ function InsightsView({
           }
           href="/reports"
         />
-        <Kpi label={t('newMembers')} value={data.counts.newThisPeriod} sub={tp(periodKey)} href="/members" />
+        <Kpi
+          label={t('newMembers')}
+          tone="upcoming"
+          icon={UserPlus}
+          value={data.counts.newThisPeriod}
+          sub={tp(periodKey)}
+          href="/members"
+        />
         <Kpi
           label={t('visitsPerMember')}
+          tone="info"
+          icon={Activity}
           value={
             v?.totals.members ? (Math.round((v.totals.visits / v.totals.members) * 10) / 10).toString() : '—'
           }
@@ -900,6 +972,8 @@ function InsightsView({
         />
         <Kpi
           label={t('busiestDay')}
+          tone="neutral"
+          icon={CalendarDays}
           value={busiestDay?.visits ? busiestDay.day : '—'}
           sub={busiestDay?.visits ? t('busiestDaySub', { count: busiestDay.visits }) : t('noVisits')}
           href="/reports"

@@ -107,7 +107,7 @@ export default function PlacesMap({
 }: PlacesMapProps) {
   const padding = { top: 48, right: 48, bottom: 48, left: 48, ...fitPadding };
   const mapRef = useRef<MapRef>(null);
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme: theme } = useTheme();
   const [open, setOpen] = useState<MapPlace | null>(null);
   // the map loads lazily, often after the pins: fits wait for it
   const [ready, setReady] = useState(false);
@@ -198,7 +198,7 @@ export default function PlacesMap({
       ? MAP_STYLES.calm
       : mapStyle === 'streets'
         ? MAP_STYLES.light
-        : mapStyle === 'night' || resolvedTheme === 'dark'
+        : mapStyle === 'night' || theme === 'dark'
           ? MAP_STYLES.dark
           : MAP_STYLES.light;
 
