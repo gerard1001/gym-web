@@ -11,13 +11,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CENTER } from '@/features/geo/api';
 import { cn } from '@/lib/utils';
 
-setWorkerUrl(`/vendor/maplibre-gl@${getVersion()}/maplibre-gl-worker.mjs`);
+import { MAP_STYLES } from './styles';
 
-const MAP_STYLES = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-  calm: 'https://tiles.openfreemap.org/styles/positron',
-} as const;
+setWorkerUrl(`/vendor/maplibre-gl@${getVersion()}/maplibre-gl-worker.mjs`);
 
 /** 'auto' follows the light/dark theme; the others are what the full map's options offer. */
 export type MapStyleKey = 'auto' | 'calm' | 'streets' | 'night';

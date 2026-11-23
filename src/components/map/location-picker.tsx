@@ -23,14 +23,10 @@ import type { LatLng, Place } from '@/features/geo/types';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { cn } from '@/lib/utils';
 
+import { MAP_STYLES } from './styles';
+
 // The worker is served from /public (see scripts/copy-maplibre-worker.mjs).
 setWorkerUrl(`/vendor/maplibre-gl@${getVersion()}/maplibre-gl-worker.mjs`);
-
-/** Free OpenStreetMap vector tiles from OpenFreeMap: no API key, no usage limits. */
-const MAP_STYLES = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-} as const;
 
 export interface LocationPickerProps {
   value: LatLng | null;
