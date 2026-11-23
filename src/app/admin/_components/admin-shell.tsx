@@ -2,6 +2,7 @@
 
 import {
   ArrowLeftRight,
+  BadgeCheck,
   Building2,
   ChevronsUpDown,
   Flag,
@@ -38,28 +39,35 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLogout, useMe } from '@/features/auth/queries';
 import { useAdminMessages } from '@/features/platform-admin/queries';
+import { useListingSummary } from '@/features/listings/queries';
 import { usePostReports } from '@/features/post-moderation/queries';
 import { useAdminSaasPayments } from '@/features/saas-admin/queries';
 import { initials } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { MeResponse } from '@/shared';
 
-type AdminNavKey = 'overview' | 'gyms' | 'billing' | 'posts' | 'messages';
+type AdminNavKey = 'overview' | 'gyms' | 'listings' | 'billing' | 'posts' | 'messages';
 
 export const ADMIN_NAV: { key: AdminNavKey; href: Route; icon: typeof Building2 }[] = [
   { key: 'overview', href: '/admin', icon: LayoutDashboard },
   { key: 'gyms', href: '/admin/gyms', icon: Building2 },
+  { key: 'listings', href: '/admin/listings', icon: BadgeCheck },
   { key: 'billing', href: '/admin/billing', icon: Receipt },
   { key: 'posts', href: '/admin/posts', icon: Flag },
   { key: 'messages', href: '/admin/messages', icon: Mail },
 ];
 
-/** What is waiting for an admin, per section: payments to confirm, open reports, unread messages. */
+/**
+ * What is waiting for an admin, per section: gyms asking to be listed (and reports about listed ones),
+ * payments to confirm, reported posts, unread messages.
+ */
 export function useAdminCounts(): Partial<Record<AdminNavKey, number>> {
   const payments = useAdminSaasPayments();
   const reports = usePostReports();
   const messages = useAdminMessages();
+  const listings = useListingSummary();
   return {
+    listings: listings.data ? listings.data.pending + listings.data.openReports : 0,
     billing: payments.data?.length ?? 0,
     posts: reports.data?.filter((r) => !r.resolvedAt).length ?? 0,
     messages: messages.data?.unread ?? 0,
@@ -73,7 +81,7 @@ function useActive() {
 }
 
 /**
- * GymPin's back office: dark sidebar on large screens; on phones a top bar and a bottom bar
+ * GymPin's back office: a sidebar on large screens (white, like the gyms' app); on phones a top bar and a bottom bar
  * with every section (there are only five), so nothing is hidden behind a menu.
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -84,7 +92,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="flex items-center gap-2 px-4 pt-5 pb-4">
           <Link href="/admin" aria-label="GymPin admin">
-            <Logo variant="inverse" />
+            <Logo />
           </Link>
           <AdminChip />
         </div>
@@ -111,7 +119,7 @@ function AdminChip({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'rounded-full bg-pop px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide text-pop-foreground uppercase',
+        'rounded-full bg-foreground px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide text-background uppercase',
         className,
       )}
     >
@@ -126,7 +134,7 @@ function Count({ count, className }: { count?: number; className?: string }) {
   return (
     <span
       className={cn(
-        'grid h-5 min-w-5 place-items-center rounded-full bg-pop px-1.5 text-[0.6875rem] font-bold text-pop-foreground tabular-nums',
+        'grid h-5 min-w-5 place-items-center rounded-full bg-warning-soft px-1.5 text-[0.6875rem] font-bold text-warning-soft-foreground tabular-nums',
         className,
       )}
     >
@@ -200,7 +208,7 @@ function MobileBottomNav() {
   return (
     <nav
       aria-label={t('label')}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md short:hidden lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden short:hidden"
     >
       {ADMIN_NAV.map(({ key, href, icon: Icon }) => {
         const active = isActive(href);
@@ -235,7 +243,7 @@ function UserMenu({ me, compact = false }: { me: MeResponse; compact?: boolean }
   const { theme, setTheme } = useTheme();
   const avatar = (
     <Avatar className="size-9">
-      <AvatarFallback className="bg-pop-400 text-xs font-bold text-brand-950">
+      <AvatarFallback className="bg-foreground text-xs font-bold text-background">
         {initials(me.user.fullName)}
       </AvatarFallback>
     </Avatar>
@@ -255,7 +263,9 @@ function UserMenu({ me, compact = false }: { me: MeResponse; compact?: boolean }
           >
             {avatar}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold text-white">{me.user.fullName}</span>
+              <span className="block truncate text-sm font-bold text-sidebar-accent-foreground">
+                {me.user.fullName}
+              </span>
               <span className="block truncate text-xs text-sidebar-foreground/60">{me.user.email}</span>
             </span>
             <ChevronsUpDown className="size-4 text-sidebar-foreground/60" />

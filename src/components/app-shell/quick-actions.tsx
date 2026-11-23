@@ -196,8 +196,8 @@ export function CheckInButton() {
   const { checkIn } = useQuickActions();
   if (!useQuickPermissions().checkIn) return null;
   return (
-    <Button variant="outline" onClick={() => checkIn()}>
-      <CircleCheck data-icon="inline-start" className="text-link" /> {t('checkIn')}
+    <Button variant="ink" onClick={() => checkIn()}>
+      <CircleCheck data-icon="inline-start" /> {t('checkIn')}
     </Button>
   );
 }
@@ -213,7 +213,7 @@ export function NewMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="bg-brand-900 hover:bg-brand-900/90 dark:bg-brand-600 dark:hover:bg-brand-600/90">
+        <Button variant="outline">
           <Plus data-icon="inline-start" /> {t('new')}
           <ChevronDown data-icon="inline-end" className="opacity-80" />
         </Button>

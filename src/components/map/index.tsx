@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export type { LocationPickerProps } from './location-picker';
-export type { MapPlace, PlacesMapProps } from './places-map';
+export type { MapPlace, MapStyleKey, PlacesMapProps } from './places-map';
 
 /**
  * The map needs the browser (WebGL) and is ~250 KB, so it is loaded only when a form that

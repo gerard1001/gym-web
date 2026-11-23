@@ -3,70 +3,58 @@ import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 
 import { Logo } from '@/components/brand/logo';
-import { ThemeMenu } from '@/components/theme-menu';
 import { Button } from '@/components/ui/button';
 import { getPublicSaasPlans } from '@/features/public/server';
 import { site } from '@/lib/site';
-import { cn } from '@/lib/utils';
 
-import { ScrollHeader } from './scroll-header';
+import { LocationButton } from './location-button';
 import { SiteMenu } from './site-menu';
 
-/** Public site top bar. `dark` on the home page, where it floats over the hero below it. */
-export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+/**
+ * Public site top bar: the logo, where lists are sorted from (the visitor's location), the few
+ * pages that matter, and the two doors in (sign in, list a gym).
+ */
+export function SiteHeader() {
   const t = useTranslations('site.nav');
-  const dark = tone === 'dark';
-  const ghost = dark ? 'text-white/85 hover:bg-white/10 hover:text-white' : undefined;
-  const bar = (
-    <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-      <Link href="/" aria-label={site.name}>
-        <Logo variant={dark ? 'inverse' : 'default'} />
-      </Link>
-      <nav aria-label={t('label')} className="ml-2 hidden items-center gap-1 md:flex">
-        <Button asChild variant="ghost" size="sm" className={ghost}>
-          <Link href="/gyms">{t('findGym')}</Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm" className={ghost}>
-          <Link href="/#for-gyms">{t('owners')}</Link>
-        </Button>
-        <PricingLink className={ghost} label={t('pricing')} />
-        <Button asChild variant="ghost" size="sm" className={ghost}>
-          <Link href="/contact">{t('contact')}</Link>
-        </Button>
-      </nav>
-      <div className="ml-auto flex items-center gap-2">
-        <ThemeMenu className={cn('max-md:hidden', ghost)} />
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className={
-            dark ? 'border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white' : undefined
-          }
-        >
-          <Link href="/sign-in">{t('signIn')}</Link>
-        </Button>
-        <Button asChild variant="pop" size="sm" className="hidden sm:inline-flex">
-          <Link href="/register">{t('listGym')}</Link>
-        </Button>
-        <MobileMenu className={cn('-mr-2', ghost)} />
+  return (
+    <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
+        <Link href="/" aria-label={site.name} className="shrink-0">
+          <Logo />
+        </Link>
+        <LocationButton className="max-md:hidden" />
+        <nav aria-label={t('label')} className="hidden items-center gap-1 lg:flex">
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+            <Link href="/gyms">{t('findGym')}</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+            <Link href="/map">{t('map')}</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+            <Link href="/#for-gyms">{t('owners')}</Link>
+          </Button>
+          <PricingLink label={t('pricing')} />
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/sign-in">{t('signIn')}</Link>
+          </Button>
+          <Button asChild variant="ink" size="sm" className="hidden sm:inline-flex">
+            <Link href="/register">{t('listGym')}</Link>
+          </Button>
+          <MobileMenu className="-mr-2 lg:hidden" />
+        </div>
       </div>
-    </div>
-  );
-  // home: floats over the hero, solid once scrolled; elsewhere: a normal sticky bar
-  return dark ? (
-    <ScrollHeader>{bar}</ScrollHeader>
-  ) : (
-    <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-md">{bar}</header>
+    </header>
   );
 }
 
 /** Only while GymPin shows plans (billing PREVIEW / ON); with billing off the list is empty. */
-async function PricingLink({ className, label }: { className?: string; label: string }) {
+async function PricingLink({ label }: { label: string }) {
   const plans = await getPublicSaasPlans();
   if (!plans?.length) return null;
   return (
-    <Button asChild variant="ghost" size="sm" className={className}>
+    <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
       <Link href="/pricing">{label}</Link>
     </Button>
   );
@@ -89,6 +77,7 @@ async function MobileMenu({ className }: { className?: string }) {
       items={[
         { href: '/gyms', label: t('findGym'), hint: t('findGymHint') },
         { href: '/gyms?near=me', label: t('nearMe'), hint: t('nearMeHint') },
+        { href: '/map', label: t('map'), hint: t('mapHint') },
         { href: '/#for-gyms', label: t('owners'), hint: t('ownersHint') },
         ...(plans?.length
           ? [{ href: '/pricing' as const, label: t('pricing'), hint: t('pricingHint') }]

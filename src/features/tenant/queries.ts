@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { authKeys } from '@/features/auth/keys';
+import { refreshPublicSite } from '@/features/public/actions';
 import { messagingKeys } from '@/features/messaging/keys';
 
 import { tenantApi } from './api';
@@ -21,6 +22,8 @@ export function useUpdateTenant() {
     mutationFn: tenantApi.update,
     onSuccess: (settings, input) => {
       qc.setQueryData(tenantKeys.settings(), settings);
+      // name, address, location and hours are on the public site too
+      void refreshPublicSite();
       // the template lists default to the gym's language
       if (input.defaultLanguage) void qc.invalidateQueries({ queryKey: messagingKeys.templates() });
       // name/address/currency also appear in /auth/me

@@ -1,10 +1,22 @@
-import { ArrowRight, Check, Clock, Mail, MapPin, MessageCircle, Navigation, Phone, Tag } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Images,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Phone,
+  Tag,
+} from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { accentFor } from '@/lib/brand-color';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDayShort, formatMoney, formatPhone, formatTime, initials } from '@/lib/format';
 import {
@@ -15,9 +27,13 @@ import {
   durationLabel,
 } from '@/shared';
 
+import { OpenStatus } from '../../../_components/open-status';
 import { BranchesMap } from './branches-map';
+import { DistanceFromYou } from './distance-from-you';
 import { Amenities, Events, Gallery, PostTeaser, Posts, SocialLinks, Team, Timetable } from './gym-extras';
 import { type GymTab, GymTabs, JoinBar, TabLink } from './gym-tabs';
+import { HoursTable } from './hours-table';
+import { ReportGym } from './report-gym';
 
 const TZ = 'Africa/Kigali';
 
@@ -35,10 +51,21 @@ type Place = {
 };
 
 /**
- * A listed gym's public page: a cover (or a banner in the gym's colour), then its sections as
- * tabs: overview, prices, classes, branches, coaches, news & events, photos. Empty ones hide.
+ * A listed gym's public page, calm like the rest of the site: its photos (when it has some), then
+ * name, distance from the visitor, open now and price; its sections as tabs (overview, prices,
+ * classes, branches, coaches, news & events, photos; empty ones hide) beside a column with the
+ * join box, opening hours, where it is and how to reach it.
  */
-export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotions: PublicPromotion[] }) {
+export function GymPage({
+  gym: g,
+  promotions,
+  preview = false,
+}: {
+  gym: PublicGymDetail;
+  promotions: PublicPromotion[];
+  /** GymPin's review of a gym not yet in the directory: no join bar, no report link, signed image links. */
+  preview?: boolean;
+}) {
   const t = useTranslations('site.gym');
   const place = [g.address, g.sector, g.district, g.city].filter(Boolean).join(', ');
   const located = g.latitude !== null && g.longitude !== null;
@@ -66,6 +93,22 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
     pinned.length || !located ? pinned : [{ ...places[0]!, latitude: g.latitude, longitude: g.longitude }];
   const pricesShown = g.showPrices && g.plans.length > 0;
   const cheapest = pricesShown ? Math.min(...g.plans.map((p) => p.price)) : null;
+  // the main branch carries the open status and the weekly hours
+  const main = g.branches[0] ?? null;
+  const monthly = pricesShown
+    ? (g.plans
+        .filter(
+          (p) =>
+            (p.durationUnit === 'MONTH' && p.durationValue === 1) ||
+            (p.durationUnit === 'DAY' && p.durationValue === 30),
+        )
+        .sort((a, b) => a.price - b.price)[0] ?? null)
+    : null;
+  const dayPass = pricesShown
+    ? (g.plans
+        .filter((p) => p.durationUnit === 'DAY' && p.durationValue === 1)
+        .sort((a, b) => a.price - b.price)[0] ?? null)
+    : null;
 
   const tabs: GymTab[] = [
     { id: 'overview', label: t('tabs.overview') },
@@ -162,28 +205,9 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
         {pricesShown ? (
           <Block
             title={t('plans')}
-            more={g.plans.length > 3 ? more('prices', t('allPlans', { count: g.plans.length })) : null}
+            more={g.plans.length > 4 ? more('prices', t('allPlans', { count: g.plans.length })) : null}
           >
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {g.plans.slice(0, 3).map((p) => (
-                <li key={p.id}>
-                  <TabLink
-                    tab="prices"
-                    className="flex h-full items-center gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/8 transition hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:items-start sm:gap-1"
-                  >
-                    <span className="min-w-0 flex-1 sm:flex-none">
-                      <span className="block text-caption text-muted-foreground">
-                        {durationLabel(p.durationValue, p.durationUnit)}
-                      </span>
-                      <span className="block truncate text-title">{p.name}</span>
-                    </span>
-                    <span className="shrink-0 text-title tabular-nums sm:mt-auto sm:pt-2 sm:text-h3">
-                      {formatMoney(p.price, g.currency)}
-                    </span>
-                  </TabLink>
-                </li>
-              ))}
-            </ul>
+            <PlansTable gym={g} limit={4} />
           </Block>
         ) : null}
         {g.timetable.length ? (
@@ -262,21 +286,96 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
   };
 
   const aside = (
-    <div className="space-y-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/8">
-      {g.openingHours ? (
-        <div className="space-y-2">
-          <p className="flex items-center gap-2 text-title">
-            <Clock className="size-4 text-muted-foreground" /> {t('hours')}
+    <>
+      {cheapest !== null ? (
+        <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <p className="text-caption text-muted-foreground">
+            {monthly ? t('monthlyFrom') : t('fromCaption')}
           </p>
-          <p className="text-body whitespace-pre-line tabular-nums">{g.openingHours}</p>
+          <p className="mt-1 font-heading text-h1 font-extrabold tabular-nums">
+            {formatMoney(monthly?.price ?? cheapest, g.currency)}
+          </p>
+          <Button asChild className="mt-4 h-11 w-full">
+            <TabLink tab="prices">{t('join')}</TabLink>
+          </Button>
+          {dayPass ? (
+            <Button asChild variant="outline" className="mt-2 h-11 w-full">
+              <TabLink tab="prices">
+                {t('dayPassFor', { price: formatMoney(dayPass.price, g.currency) })}
+              </TabLink>
+            </Button>
+          ) : null}
+          <p className="mt-3 text-center text-caption text-muted-foreground">{t('payWith')}</p>
         </div>
       ) : null}
-      <div className="space-y-2.5">
+
+      {main?.hours.length || g.openingHours ? (
+        <div className="rounded-2xl border bg-card p-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-title">
+              <Clock className="size-4 text-muted-foreground" aria-hidden /> {t('hours')}
+            </p>
+            {main ? <OpenStatus status={main} /> : null}
+          </div>
+          <div className="mt-2">
+            {main?.hours.length ? (
+              <HoursTable hours={main.hours} />
+            ) : (
+              <p className="text-body whitespace-pre-line tabular-nums">{g.openingHours}</p>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {mapped.length || place ? (
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          {mapped.length ? (
+            <BranchesMap
+              className="h-44 rounded-none ring-0"
+              places={mapped.slice(0, 1).map((m) => ({
+                id: m.id,
+                latitude: m.latitude!,
+                longitude: m.longitude!,
+                title: m.name,
+                subtitle: m.address,
+                href: directions(m.latitude!, m.longitude!),
+              }))}
+              label={t('where')}
+              linkLabel={t('directions')}
+            />
+          ) : null}
+          <div className="space-y-2 p-5">
+            <p className="text-title">{places.length > 1 ? places[0]!.name : t('where')}</p>
+            {place ? <p className="text-body text-muted-foreground">{place}</p> : null}
+            <DistanceFromYou latitude={g.latitude} longitude={g.longitude} className="text-sm" />
+            {located ? (
+              <Button asChild variant="outline" className="mt-2 h-10 w-full">
+                <Link href={`/map?gym=${g.slug}` as Route}>
+                  <Navigation data-icon="inline-start" /> {t('directions')}
+                </Link>
+              </Button>
+            ) : null}
+            {places.length > 1 ? (
+              <div className="border-t pt-2">
+                {places.slice(1, 4).map((b) => (
+                  <TabLink
+                    key={b.id}
+                    tab="branches"
+                    className="flex justify-between gap-3 py-1.5 text-sm hover:text-link"
+                  >
+                    <span className="truncate">{b.name}</span>
+                    <span className="text-muted-foreground">{b.district}</span>
+                  </TabLink>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="space-y-2.5 rounded-2xl border bg-card p-5">
         <p className="text-title">{t('contact')}</p>
-        <Button
-          asChild
-          className="h-11 w-full bg-[var(--gym-accent)] text-white hover:bg-[var(--gym-accent)] hover:opacity-90"
-        >
+        <Button asChild variant="outline" className="h-11 w-full">
           <a href={whatsapp} target="_blank" rel="noreferrer">
             <MessageCircle data-icon="inline-start" /> {t('whatsappChat')}
           </a>
@@ -294,63 +393,89 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
         </a>
         <SocialLinks gym={g} />
       </div>
-    </div>
+      {preview ? null : (
+        <div className="px-1">
+          <ReportGym slug={g.slug} />
+        </div>
+      )}
+    </>
   );
 
   return (
     <div
       className="pb-24 lg:pb-0"
-      // the gym's own colour when white text reads on it, else GymPin's tangerine
-      style={{ '--gym-accent': accentFor(g.brandColor) } as React.CSSProperties}
+      // small touches (icons, class colours) use the theme's accent, like the rest of the site
+      style={{ '--gym-accent': 'var(--color-primary)' } as React.CSSProperties}
     >
-      <Cover gym={g} />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <header className="flex flex-col gap-4 pb-6 lg:flex-row lg:items-end">
+        <nav
+          aria-label={t('breadcrumb')}
+          className="flex gap-2 pt-5 text-caption text-muted-foreground sm:pt-6"
+        >
+          <Link href="/gyms" className="hover:text-foreground">
+            {t('gyms')}
+          </Link>
+          {g.city ? (
+            <>
+              <span aria-hidden>/</span>
+              <Link href={`/gyms?city=${encodeURIComponent(g.city)}`} className="hover:text-foreground">
+                {g.city}
+              </Link>
+            </>
+          ) : null}
+          <span aria-hidden>/</span>
+          <span className="truncate text-foreground">{g.name}</span>
+        </nav>
+
+        <Photos gym={g} hasTab={has('photos')} />
+
+        <header className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-4 pt-6 pb-2 lg:flex lg:items-center">
           {g.logoUrl ? (
             <Image
               src={g.logoUrl}
               alt={t('logoAlt', { name: g.name })}
-              width={112}
-              height={112}
+              width={64}
+              height={64}
               priority
-              className="relative -mt-12 size-24 rounded-3xl bg-card object-cover ring-4 ring-background sm:-mt-16 sm:size-28"
+              // the review preview's links are signed (query string), which the image optimiser refuses
+              unoptimized={preview}
+              className="size-14 shrink-0 rounded-2xl border bg-card object-cover sm:size-16"
             />
           ) : (
-            <span className="relative -mt-12 grid size-24 shrink-0 place-items-center rounded-3xl bg-[var(--gym-accent)] text-h1 text-white ring-4 ring-background sm:-mt-16 sm:size-28">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-foreground font-heading text-h3 font-extrabold text-background sm:size-16">
               {initials(g.name)}
             </span>
           )}
-          <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="text-h1 text-balance sm:text-display">{g.name}</h1>
-            {g.tagline ? <p className="text-title font-normal text-muted-foreground">{g.tagline}</p> : null}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <h1 className="font-heading text-h1 font-extrabold sm:text-[2.25rem] sm:leading-tight">
+              {g.name}
+            </h1>
+            {g.tagline ? <p className="text-body text-muted-foreground">{g.tagline}</p> : null}
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body text-muted-foreground">
+              <DistanceFromYou latitude={g.latitude} longitude={g.longitude} />
               {place ? (
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="size-4 shrink-0" /> {place}
+                  <MapPin className="size-4 shrink-0" aria-hidden /> {place}
                 </span>
               ) : null}
+              {main ? <OpenStatus status={main} className="text-body" /> : null}
               {places.length > 1 ? <span>{t('branches', { count: places.length })}</span> : null}
               {cheapest !== null ? (
-                <span className="font-semibold text-foreground">
-                  {t('fromPrice', { price: formatMoney(cheapest, g.currency) })}
+                <span>
+                  {t.rich('fromPriceRich', {
+                    price: formatMoney(cheapest, g.currency),
+                    b: (c) => <b className="font-semibold text-foreground tabular-nums">{c}</b>,
+                  })}
                 </span>
               ) : null}
             </p>
           </div>
-          {/* phones: three equal buttons; large screens: a row, the price button last */}
-          <div className={cn('grid gap-2 lg:flex', located ? 'grid-cols-3' : 'grid-cols-2')}>
+          {/* phones: equal buttons in a row (joining is in the bar at the bottom); large: a row with Join last */}
+          <div className={cn('col-span-2 grid gap-2 lg:flex', located ? 'grid-cols-3' : 'grid-cols-2')}>
             <Button
               asChild
               variant="outline"
               className="h-12 flex-col gap-0.5 text-caption lg:h-11 lg:flex-row lg:gap-1.5 lg:text-body"
-            >
-              <a href={`tel:${g.phone}`}>
-                <Phone /> {t('call')}
-              </a>
-            </Button>
-            <Button
-              asChild
-              className="h-12 flex-col gap-0.5 bg-[var(--gym-accent)] text-caption text-white hover:bg-[var(--gym-accent)] hover:opacity-90 lg:h-11 lg:flex-row lg:gap-1.5 lg:text-body"
             >
               <a href={whatsapp} target="_blank" rel="noreferrer">
                 <MessageCircle /> {t('whatsapp')}
@@ -362,9 +487,19 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
                 variant="outline"
                 className="h-12 flex-col gap-0.5 text-caption lg:h-11 lg:flex-row lg:gap-1.5 lg:text-body"
               >
-                <a href={directions(g.latitude!, g.longitude!)} target="_blank" rel="noreferrer">
+                <Link href={`/map?gym=${g.slug}` as Route}>
                   <Navigation /> {t('directions')}
-                </a>
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild variant="outline" className="h-12 flex-col gap-0.5 text-caption lg:hidden">
+              <a href={`tel:${g.phone}`}>
+                <Phone /> {t('call')}
+              </a>
+            </Button>
+            {cheapest !== null ? (
+              <Button asChild className="h-11 max-lg:hidden">
+                <TabLink tab="prices">{t('join')}</TabLink>
               </Button>
             ) : null}
           </div>
@@ -380,49 +515,81 @@ export function GymPage({ gym: g, promotions }: { gym: PublicGymDetail; promotio
         <div className="hidden h-16 lg:block" />
       </div>
 
-      {cheapest !== null ? (
+      {cheapest !== null && !preview ? (
         <JoinBar caption={t('fromCaption')} price={formatMoney(cheapest, g.currency)} cta={t('seePlans')} />
       ) : null}
     </div>
   );
 }
 
-/** The cover photo; without one, a banner in the gym's colour (never an empty grey box). */
-function Cover({ gym: g }: { gym: PublicGymDetail }) {
-  if (g.coverUrl) {
-    return (
-      <div className="relative h-52 bg-muted sm:h-80">
-        {/* eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API */}
-        <img src={g.coverUrl} alt="" className="size-full object-cover" />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-linear-to-t from-background/70 via-transparent to-transparent"
-        />
-      </div>
-    );
-  }
+/**
+ * The gym's photos at the top: one large and up to four small (large screens), one on phones with
+ * how many there are. No photos: nothing here, the name comes first.
+ */
+function Photos({ gym: g, hasTab }: { gym: PublicGymDetail; hasTab: boolean }) {
+  const t = useTranslations('site.gym');
+  const urls = [...new Set([g.coverUrl, ...g.gallery.map((p) => p.url)].filter((u): u is string => !!u))];
+  if (!urls.length) return null;
+  const [first, ...rest] = urls;
+  const thumbs = rest.slice(0, 4);
   return (
-    <div aria-hidden className="relative h-40 overflow-hidden bg-[var(--gym-accent)] sm:h-64">
-      <svg className="absolute inset-0 size-full text-white opacity-15">
-        <defs>
-          <pattern
-            id="gym-banner-dumbbells"
-            width="72"
-            height="72"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(-20)"
-          >
-            <rect x="14" y="31" width="44" height="10" rx="3" fill="currentColor" />
-            <rect x="8" y="22" width="10" height="28" rx="3" fill="currentColor" />
-            <rect x="54" y="22" width="10" height="28" rx="3" fill="currentColor" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#gym-banner-dumbbells)" />
-      </svg>
-      <span className="absolute -top-10 right-2 text-[12rem] leading-none font-black tracking-tighter text-white/10 sm:-top-14 sm:text-[18rem]">
-        {initials(g.name)}
-      </span>
-      <div className="absolute inset-0 bg-linear-to-t from-black/25 to-transparent" />
+    <div className="relative mt-4 grid h-56 grid-cols-1 gap-2 overflow-hidden rounded-2xl sm:h-80 sm:grid-cols-4 sm:grid-rows-2">
+      {/* eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API */}
+      <img
+        src={first}
+        alt=""
+        className={cn(
+          'size-full object-cover',
+          thumbs.length ? 'sm:col-span-2 sm:row-span-2' : 'sm:col-span-4 sm:row-span-2',
+        )}
+      />
+      {thumbs.map((u, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- resized WebP from the API
+        <img
+          key={u}
+          src={u}
+          alt=""
+          className={cn(
+            'size-full object-cover max-sm:hidden',
+            thumbs.length < 4 && i === thumbs.length - 1 && 'sm:col-span-2',
+            thumbs.length === 1 && 'sm:row-span-2',
+          )}
+        />
+      ))}
+      {hasTab && g.gallery.length > 1 ? (
+        <Button asChild variant="outline" size="sm" className="absolute right-3 bottom-3 bg-card shadow-md">
+          <TabLink tab="photos">
+            <Images data-icon="inline-start" /> {t('allPhotos', { count: g.gallery.length })}
+          </TabLink>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Plans as rows people compare at a glance: name and length, what's included, price. */
+function PlansTable({ gym: g, limit }: { gym: PublicGymDetail; limit?: number }) {
+  const plans = [...g.plans].sort((a, b) => a.price - b.price).slice(0, limit);
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-card">
+      {plans.map((p) => (
+        <TabLink
+          key={p.id}
+          tab="prices"
+          className="flex items-center gap-4 border-b px-4 py-3.5 transition-colors last:border-b-0 hover:bg-muted/40 sm:px-5"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">{p.name}</span>
+            <span className="block truncate text-caption text-muted-foreground">
+              {[durationLabel(p.durationValue, p.durationUnit), p.benefits.slice(0, 2).join(', ')]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </span>
+          <b className="shrink-0 tabular-nums">{formatMoney(p.price, g.currency)}</b>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </TabLink>
+      ))}
     </div>
   );
 }

@@ -111,20 +111,18 @@ export function AttentionBell({ className }: { className?: string }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
           aria-label={total ? t('labelCount', { count: total }) : t('label')}
-          className={cn(
-            'relative',
-            total && 'bg-accent text-accent-foreground hover:bg-accent/80',
-            className,
-          )}
+          className={cn('relative', className)}
         >
-          <Bell className="size-5" />
+          <Bell className="size-[1.125rem]" />
+          {/* a quiet amber dot; the number is in the label and the list */}
           {total ? (
-            <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-pop px-1 text-[0.6875rem] font-extrabold text-pop-foreground tabular-nums ring-2 ring-background">
-              {total > 99 ? '99+' : total}
-            </span>
+            <span
+              aria-hidden
+              className="absolute top-2 right-2 size-2 rounded-full bg-warning ring-2 ring-card"
+            />
           ) : null}
         </Button>
       </PopoverTrigger>

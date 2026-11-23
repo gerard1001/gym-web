@@ -10,6 +10,8 @@ import {
   Menu,
   Monitor,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   ShieldCheck,
   Sun,
   UserRound,
@@ -40,6 +42,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAttention } from '@/features/attention/queries';
 import { useLogout, useMe, useSwitchGym } from '@/features/auth/queries';
 import { useLiveUpdates } from '@/features/live/queries';
@@ -60,10 +63,12 @@ import {
   useQuickActions,
   useQuickPermissions,
 } from './quick-actions';
+import { toggleSidebar, useSidebarCollapsed } from './sidebar-state';
 
 /**
- * The signed-in gym app: dark sidebar on large screens; top bar + bottom navigation on phones,
- * where the main actions stay within thumb reach. Navigation is filtered by permissions.
+ * The signed-in gym app: a white sidebar on large screens that collapses to icons (with tooltips);
+ * top bar + bottom navigation on phones, where the main actions stay within thumb reach.
+ * Navigation is filtered by permissions.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: me } = useMe();
@@ -77,23 +82,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <QuickActionsProvider>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
-        <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar text-sidebar-foreground lg:flex print:hidden">
-          <div className="px-4 pt-5 pb-3">
+      <div className="min-h-dvh transition-[grid-template-columns] duration-200 motion-reduce:transition-none lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block [[data-sidebar=collapsed]_&]:lg:grid-cols-[4.5rem_minmax(0,1fr)]">
+        <aside
+          data-desktop-sidebar
+          className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex print:hidden"
+        >
+          <div className="flex h-16 shrink-0 items-center px-4 collapsed:justify-center collapsed:px-0">
             <Link href="/dashboard" aria-label="GymPin home">
-              <Logo variant="inverse" />
+              <Logo className="collapsed:hidden" />
+              <Logo compact className="hidden collapsed:flex" />
             </Link>
           </div>
           <div className="px-3 pb-2">
             <GymSwitcher me={me} />
           </div>
-          <SidebarNav groups={groups} className="scroll-subtle flex-1 overflow-y-auto px-3 py-2" />
+          <SidebarNav
+            groups={groups}
+            className="scroll-subtle flex-1 overflow-x-hidden overflow-y-auto px-3 py-2"
+          />
+          <CollapseButton />
         </aside>
 
         <div className="flex min-h-dvh min-w-0 flex-col">
           <TopBar me={me} />
           <MobileTopBar me={me} />
-          <main data-shell-main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">
+          <main
+            data-shell-main
+            className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0"
+          >
             <div className="mx-auto w-full max-w-6xl">
               <PlannedStopBanner />
               <PlanBanner />
@@ -191,12 +207,36 @@ function useNavBadges() {
   return badgeCounts(useAttention().data);
 }
 
-/** A dot that says "something is waiting here"; the count is read out to screen readers only. */
-function CountBadge({ count, className }: { count: number | undefined; className?: string }) {
+/**
+ * "Something is waiting here": a dot, or with `pill` the count (the open sidebar; it turns back
+ * into a dot when the sidebar is collapsed). Screen readers hear the count either way.
+ */
+function CountBadge({
+  count,
+  pill = false,
+  className,
+}: {
+  count: number | undefined;
+  pill?: boolean;
+  className?: string;
+}) {
   const t = useTranslations('shell');
   if (!count) return null;
   return (
-    <span className={cn('size-2 shrink-0 rounded-full bg-pop', className)}>
+    <span
+      className={cn(
+        'shrink-0 rounded-full',
+        pill
+          ? 'grid h-5 min-w-5 place-items-center bg-warning-soft px-1.5 text-[0.6875rem] font-bold text-warning-soft-foreground tabular-nums collapsed:size-2 collapsed:min-w-0 collapsed:bg-warning collapsed:p-0'
+          : 'size-2 bg-warning',
+        className,
+      )}
+    >
+      {pill ? (
+        <span aria-hidden className="collapsed:hidden">
+          {count > 99 ? '99+' : count}
+        </span>
+      ) : null}
       <span className="sr-only">{t('waiting', { count })}</span>
     </span>
   );
@@ -223,7 +263,10 @@ function SidebarNav({
     <nav aria-label={t('overview')} className={cn('space-y-6', className)} onScroll={onScrollActivity}>
       {groups.map((group) => (
         <div key={group.key} className="space-y-1">
-          <p className="px-3 pb-1 text-overline text-sidebar-foreground/50 uppercase">{t(group.key)}</p>
+          <p className="truncate px-3 pb-1 text-overline text-sidebar-foreground/60 uppercase collapsed:sr-only">
+            {t(group.key)}
+          </p>
+          <span aria-hidden className="mx-2 mb-2 hidden h-px bg-sidebar-border collapsed:block" />
           {group.items.map((item) => (
             <NavLink
               key={item.key}
@@ -255,40 +298,97 @@ function NavLink({
   const content = (
     <>
       <Icon className="size-[1.125rem] shrink-0" />
-      <span className="flex-1 truncate">{t(item.key)}</span>
+      <span className="flex-1 truncate collapsed:sr-only">{t(item.key)}</span>
       {item.locked ? (
-        <Lock className="size-3.5 shrink-0 opacity-60" aria-label={t('locked')} />
+        <Lock className="size-3.5 shrink-0 opacity-60 collapsed:hidden" aria-label={t('locked')} />
       ) : item.href ? (
-        <CountBadge count={count} />
+        <CountBadge
+          count={count}
+          pill
+          className="collapsed:absolute collapsed:top-2 collapsed:right-2.5 collapsed:ring-2 collapsed:ring-sidebar"
+        />
       ) : (
-        <ComingSoonBadge className="bg-white/10 text-sidebar-foreground/70" />
+        <ComingSoonBadge className="bg-muted text-muted-foreground collapsed:hidden" />
       )}
     </>
   );
   const base =
-    'relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors pointer-coarse:h-11';
+    'relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors pointer-coarse:h-11 collapsed:justify-center collapsed:px-0';
 
   if (!item.href) {
     return (
-      <span aria-disabled className={cn(base, 'cursor-default text-sidebar-foreground/45')}>
-        {content}
-      </span>
+      <NavTooltip label={t(item.key)}>
+        <span aria-disabled className={cn(base, 'cursor-default text-sidebar-foreground/45')}>
+          {content}
+        </span>
+      </NavTooltip>
     );
   }
   return (
-    <Link
-      href={item.locked ? { pathname: BILLING_HREF, query: { upgrade: item.feature } } : item.href}
-      onClick={onNavigate}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        base,
-        'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
-        active &&
-          'bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-sidebar-primary',
-      )}
+    <NavTooltip label={count ? t('withWaiting', { label: t(item.key), count }) : t(item.key)}>
+      <Link
+        href={item.locked ? { pathname: BILLING_HREF, query: { upgrade: item.feature } } : item.href}
+        onClick={onNavigate}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          base,
+          'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
+          active &&
+            'bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-sidebar-primary',
+        )}
+      >
+        {content}
+      </Link>
+    </NavTooltip>
+  );
+}
+
+/** The item's name beside the icon, only while the sidebar is collapsed. */
+function NavTooltip({ label, children }: { label: string; children: React.ReactElement }) {
+  const collapsed = useSidebarCollapsed();
+  if (!collapsed) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={10}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function CollapseButton() {
+  const t = useTranslations('shell');
+  const collapsed = useSidebarCollapsed();
+  const label = collapsed ? t('expandSidebar') : t('collapseSidebar');
+  const button = (
+    <button
+      type="button"
+      onClick={toggleSidebar}
+      aria-label={collapsed ? label : undefined}
+      className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none collapsed:justify-center collapsed:px-0"
     >
-      {content}
-    </Link>
+      {collapsed ? (
+        <PanelLeftOpen className="size-[1.125rem]" />
+      ) : (
+        <PanelLeftClose className="size-[1.125rem]" />
+      )}
+      <span className="collapsed:sr-only">{label}</span>
+    </button>
+  );
+  return (
+    <div className="border-t border-sidebar-border p-3">
+      {collapsed ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="right" sideOffset={10}>
+            {label}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        button
+      )}
+    </div>
   );
 }
 
@@ -375,8 +475,8 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
         </SheetTrigger>
         <SheetContent side="left" className="w-72 bg-sidebar p-0 text-sidebar-foreground">
           <SheetHeader className="p-4">
-            <SheetTitle className="text-white">
-              <Logo variant="inverse" />
+            <SheetTitle>
+              <Logo />
             </SheetTitle>
           </SheetHeader>
           <SidebarNav
@@ -401,18 +501,22 @@ function GymSwitcher({ me }: { me: MeResponse }) {
 
   const current = (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-sm font-bold">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-foreground text-sm font-bold text-background">
         {initials(me.tenant?.name ?? '')}
       </span>
-      <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-sm font-bold text-white">{me.tenant?.name}</span>
-        <span className="block text-xs text-sidebar-foreground/60">{me.role ? tr(me.role) : null}</span>
+      <span className="min-w-0 flex-1 text-left collapsed:sr-only">
+        <span className="block truncate text-sm font-bold text-foreground">{me.tenant?.name}</span>
+        <span className="block text-xs text-muted-foreground">{me.role ? tr(me.role) : null}</span>
       </span>
     </>
   );
 
   if (!canSwitch) {
-    return <div className="flex items-center gap-3 rounded-xl bg-white/5 p-2">{current}</div>;
+    return (
+      <div className="flex items-center gap-3 rounded-xl border border-sidebar-border p-2 collapsed:justify-center collapsed:border-0 collapsed:p-0">
+        {current}
+      </div>
+    );
   }
 
   return (
@@ -420,10 +524,10 @@ function GymSwitcher({ me }: { me: MeResponse }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex w-full items-center gap-3 rounded-xl bg-white/5 p-2 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+          className="flex w-full items-center gap-3 rounded-xl border border-sidebar-border p-2 transition hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none collapsed:justify-center collapsed:border-0 collapsed:p-0"
         >
           {current}
-          <ChevronsUpDown className="size-4 text-sidebar-foreground/60" />
+          <ChevronsUpDown className="size-4 text-muted-foreground collapsed:hidden" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
@@ -472,7 +576,7 @@ function UserMenu({ me, variant }: { me: MeResponse; variant: 'icon' | 'bar' }) 
 
   const avatar = (
     <Avatar className="size-9">
-      <AvatarFallback className="bg-pop-400 text-xs font-bold text-brand-950">
+      <AvatarFallback className="bg-foreground text-xs font-bold text-background">
         {initials(me.user.fullName)}
       </AvatarFallback>
     </Avatar>

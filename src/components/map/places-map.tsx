@@ -2,11 +2,11 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { Map, type MapRef, Marker, NavigationControl, Popup } from '@vis.gl/react-maplibre';
+import { Layer, Map, type MapRef, Marker, NavigationControl, Popup, Source } from '@vis.gl/react-maplibre';
 import { getVersion, LngLatBounds, setWorkerUrl } from 'maplibre-gl';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_CENTER } from '@/features/geo/api';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,11 @@ setWorkerUrl(`/vendor/maplibre-gl@${getVersion()}/maplibre-gl-worker.mjs`);
 const MAP_STYLES = {
   light: 'https://tiles.openfreemap.org/styles/liberty',
   dark: 'https://tiles.openfreemap.org/styles/dark',
+  calm: 'https://tiles.openfreemap.org/styles/positron',
 } as const;
+
+/** 'auto' follows the light/dark theme; the others are what the full map's options offer. */
+export type MapStyleKey = 'auto' | 'calm' | 'streets' | 'night';
 
 export interface MapPlace {
   id: string;
@@ -26,6 +30,11 @@ export interface MapPlace {
   subtitle?: string | null;
   /** Shown as a link in the popup. */
   href?: string;
+  /** A short label on the pin itself ("25k"); without it the pin is a slim marker. Zoomed far
+   * out among many pins, labels shrink to dots. Hovering any pin shows `title` and `subtitle`. */
+  label?: string;
+  /** Drawn quieter (e.g. closed right now). */
+  muted?: boolean;
 }
 
 export interface PlacesMapProps {
@@ -35,6 +44,47 @@ export interface PlacesMapProps {
   className?: string;
   label?: string;
   linkLabel?: string;
+  /** Controlled selection: the parent shows the details (no popup); the pin is highlighted. */
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
+  /** A dashed ring of this radius around `me`. */
+  radiusKm?: number | null;
+  /** Extra room when fitting the pins, e.g. where a card covers part of the map. */
+  fitPadding?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
+  mapStyle?: MapStyleKey;
+  /** A route to draw ([lng, lat] points); the map fits it. Dotted for walking. */
+  route?: { line: [number, number][]; dotted?: boolean } | null;
+  /** Fly to this point when `key` changes ("centre on me"). */
+  focus?: { latitude: number; longitude: number; key: number } | null;
+}
+
+/** Padding that never eats more than a third of the map (a docked card's room shrinks on phones). */
+function fitWithin(p: Record<'top' | 'right' | 'bottom' | 'left', number>, el: HTMLElement) {
+  const w = el.clientWidth / 3;
+  const h = el.clientHeight / 3;
+  return {
+    top: Math.min(p.top, h),
+    bottom: Math.min(p.bottom, h),
+    left: Math.min(p.left, w),
+    right: Math.min(p.right, w),
+  };
+}
+
+/** A circle of `km` around a point, as a GeoJSON polygon (good enough at city scale). */
+function circle(lat: number, lng: number, km: number) {
+  const points: [number, number][] = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * Math.PI * 2;
+    points.push([
+      lng + (km / (111.32 * Math.cos((lat * Math.PI) / 180))) * Math.cos(a),
+      lat + (km / 110.574) * Math.sin(a),
+    ]);
+  }
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'Polygon' as const, coordinates: [points] },
+  };
 }
 
 /**
@@ -47,26 +97,110 @@ export default function PlacesMap({
   className,
   label = 'Map',
   linkLabel = 'Open',
+  selectedId,
+  onSelect,
+  radiusKm,
+  fitPadding,
+  mapStyle = 'auto',
+  route,
+  focus,
 }: PlacesMapProps) {
+  const padding = { top: 48, right: 48, bottom: 48, left: 48, ...fitPadding };
   const mapRef = useRef<MapRef>(null);
   const { resolvedTheme } = useTheme();
   const [open, setOpen] = useState<MapPlace | null>(null);
+  // the map loads lazily, often after the pins: fits wait for it
+  const [ready, setReady] = useState(false);
+  // zoomed far out with many pins, price labels would pile up: show dots until people zoom in
+  const [zoom, setZoom] = useState<number | null>(null);
+  const dotsOnly = zoom !== null && zoom < 12 && places.length > 8;
   const key = places.map((p) => p.id).join(',') + (me ? `|${me.latitude},${me.longitude}` : '');
+  const ring = useMemo(
+    () => (me && radiusKm ? circle(me.latitude, me.longitude, radiusKm) : null),
+    [me, radiusKm],
+  );
+  // the accent, read from the page so the ring follows the chosen colour
+  // (the map only renders in the browser, so reading the page's CSS here is safe)
+  const [accent] = useState(
+    () => getComputedStyle(document.documentElement).getPropertyValue('--brand-600').trim() || '#1e5bb8',
+  );
+
+  // a pin picked elsewhere (the list beside the map) that is off screen: bring it into view
+  useEffect(() => {
+    const map = mapRef.current;
+    const p = places.find((x) => x.id === selectedId);
+    if (!map || !p) return;
+    if (!map.getBounds().contains([p.longitude, p.latitude])) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      map.easeTo({ center: [p.longitude, p.latitude], duration: still ? 0 : 400 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the pick changes
+  }, [selectedId]);
 
   // fit every pin (and the visitor) whenever the set changes
   useEffect(() => {
     const map = mapRef.current;
     const points = [...places, ...(me ? [me] : [])];
-    if (!map || !points.length) return;
+    if (!map || !ready || !points.length) return;
     if (points.length === 1) {
       map.flyTo({ center: [points[0]!.longitude, points[0]!.latitude], zoom: 14, duration: 0 });
       return;
     }
     const bounds = new LngLatBounds();
     for (const p of points) bounds.extend([p.longitude, p.latitude]);
-    map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
+    map.fitBounds(bounds, { padding: fitWithin(padding, map.getContainer()), maxZoom: 15, duration: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` captures places and me
-  }, [key]);
+  }, [key, ready]);
+
+  // a route: show all of it (and where it starts)
+  const routeKey = route
+    ? `${route.line.length}:${route.line[0]?.join(',')}:${route.line.at(-1)?.join(',')}`
+    : '';
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || !route?.line.length) return;
+    const bounds = new LngLatBounds();
+    for (const [lng, lat] of route.line) bounds.extend([lng, lat]);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    map.fitBounds(bounds, {
+      padding: fitWithin(padding, map.getContainer()),
+      maxZoom: 16,
+      duration: still ? 0 : 500,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `routeKey` captures the route
+  }, [routeKey, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !focus) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    map.flyTo({
+      center: [focus.longitude, focus.latitude],
+      zoom: Math.max(map.getZoom(), 14),
+      duration: still ? 0 : 600,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when asked again
+  }, [focus?.key]);
+
+  const routeData = useMemo(
+    () =>
+      route?.line.length
+        ? {
+            type: 'Feature' as const,
+            properties: {},
+            geometry: { type: 'LineString' as const, coordinates: route.line },
+          }
+        : null,
+    [route],
+  );
+  const styleUrl =
+    mapStyle === 'calm'
+      ? MAP_STYLES.calm
+      : mapStyle === 'streets'
+        ? MAP_STYLES.light
+        : mapStyle === 'night' || resolvedTheme === 'dark'
+          ? MAP_STYLES.dark
+          : MAP_STYLES.light;
 
   const first = places[0];
   return (
@@ -83,22 +217,55 @@ export default function PlacesMap({
           zoom: first ? 13 : 11,
         }}
         onLoad={() => {
-          // run the fit once the map exists
-          const map = mapRef.current;
-          if (!map) return;
-          const points = [...places, ...(me ? [me] : [])];
-          if (points.length > 1) {
-            const bounds = new LngLatBounds();
-            for (const p of points) bounds.extend([p.longitude, p.latitude]);
-            map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
-          }
+          // the credits stay one tap away (ⓘ) instead of covering the bottom of a small map
+          mapRef.current
+            ?.getContainer()
+            .querySelector('.maplibregl-ctrl-attrib')
+            ?.classList.remove('maplibregl-compact-show');
+          setZoom(mapRef.current?.getZoom() ?? null);
+          setReady(true);
         }}
-        mapStyle={resolvedTheme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light}
+        onZoomEnd={(e) => setZoom(e.viewState.zoom)}
+        mapStyle={styleUrl}
         style={{ width: '100%', height: '100%' }}
         attributionControl={{ compact: true }}
-        cooperativeGestures
       >
         <NavigationControl position="bottom-right" showCompass={false} />
+        {routeData ? (
+          <Source id="route" type="geojson" data={routeData}>
+            <Layer
+              id="route-casing"
+              type="line"
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{ 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.9 }}
+            />
+            <Layer
+              id="route-line"
+              type="line"
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{
+                'line-color': accent,
+                'line-width': 5,
+                ...(route?.dotted ? { 'line-dasharray': [0.1, 1.8] } : {}),
+              }}
+            />
+          </Source>
+        ) : null}
+        {ring ? (
+          <Source id="radius" type="geojson" data={ring}>
+            <Layer id="radius-fill" type="fill" paint={{ 'fill-color': accent, 'fill-opacity': 0.05 }} />
+            <Layer
+              id="radius-line"
+              type="line"
+              paint={{
+                'line-color': accent,
+                'line-width': 1.5,
+                'line-dasharray': [3, 3],
+                'line-opacity': 0.7,
+              }}
+            />
+          </Source>
+        ) : null}
         {me ? (
           <Marker latitude={me.latitude} longitude={me.longitude}>
             <span
@@ -107,29 +274,63 @@ export default function PlacesMap({
             />
           </Marker>
         ) : null}
-        {places.map((p) => (
-          <Marker
-            key={p.id}
-            latitude={p.latitude}
-            longitude={p.longitude}
-            anchor="bottom"
-            onClick={(e) => {
-              e.originalEvent.stopPropagation();
-              setOpen(p);
-            }}
-          >
-            <button
-              type="button"
-              aria-label={p.title}
-              className="relative -mb-1 flex flex-col items-center drop-shadow-md"
+        {places.map((p) => {
+          const on = p.id === selectedId;
+          return (
+            <Marker
+              key={p.id}
+              latitude={p.latitude}
+              longitude={p.longitude}
+              anchor="bottom"
+              // the hovered pin (and its name) above its neighbours
+              className="hover:z-30 has-focus-visible:z-30"
+              style={{ zIndex: on ? 20 : undefined }}
+              onClick={(e) => {
+                e.originalEvent.stopPropagation();
+                if (onSelect) onSelect(p.id);
+                else setOpen(p);
+              }}
             >
-              <span className="grid size-8 place-items-center rounded-full border-[3px] border-brand-900 bg-pop-400">
-                <span className="size-2 rounded-full bg-brand-900" />
-              </span>
-              <span className="-mt-1 h-2.5 w-1 rounded-b-full bg-brand-900" />
-            </button>
-          </Marker>
-        ))}
+              <button
+                type="button"
+                aria-label={[p.title, p.subtitle].filter(Boolean).join(', ')}
+                aria-pressed={onSelect ? on : undefined}
+                className="group relative flex flex-col items-center outline-none"
+              >
+                {p.label && (!dotsOnly || on) ? (
+                  <span
+                    className={cn(
+                      'relative mb-1 inline-flex h-6 items-center rounded-full border bg-card px-2 text-[0.6875rem] font-bold whitespace-nowrap text-foreground tabular-nums shadow-sm transition-[transform,background-color] group-hover:scale-110 group-focus-visible:ring-3 group-focus-visible:ring-ring/50',
+                      "after:absolute after:-bottom-[4px] after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rotate-45 after:border-r after:border-b after:bg-inherit after:content-['']",
+                      p.muted && 'text-muted-foreground',
+                      on && 'scale-110 border-foreground bg-foreground text-background',
+                    )}
+                  >
+                    {p.label}
+                  </span>
+                ) : p.label ? (
+                  <span
+                    className={cn(
+                      'mb-0.5 block size-3 rounded-full border-2 border-card bg-foreground shadow-sm transition-transform group-hover:scale-125',
+                      p.muted && 'bg-muted-foreground',
+                    )}
+                  />
+                ) : (
+                  <PinMark on={on} />
+                )}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 w-max max-w-56 -translate-x-1/2 translate-y-1 rounded-lg bg-foreground px-2.5 py-1.5 text-left text-background opacity-0 shadow-lg transition-[opacity,translate] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                >
+                  <span className="block truncate text-xs font-semibold">{p.title}</span>
+                  {p.subtitle ? (
+                    <span className="block truncate text-[0.6875rem] text-background/75">{p.subtitle}</span>
+                  ) : null}
+                </span>
+              </button>
+            </Marker>
+          );
+        })}
         {open ? (
           <Popup
             latitude={open.latitude}
@@ -155,5 +356,26 @@ export default function PlacesMap({
         ) : null}
       </Map>
     </div>
+  );
+}
+
+/** A slim map pin (a gym, a branch): ink with a light centre; the accent when picked. */
+function PinMark({ on }: { on: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 20 26"
+      aria-hidden
+      className={cn(
+        'h-[1.625rem] w-5 drop-shadow-sm transition-transform group-hover:scale-110',
+        on && 'scale-110',
+      )}
+    >
+      <path
+        d="M10 25c-.35 0-.68-.17-.88-.46C5.9 20.03 1 14.98 1 10a9 9 0 0 1 18 0c0 4.98-4.9 10.03-8.12 14.54-.2.29-.53.46-.88.46Z"
+        className={cn('stroke-card', on ? 'fill-primary' : 'fill-foreground')}
+        strokeWidth="1.5"
+      />
+      <circle cx="10" cy="10" r="3.25" className="fill-card" />
+    </svg>
   );
 }

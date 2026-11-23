@@ -71,6 +71,17 @@ export default function LocationPicker({
     if (resolved) onResolvedRef.current?.(resolved);
   }, [resolved]);
 
+  // a pin set from outside after the map was made (the form's data arriving, another branch
+  // opened in the same sheet): bring it into view instead of leaving it off-screen
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !value) return;
+    if (!map.getBounds().contains([value.longitude, value.latitude])) {
+      map.jumpTo({ center: [value.longitude, value.latitude], zoom: Math.max(map.getZoom(), 15) });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the point itself moves
+  }, [value?.latitude, value?.longitude]);
+
   const select = (point: LatLng, zoom?: number) => {
     const rounded = { latitude: round(point.latitude), longitude: round(point.longitude) };
     onChange(rounded);

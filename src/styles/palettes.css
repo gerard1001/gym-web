@@ -3,17 +3,121 @@
  * globals.css turns these into semantic tokens (primary, pop, muted, ...).
  *
  * Every palette defines the same three 50–950 scales:
- *   --brand-*    deep, trustworthy colour: structure, primary buttons, links, dark surfaces
- *   --pop-*      bright energy colour: highlight buttons, selected states, charts. A FILL,
- *                never text on white (too little contrast). Text on it is always brand-950.
- *   --neutral-*  greys tinted towards the brand hue: surfaces, borders, body text
+ *   --brand-*    the accent: primary buttons (700), links, focus, selected states
+ *   --pop-*      highlight fills. In the quiet look it is the accent itself, so the page keeps
+ *                one colour; the older palettes below give it a second, brighter hue.
+ *   --neutral-*  greys: surfaces, borders, body text
  *
- * The chosen palette (Teal & Tangerine) sits on :root. Two alternates are kept for comparison and
- * can be previewed with <html data-palette="sun|sky"> (the /ui-kit switcher does this).
+ * Default (design-trial-1): the QUIET look: warm off-white ground, near-black ink, white cards and
+ * ONE accent. The accent can be swapped with <html data-accent="ink|cobalt|emerald|gold|orange|sky">
+ * (the colour switcher in development does this). The earlier palettes stay for comparison with
+ * <html data-palette="teal|sun|sky"> on /ui-kit.
  */
 
-/* ── Teal & Tangerine (default) ───────────────────────────────────────────── */
-:root,
+/* ── Quiet (default): warm neutrals + cobalt ─────────────────────────────── */
+:root {
+  --neutral-50: #fafaf8;
+  --neutral-100: #f6f6f3;
+  --neutral-200: #ecece7;
+  --neutral-300: #dadad4;
+  --neutral-400: #a3a59f;
+  --neutral-500: #7c8088;
+  --neutral-600: #5e636b;
+  --neutral-700: #444851;
+  --neutral-800: #2a2e36;
+  --neutral-900: #1a1d23;
+  --neutral-950: #12141a;
+
+  /* cobalt */
+  --brand-50: #eef3fb;
+  --brand-100: #dce6f6;
+  --brand-200: #b9cdee;
+  --brand-300: #8eaee2;
+  --brand-400: #5f8bd3;
+  --brand-500: #3b70c6;
+  --brand-600: #2a64be;
+  --brand-700: #1e5bb8;
+  --brand-800: #174c9c;
+  /* 900–950 are ink in every accent: dark surfaces, and the text on accent fills */
+  --brand-900: #1a1d23;
+  --brand-950: #12141a;
+
+  --pop-50: var(--brand-50);
+  --pop-100: var(--brand-100);
+  --pop-200: var(--brand-200);
+  --pop-300: var(--brand-300);
+  --pop-400: var(--brand-400);
+  --pop-500: var(--brand-500);
+  --pop-600: var(--brand-600);
+  --pop-700: var(--brand-700);
+  --pop-800: var(--brand-800);
+  --pop-900: var(--brand-900);
+  --pop-950: var(--brand-950);
+}
+
+/* Ink: no colour at all, black does the work. */
+:root[data-accent='ink'] {
+  --brand-50: #f4f4f2;
+  --brand-100: #e9eae7;
+  --brand-200: #d5d6d2;
+  --brand-300: #b3b5b2;
+  --brand-400: #d9dbe0;
+  --brand-500: #5e636b;
+  --brand-600: #2a2e36;
+  --brand-700: #12141a;
+  --brand-800: #2a2e36;
+}
+
+:root[data-accent='emerald'] {
+  --brand-50: #ecf8f2;
+  --brand-100: #d2f0e1;
+  --brand-200: #a6e0c4;
+  --brand-300: #6fcba1;
+  --brand-400: #3bb07d;
+  --brand-500: #1f9466;
+  --brand-600: #157a55;
+  --brand-700: #0f6b4a;
+  --brand-800: #0d573d;
+}
+
+/* Gold: the yellow is a fill with dark text; links and focus use the deep gold (readable on white). */
+:root[data-accent='gold'] {
+  --brand-50: #fff9e8;
+  --brand-100: #fdefc2;
+  --brand-200: #fadf8a;
+  --brand-300: #f6cb4a;
+  --brand-400: #f0b820;
+  --brand-500: #d69e07;
+  --brand-600: #b07f00;
+  --brand-700: #8c6400;
+  --brand-800: #6f4f06;
+}
+
+:root[data-accent='orange'] {
+  --brand-50: #fff4ed;
+  --brand-100: #ffe6d4;
+  --brand-200: #ffc9a8;
+  --brand-300: #ffa571;
+  --brand-400: #ff7f3f;
+  --brand-500: #f7631e;
+  --brand-600: #e04e12;
+  --brand-700: #c2410c;
+  --brand-800: #9a3412;
+}
+
+:root[data-accent='sky'] {
+  --brand-50: #eef8fd;
+  --brand-100: #d5eefa;
+  --brand-200: #abdcf4;
+  --brand-300: #74c3ea;
+  --brand-400: #38a6dc;
+  --brand-500: #168ac4;
+  --brand-600: #0b70a3;
+  --brand-700: #075e8a;
+  --brand-800: #0a4e72;
+}
+
+/* ── Teal & Tangerine (the previous default) ──────────────────────────────── */
 :root[data-palette='teal'] {
   --brand-50: #eff8f8;
   --brand-100: #d6eeef;

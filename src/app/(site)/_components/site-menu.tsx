@@ -15,7 +15,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { cn } from '@/lib/utils';
 
 export type SiteMenuItem = { href: Route; label: string; hint: string };
 
@@ -37,7 +36,7 @@ export function SiteMenu({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className={cn('md:hidden', className)} aria-label={labels.open}>
+        <Button variant="ghost" size="icon" className={className} aria-label={labels.open}>
           <Menu className="size-6" />
         </Button>
       </SheetTrigger>

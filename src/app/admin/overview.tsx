@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BadgeCheck,
   Building2,
   CalendarClock,
   ChevronRight,
@@ -39,6 +40,7 @@ export function AdminOverview() {
   const { data: stats } = useAdminStats();
 
   const todo = [
+    { key: 'listings', count: counts.listings, href: '/admin/listings', icon: BadgeCheck },
     { key: 'payments', count: counts.billing, href: '/admin/billing', icon: Receipt },
     { key: 'reports', count: counts.posts, href: '/admin/posts', icon: Flag },
     { key: 'messages', count: counts.messages, href: '/admin/messages', icon: Mail },

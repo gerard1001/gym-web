@@ -13,6 +13,7 @@ import { FormError } from '@/components/form-error';
 import { isConfigured, toDays } from '@/components/opening-hours/hours';
 import { OpeningHoursEditor, useHoursSummary } from '@/components/opening-hours/opening-hours-editor';
 import { useSaveHours } from '@/components/opening-hours/use-save-hours';
+import { ListingStatusNotice } from '@/components/gym-page/listing-status';
 import { LocationPicker } from '@/components/map';
 import { PageHeader } from '@/components/page-header';
 import { PhoneInput } from '@/components/phone-input';
@@ -593,7 +594,10 @@ function PublicCard({ settings: s }: { settings: TenantSettings }) {
       <CardContent>
         <form onSubmit={save} noValidate>
           <FieldGroup>
-            {toggle('isListed', t('isListed'))}
+            <div className="space-y-2">
+              {toggle('isListed', t('isListed'))}
+              <ListingStatusNotice isListed={s.isListed} listing={s.listing} compact />
+            </div>
             <Field>
               <FieldLabel htmlFor="p-tagline">{t('tagline')}</FieldLabel>
               <Input id="p-tagline" placeholder={t('taglinePlaceholder')} {...register('tagline')} />

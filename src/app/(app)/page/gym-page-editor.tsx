@@ -10,11 +10,11 @@ import { toast } from 'sonner';
 import type { z } from 'zod';
 
 import { AMENITY_ICONS } from '@/components/gym-page/amenity-icon';
+import { ListingStatusNotice } from '@/components/gym-page/listing-status';
 import { FormError } from '@/components/form-error';
 import { PageHeader } from '@/components/page-header';
 import { PhoneInput } from '@/components/phone-input';
 import { TagInput } from '@/components/tag-input';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGymPage, useGymPageMutations } from '@/features/gym-page/queries';
 import { DEFAULT_ACCENT, accentFor, isUsableAccent } from '@/lib/brand-color';
 import { formatPhone } from '@/lib/format';
+import { errorMessage } from '@/lib/api/errors';
 import { applyServerErrors } from '@/lib/forms';
 import { cn } from '@/lib/utils';
 import { GYM_AMENITIES, GYM_SOCIAL_NETWORKS, type GymPageEditor, gymPageSchema } from '@/shared';
@@ -41,6 +42,7 @@ const TABS = ['page', 'posts', 'events'] as const;
 export function GymPageEditorScreen() {
   const t = useTranslations('gymPage');
   const { data, isPending } = useGymPage();
+  const { resubmitListing: resubmit } = useGymPageMutations();
   const [tab, setTab] = useQueryState('tab', parseAsStringLiteral(TABS).withDefault('page'));
 
   return (
@@ -65,10 +67,18 @@ export function GymPageEditorScreen() {
           ) : null
         }
       />
-      {data && !data.isListed ? (
-        <Alert variant="info">
-          <AlertDescription>{t('notListed')}</AlertDescription>
-        </Alert>
+      {data ? (
+        <ListingStatusNotice
+          isListed={data.isListed}
+          listing={data.listing}
+          onResubmit={() =>
+            resubmit.mutate(undefined, {
+              onSuccess: () => toast.success(t('resubmitted')),
+              onError: (e) => toast.error(errorMessage(e)),
+            })
+          }
+          resubmitting={resubmit.isPending}
+        />
       ) : null}
       {isPending || !data ? (
         <Skeleton className="h-[36rem] rounded-2xl" />

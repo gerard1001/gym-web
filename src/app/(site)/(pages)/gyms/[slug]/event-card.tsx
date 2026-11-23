@@ -10,7 +10,7 @@ const TZ = 'Africa/Kigali';
 function DateBadge({ iso }: { iso: string }) {
   const d = new Date(iso);
   return (
-    <span className="grid w-14 shrink-0 place-items-center rounded-xl bg-[var(--gym-accent)] py-1.5 text-white">
+    <span className="grid w-14 shrink-0 place-items-center rounded-xl bg-primary py-1.5 text-primary-foreground">
       <span className="text-h3 leading-none tabular-nums">
         {new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: TZ }).format(d)}
       </span>
