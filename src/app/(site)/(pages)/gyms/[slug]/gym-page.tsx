@@ -1,14 +1,4 @@
-import {
-  ArrowRight,
-  Check,
-  Clock,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Navigation,
-  Phone,
-  Tag,
-} from 'lucide-react';
+import { ArrowRight, Check, Clock, Mail, MapPin, MessageCircle, Navigation, Phone, Tag } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -73,6 +63,32 @@ export function GymPage({
     ...g.gallery.filter((p) => p.url !== g.coverUrl),
   ];
   const place = [g.address, g.sector, g.district, g.city].filter(Boolean).join(', ');
+  const logo = (size: string) =>
+    g.logoUrl ? (
+      <Image
+        src={g.logoUrl}
+        alt={t('logoAlt', { name: g.name })}
+        width={64}
+        height={64}
+        priority
+        // the review preview's links are signed (query string), which the image optimiser refuses
+        unoptimized={preview}
+        className={cn(size, 'rounded-2xl border bg-card object-cover')}
+      />
+    ) : (
+      <span
+        aria-hidden
+        className={cn(
+          size,
+          'grid place-items-center rounded-2xl bg-foreground font-heading text-h3 font-extrabold text-background',
+        )}
+      >
+        {initials(g.name)}
+      </span>
+    );
+  // WhatsApp, Directions, Call: icon beside the label, centred; below 360px the label alone fits
+  const actionCls =
+    'h-11 gap-1.5 px-2 text-[0.8125rem] font-semibold sm:px-3 sm:text-sm lg:text-body max-[359px]:[&_svg]:hidden';
   const located = g.latitude !== null && g.longitude !== null;
   // their WhatsApp number if they gave one, else the gym phone (in Rwanda it's almost always on WhatsApp)
   const whatsapp = `https://wa.me/${(g.socialLinks.whatsapp ?? g.phone).replace(/\D/g, '')}?text=${encodeURIComponent(
@@ -434,36 +450,30 @@ export function GymPage({
 
         <PhotoHeader photos={photos} gymName={g.name} />
 
-        <header className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-4 pt-6 pb-2 lg:flex lg:items-center">
-          {g.logoUrl ? (
-            <Image
-              src={g.logoUrl}
-              alt={t('logoAlt', { name: g.name })}
-              width={64}
-              height={64}
-              priority
-              // the review preview's links are signed (query string), which the image optimiser refuses
-              unoptimized={preview}
-              className="size-14 shrink-0 rounded-2xl border bg-card object-cover sm:size-16"
-            />
-          ) : (
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-foreground font-heading text-h3 font-extrabold text-background sm:size-16">
-              {initials(g.name)}
-            </span>
-          )}
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <h1 className="font-heading text-h1 font-extrabold sm:text-[2.25rem] sm:leading-tight">
-              {g.name}
-            </h1>
-            {g.tagline ? <p className="text-body text-muted-foreground">{g.tagline}</p> : null}
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body text-muted-foreground">
+        <header className="flex flex-col gap-4 pt-6 pb-2 lg:flex-row lg:items-center lg:gap-5">
+          {/* large screens: the logo is its own column */}
+          <div className="hidden shrink-0 lg:block">{logo('size-16')}</div>
+          <div className="min-w-0 flex-1 space-y-3 lg:space-y-1.5">
+            {/* phones: the logo sits with the name only, so the facts below get the full width */}
+            <div className="flex items-center gap-3 lg:block">
+              <div className="shrink-0 lg:hidden">{logo('size-12')}</div>
+              <div className="min-w-0 space-y-0.5">
+                <h1 className="font-heading text-[1.625rem] leading-tight font-extrabold sm:text-[2.25rem]">
+                  {g.name}
+                </h1>
+                {g.tagline ? (
+                  <p className="text-[0.875rem] text-muted-foreground sm:text-body">{g.tagline}</p>
+                ) : null}
+              </div>
+            </div>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.875rem] text-muted-foreground sm:text-body">
               <DistanceFromYou latitude={g.latitude} longitude={g.longitude} />
               {place ? (
                 <span className="flex items-center gap-1.5">
                   <MapPin className="size-4 shrink-0" aria-hidden /> {place}
                 </span>
               ) : null}
-              {main ? <OpenStatus status={main} className="text-body" /> : null}
+              {main ? <OpenStatus status={main} className="text-[0.875rem] sm:text-body" /> : null}
               {places.length > 1 ? <span>{t('branches', { count: places.length })}</span> : null}
               {cheapest !== null ? (
                 <span>
@@ -476,28 +486,20 @@ export function GymPage({
             </p>
           </div>
           {/* phones: equal buttons in a row (joining is in the bar at the bottom); large: a row with Join last */}
-          <div className={cn('col-span-2 grid gap-2 lg:flex', located ? 'grid-cols-3' : 'grid-cols-2')}>
-            <Button
-              asChild
-              variant="outline"
-              className="h-12 flex-col gap-0.5 text-caption lg:h-11 lg:flex-row lg:gap-1.5 lg:text-body"
-            >
+          <div className={cn('grid gap-2 lg:flex', located ? 'grid-cols-3' : 'grid-cols-2')}>
+            <Button asChild variant="outline" className={actionCls}>
               <a href={whatsapp} target="_blank" rel="noreferrer">
                 <MessageCircle /> {t('whatsapp')}
               </a>
             </Button>
             {located ? (
-              <Button
-                asChild
-                variant="outline"
-                className="h-12 flex-col gap-0.5 text-caption lg:h-11 lg:flex-row lg:gap-1.5 lg:text-body"
-              >
+              <Button asChild variant="outline" className={actionCls}>
                 <Link href={`/map?gym=${g.slug}` as Route}>
                   <Navigation /> {t('directions')}
                 </Link>
               </Button>
             ) : null}
-            <Button asChild variant="outline" className="h-12 flex-col gap-0.5 text-caption lg:hidden">
+            <Button asChild variant="outline" className={cn(actionCls, 'lg:hidden')}>
               <a href={`tel:${g.phone}`}>
                 <Phone /> {t('call')}
               </a>
