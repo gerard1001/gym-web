@@ -38,6 +38,7 @@ export function useTenantImages() {
   const onSuccess = (settings: Awaited<ReturnType<typeof tenantApi.get>>) => {
     qc.setQueryData(tenantKeys.settings(), settings);
     void qc.invalidateQueries({ queryKey: authKeys.me() }); // logoUrl is in /auth/me
+    void refreshPublicSite(); // the logo and cover are on the public gym page and cards
   };
   return {
     uploadLogo: useMutation({ mutationFn: tenantApi.uploadLogo, onSuccess }),

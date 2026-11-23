@@ -497,6 +497,30 @@ function MobileBottomNav({ groups }: { groups: ReturnType<typeof visibleNav> }) 
 
 /* ─── Gym & user ──────────────────────────────────────────────────────────── */
 
+/** The gym's logo from Settings, or its initials until one is uploaded (or if the file can't load). */
+function GymMark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (logoUrl && failed !== logoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- a private upload: the optimiser can't fetch it (no session cookie)
+      <img
+        src={logoUrl}
+        alt=""
+        onError={() => setFailed(logoUrl)}
+        className="size-9 shrink-0 rounded-lg border border-sidebar-border bg-card object-cover"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className="grid size-9 shrink-0 place-items-center rounded-lg bg-foreground text-sm font-bold text-background"
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
 function GymSwitcher({ me }: { me: MeResponse }) {
   const t = useTranslations('shell');
   const tr = useTranslations('roles');
@@ -507,9 +531,7 @@ function GymSwitcher({ me }: { me: MeResponse }) {
   const ts = useTranslations('shell.support');
   const current = (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-foreground text-sm font-bold text-background">
-        {initials(me.tenant?.name ?? '')}
-      </span>
+      <GymMark name={me.tenant?.name ?? ''} logoUrl={me.tenant?.logoUrl ?? null} />
       <span className="min-w-0 flex-1 text-left collapsed:sr-only">
         <span className="block truncate text-sm font-bold text-foreground">{me.tenant?.name}</span>
         <span className="block text-xs text-muted-foreground">
