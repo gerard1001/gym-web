@@ -103,6 +103,8 @@ export function EquipmentDetailView() {
               alt={e.name}
               width={112}
               height={112}
+              // a private file (needs the session cookie): the browser fetches it, not the optimiser
+              unoptimized
               className="size-28 rounded-2xl object-cover ring-1 ring-foreground/8"
             />
           ) : (

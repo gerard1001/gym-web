@@ -8,6 +8,7 @@ import {
   Clock,
   EyeOff,
   Flag,
+  LifeBuoy,
   MailCheck,
   MailWarning,
   Search,
@@ -39,6 +40,7 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type AdminListingReport, type AdminListingRow, LISTING_FILTERS, type ListingFilter } from '@/shared';
 
+import { EnterGymDialog } from '../_components/enter-gym-dialog';
 import { ReasonDialog } from '../_components/reason-dialog';
 
 const TABS = [...LISTING_FILTERS, 'reports'] as const;
@@ -323,6 +325,7 @@ function ListingActions({ gym: g, reviewing }: { gym: AdminListingRow; reviewing
   const t = useTranslations('admin.listings');
   const d = useListingDecisions();
   const [dialog, setDialog] = useState<Pending>(null);
+  const [entering, setEntering] = useState(false);
   const run = (p: Promise<unknown>, done: string) =>
     p.then(() => toast.success(done)).catch((e: unknown) => toast.error(errorMessage(e)));
   const canApprove = !g.hiddenAt && (g.review === 'PENDING' || g.review === 'REJECTED');
@@ -345,6 +348,17 @@ function ListingActions({ gym: g, reviewing }: { gym: AdminListingRow; reviewing
           </Link>
         </Button>
       )}
+      {reviewing ? (
+        <Button variant="outline" onClick={() => setEntering(true)}>
+          <LifeBuoy data-icon="inline-start" /> {t('openGym')}
+        </Button>
+      ) : null}
+      {entering ? (
+        <EnterGymDialog
+          gym={{ id: g.tenantId, name: g.name, status: g.status }}
+          onClose={() => setEntering(false)}
+        />
+      ) : null}
       {canApprove ? (
         <Button
           variant="ink"

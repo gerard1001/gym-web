@@ -5,32 +5,26 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import { FormError } from '@/components/form-error';
 import { MoneyInput } from '@/components/money-input';
 import { ResponsiveDialog, ResponsiveDialogClose } from '@/components/responsive-dialog';
 import { Button } from '@/components/ui/button';
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field';
+import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { TagInput } from '@/components/tag-input';
 import { Textarea } from '@/components/ui/textarea';
 import { useMe } from '@/features/auth/queries';
-import { useCreatePlan, useUpdatePlan } from '@/features/plans/queries';
+import { useCreatePlan, usePlans, useUpdatePlan } from '@/features/plans/queries';
 import { applyServerErrors } from '@/lib/forms';
 import { DURATION_UNITS, type Plan, planSchema } from '@/shared';
 import { HelpTip } from '@/components/help-tip';
 
 // Benefits are typed one per line; the shared schema wants an array.
-const formSchema = planSchema.omit({ benefits: true, status: true }).extend({ benefitsText: z.string() });
+const formSchema = planSchema.omit({ status: true });
 type FormIn = z.input<typeof formSchema>;
 type FormOut = z.output<typeof formSchema>;
 
@@ -52,6 +46,20 @@ export function PlanDialog({
   const currency = useMe().data?.tenant?.currency ?? 'RWF';
   const create = useCreatePlan();
   const update = useUpdatePlan();
+  // what this gym already offers in its plans (most used first), then common ones
+  const { data: plans = [] } = usePlans(true);
+  const used = new Map<string, { label: string; n: number }>();
+  for (const p of plans)
+    for (const b of p.benefits) {
+      const k = b.toLowerCase();
+      used.set(k, { label: used.get(k)?.label ?? b, n: (used.get(k)?.n ?? 0) + 1 });
+    }
+  const yours = [...used.values()].sort((a, b) => b.n - a.n).map((u) => u.label);
+  const common = (t.raw('form.commonBenefits') as string[]).filter((c) => !used.has(c.toLowerCase()));
+  const benefitSuggestions = [
+    { title: t('form.yourBenefits'), items: yours },
+    { title: t('form.commonBenefitsTitle'), items: common },
+  ];
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
@@ -64,7 +72,7 @@ export function PlanDialog({
     durationUnit: plan?.durationUnit ?? 'MONTH',
     restrictions: plan?.restrictions ?? '',
     isPublic: plan?.isPublic ?? true,
-    benefitsText: plan?.benefits.join('\n') ?? '',
+    benefits: plan?.benefits ?? [],
   });
 
   const {
@@ -76,14 +84,7 @@ export function PlanDialog({
     formState: { errors, isSubmitting },
   } = useForm<FormIn, unknown, FormOut>({ resolver: zodResolver(formSchema), defaultValues: defaults() });
 
-  const submit = handleSubmit(async ({ benefitsText, ...values }) => {
-    const body = {
-      ...values,
-      benefits: benefitsText
-        .split('\n')
-        .map((b) => b.trim())
-        .filter(Boolean),
-    };
+  const submit = handleSubmit(async (body) => {
     try {
       if (plan) await update.mutateAsync({ id: plan.id, body });
       else await create.mutateAsync(body);
@@ -179,11 +180,24 @@ export function PlanDialog({
             <FieldLabel htmlFor="plan-description">{t('form.description')}</FieldLabel>
             <Textarea id="plan-description" rows={2} {...register('description')} />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="plan-benefits">{t('form.benefits')}</FieldLabel>
-            <Textarea id="plan-benefits" rows={3} {...register('benefitsText')} />
-            <FieldDescription>{t('form.benefitsHint')}</FieldDescription>
-          </Field>
+          <Controller
+            control={control}
+            name="benefits"
+            render={({ field }) => (
+              <Field>
+                <FieldLabel htmlFor="plan-benefits">{t('form.benefits')}</FieldLabel>
+                <TagInput
+                  id="plan-benefits"
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  max={30}
+                  placeholder={t('form.benefitsPlaceholder')}
+                  removeLabel={(b) => t('form.removeBenefit', { benefit: b })}
+                  suggestions={benefitSuggestions}
+                />
+              </Field>
+            )}
+          />
           <Field>
             <FieldLabel htmlFor="plan-restrictions">{t('form.restrictions')}</FieldLabel>
             <Input

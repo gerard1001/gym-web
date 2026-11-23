@@ -932,12 +932,20 @@
       "task": "Task",
       "open": "New: check in, payment, member…",
       "sheetTitle": "What do you want to do?",
-      "sheetBody": "Check in, take a payment, add a member, an expense or a task.",
+      "sheetBody": "Check in, take a payment, add a member, equipment, an expense or a task.",
       "recordPayment": "Record payment",
-      "addMembership": "Add membership"
+      "addMembership": "Add membership",
+      "equipment": "Equipment"
     },
     "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar"
+    "expandSidebar": "Expand sidebar",
+    "support": {
+      "title": "You're in {gym} as GymPin support",
+      "readOnly": "read only (gym stopped)",
+      "until": "until {time}",
+      "exit": "Exit",
+      "role": "GymPin support"
+    }
   },
   "dashboard": {
     "greetingMorning": "Good morning, {name}",
@@ -1093,7 +1101,8 @@
       "busiestHoursSub": "Check-ins per hour · busiest at {hours}",
       "busiestHoursNone": "No check-ins in this period yet",
       "checkIns": "{count, plural, one {# check-in} other {# check-ins}}"
-    }
+    },
+    "subtitleSupport": "{gym} · GymPin support visit"
   },
   "onboarding": {
     "eyebrow": "Welcome to GymPin",
@@ -1576,14 +1585,35 @@
       "duration": "Duration",
       "durationUnit": "Unit",
       "benefits": "What's included",
-      "benefitsHint": "One per line, e.g. Gym floor, Cardio, Lockers",
       "restrictions": "Restrictions",
       "restrictionsPlaceholder": "Weekdays before 4 pm only",
       "isPublic": "Show on the gym's public page",
       "submitCreate": "Create plan",
       "submitEdit": "Save plan",
       "created": "Plan created",
-      "saved": "Plan saved"
+      "saved": "Plan saved",
+      "benefitsPlaceholder": "Type one and press Enter",
+      "removeBenefit": "Remove {benefit}",
+      "yourBenefits": "Used in your plans",
+      "commonBenefitsTitle": "Common",
+      "commonBenefits": [
+        "Gym floor",
+        "Cardio zone",
+        "Weights area",
+        "Group classes",
+        "Personal training session",
+        "Fitness assessment",
+        "Diet plan",
+        "Sauna",
+        "Steam room",
+        "Swimming pool",
+        "Locker",
+        "Towel",
+        "Showers",
+        "Parking",
+        "Wi-Fi",
+        "Guest pass"
+      ]
     },
     "optionForm": {
       "addTitle": "Add a price option",
@@ -1600,8 +1630,22 @@
       "add": "Add option",
       "save": "Save option",
       "added": "Option added",
-      "saved": "Option saved"
-    }
+      "saved": "Option saved",
+      "remove": "Remove option",
+      "removeConfirm": "Remove {label}? It can't be sold any more. Memberships already sold with it keep working, and you can put it back.",
+      "removeYes": "Remove",
+      "keep": "Keep it",
+      "removed": "{label} removed",
+      "undo": "Undo",
+      "defaultCantRemove": "This is the plan's default option. Make another option the default to remove this one.",
+      "onlyOption": "A plan needs at least one option. To stop selling it, archive the whole plan."
+    },
+    "removedOptions": "{count, plural, one {# removed option} other {# removed options}}",
+    "putBack": "Put back",
+    "restored": "{label} is back on sale",
+    "optionActions": "{label}: actions",
+    "makeDefault": "Make default",
+    "madeDefault": "{label} is now the default"
   },
   "payments": {
     "title": "Payments",
@@ -2209,7 +2253,8 @@
     "after": "After",
     "empty": "Nothing recorded yet.",
     "openMember": "Open member",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "viaSupport": "GymPin support"
   },
   "groups": {
     "title": "Groups",
@@ -3351,7 +3396,16 @@
       "warranty": "Warranty until",
       "notes": "Notes",
       "save": "Save",
-      "saved": "{name} saved"
+      "saved": "{name} saved",
+      "quickBody": "A photo and a name are enough. Add the rest now or later.",
+      "takePhoto": "Take a photo",
+      "choosePhoto": "or choose one",
+      "retake": "Change photo",
+      "removePhoto": "Remove photo",
+      "moreDetails": "More details (category, brand, service, purchase)",
+      "lessDetails": "Fewer details",
+      "open": "Open",
+      "photoFailed": "{name} is saved, but its photo didn't upload. Add it from its page."
     },
     "fault": {
       "title": "Report a problem with {name}",
@@ -4234,7 +4288,8 @@
         "cancelDeleteBody": "Nothing is erased. The gym stays archived."
       },
       "cardCounts": "{members, plural, one {# member} other {# members}}, {staff} staff",
-      "joined": "joined {date}"
+      "joined": "joined {date}",
+      "openGym": "Open gym"
     },
     "nav": {
       "label": "Admin",
@@ -4385,7 +4440,18 @@
         "hideBody": "The gym keeps working; only its public listing goes. The owner gets this reason by email, and every open report about the gym is closed.",
         "hiddenToast": "{name} is hidden"
       },
-      "previewLive": "How visitors see it now"
+      "previewLive": "How visitors see it now",
+      "openGym": "Open gym"
+    },
+    "support": {
+      "title": "Open {name} as GymPin support",
+      "body": "You'll work inside the gym with the owner's access, except exporting members, for up to {hours} hours. Everything you do is recorded in the gym's activity log as GymPin support.",
+      "bodyReadOnly": "This gym is stopped, so you can look around but not change anything. The visit lasts up to {hours} hours and is recorded in the gym's activity log.",
+      "open": "Open gym",
+      "reason": "Why? (optional)",
+      "reasonPlaceholder": "e.g. Helping the owner add their plans",
+      "reasonHint": "Shown in the gym's activity log.",
+      "ended": "Your support visit ended."
     }
   },
   "help": {

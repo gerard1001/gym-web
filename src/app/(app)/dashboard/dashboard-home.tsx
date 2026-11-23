@@ -108,7 +108,11 @@ export function DashboardHome() {
     <div className="space-y-6">
       <PageHeader
         title={<span suppressHydrationWarning>{t(greeting, { name: firstName })}</span>}
-        description={t('subtitle', { gym: me.tenant.name, role: me.role ? tr(me.role) : '' })}
+        description={
+          me.support
+            ? t('subtitleSupport', { gym: me.tenant.name })
+            : t('subtitle', { gym: me.tenant.name, role: me.role ? tr(me.role) : '' })
+        }
         actions={
           insights ? (
             <div
@@ -1021,7 +1025,8 @@ function SetupChecklist({ me, setup }: { me: MeResponse; setup: DashboardRespons
       done: setup.hasStaff,
       href: '/staff' as const,
     },
-    {
+    // the signed-in person's own email: not the gym's business during a GymPin support visit
+    !me.support && {
       icon: MailCheck,
       title: t('setupVerify'),
       body: t('setupVerifyBody'),

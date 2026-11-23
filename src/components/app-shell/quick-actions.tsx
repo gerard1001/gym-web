@@ -5,9 +5,10 @@ import {
   CircleCheck,
   Banknote,
   ChevronRight,
+  Dumbbell,
+  IdCard,
   ListTodo,
   Plus,
-  Tags,
   UserPlus,
   Wallet,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { CheckInDesk } from '@/app/(app)/attendance/check-in-desk';
+import { EquipmentDialog } from '@/app/(app)/equipment/equipment-dialog';
 import { ExpenseDialog } from '@/app/(app)/expenses/expense-dialog';
 import { RecordPaymentDialog } from '@/app/(app)/members/[id]/record-payment-dialog';
 import { TaskDialog } from '@/app/(app)/tasks/task-dialog';
@@ -31,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { useMe } from '@/features/auth/queries';
+import { useCan, useMe } from '@/features/auth/queries';
 import { useMember } from '@/features/members/queries';
 import { useCanAct } from '@/features/saas/queries';
 import { useDeskBranch } from '@/hooks/use-desk-branch';
@@ -48,6 +50,8 @@ type QuickActions = {
   recordPayment: (memberId: string) => void;
   newExpense: () => void;
   newTask: () => void;
+  /** Photo and name first (the rest can wait): equipment is what gyms track most. */
+  newEquipment: () => void;
 };
 
 const Ctx = createContext<QuickActions | null>(null);
@@ -63,6 +67,7 @@ export function useQuickPermissions() {
   const { data: me } = useMe();
   const items = me ? visibleNav(me.permissions, me.gymPlan).flatMap((g) => g.items) : [];
   const navOpen = (key: string) => items.some((i) => i.key === key && !i.locked);
+  const manageEquipment = useCan('equipment.manage');
   return {
     search: useCanSearch(),
     checkIn: useCanAct('checkin', 'attendance.checkin'),
@@ -71,6 +76,7 @@ export function useQuickPermissions() {
     member: useCanAct('members', 'members.create'),
     expense: navOpen('expenses'),
     task: navOpen('tasks'),
+    equipment: navOpen('equipment') && manageEquipment,
   };
 }
 
@@ -87,7 +93,7 @@ export function QuickActionsProvider({ children }: { children: React.ReactNode }
   const [intent, setIntent] = useState<FindIntent>('open');
   const [checkIn, setCheckIn] = useState<{ memberId?: string; n: number } | null>(null);
   const [paying, setPaying] = useState<string | null>(null);
-  const [creating, setCreating] = useState<'expense' | 'task' | null>(null);
+  const [creating, setCreating] = useState<'expense' | 'task' | 'equipment' | null>(null);
 
   const find = useCallback((next: FindIntent = 'open') => {
     setIntent(next);
@@ -122,6 +128,7 @@ export function QuickActionsProvider({ children }: { children: React.ReactNode }
       recordPayment: (memberId) => setPaying(memberId),
       newExpense: () => setCreating('expense'),
       newTask: () => setCreating('task'),
+      newEquipment: () => setCreating('equipment'),
     }),
     [find],
   );
@@ -145,6 +152,7 @@ export function QuickActionsProvider({ children }: { children: React.ReactNode }
       {paying ? <QuickPayment memberId={paying} onClose={() => setPaying(null)} /> : null}
       {creating === 'expense' ? <ExpenseDialog onClose={() => setCreating(null)} /> : null}
       {creating === 'task' ? <TaskDialog onClose={() => setCreating(null)} /> : null}
+      {creating === 'equipment' ? <EquipmentDialog quick onClose={() => setCreating(null)} /> : null}
     </Ctx.Provider>
   );
 }
@@ -208,7 +216,7 @@ export function NewMenu() {
   const qa = useQuickActions();
   const can = useQuickPermissions();
   const memberActions = can.member || can.sell || can.pay;
-  const other = can.expense || can.task;
+  const other = can.expense || can.task || can.equipment;
   if (!memberActions && !other) return null;
   return (
     <DropdownMenu>
@@ -228,7 +236,7 @@ export function NewMenu() {
         ) : null}
         {can.sell ? (
           <DropdownMenuItem onSelect={() => qa.find('sell')}>
-            <Tags className="text-link" /> {t('sellPick')}
+            <IdCard className="text-link" /> {t('sellPick')}
           </DropdownMenuItem>
         ) : null}
         {can.pay ? (
@@ -240,6 +248,11 @@ export function NewMenu() {
         {can.expense ? (
           <DropdownMenuItem onSelect={qa.newExpense}>
             <Wallet /> {t('expense')}
+          </DropdownMenuItem>
+        ) : null}
+        {can.equipment ? (
+          <DropdownMenuItem onSelect={qa.newEquipment}>
+            <Dumbbell /> {t('equipment')}
           </DropdownMenuItem>
         ) : null}
         {can.task ? (
@@ -280,6 +293,8 @@ export function QuickSheetButton() {
     });
   if (can.expense)
     rows.push({ key: 'expense', icon: Wallet, label: t('expense'), onClick: run(qa.newExpense) });
+  if (can.equipment)
+    rows.push({ key: 'equipment', icon: Dumbbell, label: t('equipment'), onClick: run(qa.newEquipment) });
   if (can.task) rows.push({ key: 'task', icon: ListTodo, label: t('task'), onClick: run(qa.newTask) });
 
   if (!can.checkIn && !can.pay && !rows.length) return null;
@@ -322,7 +337,7 @@ export function QuickSheetButton() {
                     onClick={run(() => qa.find('sell'))}
                     className="flex flex-col items-start gap-2.5 rounded-2xl bg-pop p-4 text-left text-pop-foreground active:scale-[0.98]"
                   >
-                    <Banknote className="size-6.5" />
+                    <IdCard className="size-6.5" />
                     <span className="text-title font-extrabold">{t('addMembership')}</span>
                   </button>
                 ) : null}

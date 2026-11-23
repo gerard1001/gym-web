@@ -20,6 +20,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
 
 import { Logo } from '@/components/brand/logo';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -40,6 +42,7 @@ import {
 import { useLogout, useMe } from '@/features/auth/queries';
 import { useAdminMessages } from '@/features/platform-admin/queries';
 import { useListingSummary } from '@/features/listings/queries';
+import { SUPPORT_ENDED_FLAG } from '@/features/support/flag';
 import { usePostReports } from '@/features/post-moderation/queries';
 import { useAdminSaasPayments } from '@/features/saas-admin/queries';
 import { initials } from '@/lib/format';
@@ -86,6 +89,17 @@ function useActive() {
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { data: me } = useMe();
+  const ts = useTranslations('admin.support');
+  // a support visit that ended by itself sent us here: say so, once
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem(SUPPORT_ENDED_FLAG)) return;
+      sessionStorage.removeItem(SUPPORT_ENDED_FLAG);
+    } catch {
+      return;
+    }
+    toast.info(ts('ended'));
+  }, [ts]);
   if (!me) return null;
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">

@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -23,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useAddPriceOption, useUpdatePriceOption } from '@/features/plans/queries';
+import { errorMessage } from '@/lib/api/errors';
 import { applyServerErrors } from '@/lib/forms';
 import { DURATION_UNITS, PRICING_KINDS, type Plan, type PriceOption, priceOptionSchema } from '@/shared';
 import { HelpTip } from '@/components/help-tip';
@@ -254,8 +256,84 @@ export function OptionDialog({
             )}
           />
           <FormError message={errors.root?.server?.message} />
+          {option ? <RemoveOption plan={plan} option={option} onRemoved={() => setOpen(false)} /> : null}
         </FieldGroup>
       </form>
     </ResponsiveDialog>
+  );
+}
+
+/**
+ * Take an option off sale (archived, not deleted): it can't be sold any more, memberships already
+ * sold with it keep working, and it can be put back. The default option has to hand that role to
+ * another one first; a plan's only option can't go (archive the plan instead).
+ */
+function RemoveOption({
+  plan,
+  option,
+  onRemoved,
+}: {
+  plan: Plan;
+  option: PriceOption;
+  onRemoved: () => void;
+}) {
+  const t = useTranslations('plans.optionForm');
+  const update = useUpdatePriceOption();
+  const [confirming, setConfirming] = useState(false);
+  const others = plan.options.filter((o) => o.status === 'ACTIVE' && o.id !== option.id).length;
+  const setStatus = (status: 'ACTIVE' | 'ARCHIVED') =>
+    update.mutateAsync({ planId: plan.id, optionId: option.id, body: { status } });
+
+  if (!others || option.isDefault)
+    return (
+      <p className="border-t pt-4 text-caption text-muted-foreground">
+        {!others ? t('onlyOption') : t('defaultCantRemove')}
+      </p>
+    );
+  if (!confirming)
+    return (
+      <div className="border-t pt-4">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="-ml-2 text-destructive-soft-foreground hover:bg-destructive-soft hover:text-destructive-soft-foreground"
+          onClick={() => setConfirming(true)}
+        >
+          <Trash2 data-icon="inline-start" /> {t('remove')}
+        </Button>
+      </div>
+    );
+  return (
+    <div className="space-y-3 rounded-xl border border-destructive/30 bg-destructive-soft/50 p-3">
+      <p className="text-sm">{t('removeConfirm', { label: option.label })}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="destructive"
+          loading={update.isPending}
+          onClick={async () => {
+            try {
+              await setStatus('ARCHIVED');
+              onRemoved();
+              toast.success(t('removed', { label: option.label }), {
+                action: {
+                  label: t('undo'),
+                  onClick: () => void setStatus('ACTIVE').catch((e: unknown) => toast.error(errorMessage(e))),
+                },
+              });
+            } catch (e) {
+              toast.error(errorMessage(e));
+            }
+          }}
+        >
+          {t('removeYes')}
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => setConfirming(false)}>
+          {t('keep')}
+        </Button>
+      </div>
+    </div>
   );
 }

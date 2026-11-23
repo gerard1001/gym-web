@@ -9,6 +9,7 @@ import {
 import { attentionKeys } from '@/features/attention/keys';
 import { authKeys } from '@/features/auth/keys';
 import { dashboardKeys } from '@/features/dashboard/keys';
+import { SUPPORT_ENDED_FLAG } from '@/features/support/flag';
 import { isApiError } from '@/lib/api/errors';
 import { isPlanError, reportPlanError } from '@/lib/plan-errors';
 
@@ -30,6 +31,18 @@ function handleUnauthenticated(error: unknown) {
     // a full reload, like below: the stopped gym's client state goes with it
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     if (!window.location.pathname.startsWith('/select-gym')) window.location.assign('/select-gym');
+    return;
+  }
+  // A GymPin support visit ran out (or the admin lost admin rights): back to the admin console,
+  // which says so once.
+  if (error.code === 'SUPPORT_ENDED') {
+    try {
+      sessionStorage.setItem(SUPPORT_ENDED_FLAG, '1');
+    } catch {
+      // storage blocked: the console just won't say why
+    }
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/admin');
     return;
   }
   if (error.code !== 'UNAUTHENTICATED') return;

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
@@ -144,6 +144,11 @@ function Entry({ entry: e, timezone }: { entry: AuditEntry; timezone: string }) 
             {e.reason ? ` · ${t('reason', { reason: e.reason })}` : null}
           </p>
         </div>
+        {e.viaSupport ? (
+          <Badge variant="info">
+            <LifeBuoy /> {t('viaSupport')}
+          </Badge>
+        ) : null}
         <Badge variant="secondary">{area}</Badge>
       </div>
       <div className="flex flex-wrap gap-2">

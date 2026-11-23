@@ -53,6 +53,7 @@ import { cn } from '@/lib/utils';
 import type { Attention, MeResponse } from '@/shared';
 
 import { AttentionBell } from './attention-bell';
+import { SupportBanner } from './support-banner';
 import { FinderButton } from './member-finder';
 import { MOBILE_PRIMARY, type NavItem, type NavKey, visibleNav } from './nav';
 import {
@@ -104,8 +105,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="flex min-h-dvh min-w-0 flex-col">
-          <TopBar me={me} />
-          <MobileTopBar me={me} />
+          {/* the support banner scrolls with the top bars, so it never leaves the screen */}
+          <div className="sticky top-0 z-30 print:hidden">
+            <SupportBanner me={me} />
+            <TopBar me={me} />
+            <MobileTopBar me={me} />
+          </div>
           <main
             data-shell-main
             className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0"
@@ -499,6 +504,7 @@ function GymSwitcher({ me }: { me: MeResponse }) {
   const switchGym = useSwitchGym();
   const canSwitch = me.gyms.length > 1;
 
+  const ts = useTranslations('shell.support');
   const current = (
     <>
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-foreground text-sm font-bold text-background">
@@ -506,7 +512,9 @@ function GymSwitcher({ me }: { me: MeResponse }) {
       </span>
       <span className="min-w-0 flex-1 text-left collapsed:sr-only">
         <span className="block truncate text-sm font-bold text-foreground">{me.tenant?.name}</span>
-        <span className="block text-xs text-muted-foreground">{me.role ? tr(me.role) : null}</span>
+        <span className="block text-xs text-muted-foreground">
+          {me.support ? ts('role') : me.role ? tr(me.role) : null}
+        </span>
       </span>
     </>
   );
