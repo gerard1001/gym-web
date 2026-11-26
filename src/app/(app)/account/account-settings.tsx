@@ -101,14 +101,21 @@ function ProfileCard({ me }: { me: MeResponse }) {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="email">{tc('email')}</FieldLabel>
-              <div className="flex flex-wrap items-center gap-3">
-                <Input id="email" value={me.user.email} readOnly disabled className="max-w-sm flex-1" />
+              {/* phones: the address on its own line, its status under it */}
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <Input
+                  id="email"
+                  type="email"
+                  value={me.user.email}
+                  readOnly
+                  className="bg-muted/50 sm:max-w-sm sm:flex-1"
+                />
                 {verified ? (
                   <Badge variant="success">
                     <BadgeCheck data-icon="inline-start" /> {t('emailVerified')}
                   </Badge>
                 ) : (
-                  <>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Badge variant="warning">
                       <CircleAlert data-icon="inline-start" /> {t('emailNotVerified')}
                     </Badge>
@@ -126,7 +133,7 @@ function ProfileCard({ me }: { me: MeResponse }) {
                     >
                       {t('sendVerification')}
                     </Button>
-                  </>
+                  </div>
                 )}
               </div>
             </Field>
@@ -167,7 +174,7 @@ function ProfileCard({ me }: { me: MeResponse }) {
             </div>
             <FormError message={errors.root?.server?.message} />
             <div className="flex justify-end">
-              <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+              <Button type="submit" loading={isSubmitting} disabled={!isDirty} className="w-full sm:w-auto">
                 {tc('save')}
               </Button>
             </div>
@@ -237,7 +244,7 @@ function PasswordCard({ email }: { email: string }) {
             </div>
             <FormError message={errors.root?.server?.message} />
             <div className="flex justify-end">
-              <Button type="submit" variant="outline" loading={isSubmitting}>
+              <Button type="submit" variant="outline" loading={isSubmitting} className="w-full sm:w-auto">
                 {t('changePassword')}
               </Button>
             </div>
@@ -316,6 +323,7 @@ function DevicesCard() {
         {others > 0 ? (
           <Button
             variant="destructive"
+            className="w-full sm:w-auto"
             loading={revokeOthers.isPending}
             onClick={() =>
               revokeOthers.mutate(undefined, {

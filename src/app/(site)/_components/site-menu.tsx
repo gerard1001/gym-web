@@ -20,15 +20,18 @@ export type SiteMenuItem = { href: Route; label: string; hint: string };
 
 /**
  * Phones: the top bar keeps only the logo, Sign in and this button; the menu opens over the
- * whole screen with big rows (one-line hint each), Sign in and List your gym at the bottom.
+ * whole screen with big rows (one-line hint each), Sign in (Dashboard when signed in) and List
+ * your gym at the bottom.
  */
 export function SiteMenu({
   items,
+  account,
   labels,
   className,
 }: {
   items: SiteMenuItem[];
-  labels: { open: string; close: string; title: string; hint: string; signIn: string; listGym: string };
+  account: Pick<SiteMenuItem, 'href' | 'label'>;
+  labels: { open: string; close: string; title: string; hint: string; listGym: string };
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -82,8 +85,8 @@ export function SiteMenu({
             variant="outline"
             className="h-12 border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
           >
-            <Link href="/sign-in" onClick={close}>
-              {labels.signIn}
+            <Link href={account.href} onClick={close}>
+              {account.label}
             </Link>
           </Button>
           <Button asChild size="lg" variant="pop" className="h-12">

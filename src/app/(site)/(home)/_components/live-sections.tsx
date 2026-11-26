@@ -298,7 +298,7 @@ export function PricesNearby({ initial }: { initial: PublicGymListItem[] }) {
       <div className="-mx-4 -my-2 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 py-2 after:w-1 after:shrink-0 after:content-[''] sm:mx-0 sm:my-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:py-0 sm:after:hidden">
         {cards.map((g, i) => (
           <div key={g.slug} className="w-[82%] shrink-0 snap-start sm:w-auto">
-            <GymGridCard gym={g} closest={!!near && i === 0} />
+            <GymGridCard gym={g} closest={!!near && i === 0} inRow />
           </div>
         ))}
       </div>

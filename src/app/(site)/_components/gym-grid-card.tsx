@@ -18,10 +18,13 @@ export function GymGridCard({
   gym: g,
   closest = false,
   highlighted = false,
+  inRow = false,
   onHover,
 }: {
   gym: PublicGymListItem;
   closest?: boolean;
+  /** Side by side on phones too (a swipe row): the top keeps one height, photo or not. */
+  inRow?: boolean;
   highlighted?: boolean;
   /** Linked highlight (e.g. the distance strip); called with null on leave. */
   onHover?: (slug: string | null) => void;
@@ -44,11 +47,12 @@ export function GymGridCard({
       )}
     >
       {/* one height from sm up so cards in a row line up, photo or not; phones keep the
-          dotted panel short */}
+          dotted panel short in a list, full height in a swipe row */}
       <div
         className={cn(
           'relative sm:h-32',
-          cover ? 'h-36 bg-muted' : 'h-16 dots transition-colors group-hover:dots-accent',
+          cover ? 'h-36 bg-muted' : 'dots transition-colors group-hover:dots-accent',
+          !cover && (inRow ? 'h-36' : 'h-16'),
         )}
       >
         {cover ? (
