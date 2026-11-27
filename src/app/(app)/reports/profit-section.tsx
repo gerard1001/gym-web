@@ -78,7 +78,8 @@ export function ProfitSection({ from, to }: { from: string; to: string }) {
           <Skeleton className="h-64" />
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-3">
+            {/* phones: one row each (label, amount); wider: three side by side */}
+            <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
               <Figure label={t('revenue')} amount={data.totals.revenue} currency={data.currency} />
               <Figure label={t('expenses')} amount={data.totals.expenses} currency={data.currency} />
               <Figure label={t('profit')} amount={data.totals.profit} currency={data.currency} strong />
@@ -125,62 +126,101 @@ function MonthChart({ data }: { data: ProfitReport }) {
   );
 }
 
+/**
+ * Wider screens: a table. Phones: a list (the row's profit on the right, revenue and expenses
+ * under its name), since four columns of "RWF …" don't fit.
+ */
 function Breakdown({ data }: { data: ProfitReport }) {
   const t = useTranslations('reports.profit');
   const expensesOnly = data.groupBy === 'category';
   if (!data.items.length) return <p className="text-body text-muted-foreground">{t('empty')}</p>;
+  const name = (i: ProfitReport['items'][number], month: 'short' | 'long') =>
+    i.key === null && data.groupBy !== 'month'
+      ? data.groupBy === 'branch'
+        ? t('noBranch')
+        : t('noCategory')
+      : data.groupBy === 'month' && i.key
+        ? new Date(`${i.key}-01T00:00:00Z`).toLocaleString('en-GB', {
+            month,
+            year: 'numeric',
+            timeZone: 'UTC',
+          })
+        : i.label;
   return (
-    <Table>
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead className="text-caption font-bold">{t(`column.${data.groupBy}`)}</TableHead>
-          {!expensesOnly ? (
-            <TableHead className="text-right text-caption font-bold">{t('revenue')}</TableHead>
-          ) : null}
-          <TableHead className="text-right text-caption font-bold">{t('expenses')}</TableHead>
-          {!expensesOnly ? (
-            <TableHead className="text-right text-caption font-bold">{t('profit')}</TableHead>
-          ) : null}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.items.map((i) => (
-          <TableRow key={i.key ?? 'none'}>
-            <TableCell className="font-semibold">
-              {i.key === null && data.groupBy !== 'month'
-                ? data.groupBy === 'branch'
-                  ? t('noBranch')
-                  : t('noCategory')
-                : data.groupBy === 'month' && i.key
-                  ? new Date(`${i.key}-01T00:00:00Z`).toLocaleString('en-GB', {
-                      month: 'long',
-                      year: 'numeric',
-                      timeZone: 'UTC',
-                    })
-                  : i.label}
-            </TableCell>
-            {!expensesOnly ? (
-              <TableCell className="text-right tabular-nums">
-                <Money amount={i.revenue ?? 0} currency={data.currency} />
-              </TableCell>
-            ) : null}
-            <TableCell className="text-right tabular-nums">
-              <Money amount={i.expenses} currency={data.currency} />
-            </TableCell>
-            {!expensesOnly ? (
-              <TableCell
+    <>
+      <ul className="divide-y border-y sm:hidden">
+        {data.items.map((i) => {
+          const amount = expensesOnly ? i.expenses : (i.profit ?? 0);
+          return (
+            <li key={i.key ?? 'none'} className="flex items-center justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <p className="font-semibold">{name(i, 'short')}</p>
+                {!expensesOnly ? (
+                  <p className="text-caption text-muted-foreground tabular-nums">
+                    <span className="whitespace-nowrap">
+                      {t('revenue')} {formatMoney(i.revenue ?? 0, data.currency)}
+                    </span>{' '}
+                    ·{' '}
+                    <span className="whitespace-nowrap">
+                      {t('expenses')} {formatMoney(i.expenses, data.currency)}
+                    </span>
+                  </p>
+                ) : null}
+              </div>
+              <Money
+                amount={amount}
+                currency={data.currency}
                 className={cn(
-                  'text-right font-bold tabular-nums',
-                  (i.profit ?? 0) < 0 && 'text-destructive-soft-foreground',
+                  'shrink-0 font-bold',
+                  !expensesOnly && amount < 0 && 'text-destructive-soft-foreground',
                 )}
-              >
-                <Money amount={i.profit ?? 0} currency={data.currency} />
-              </TableCell>
-            ) : null}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <div className="max-sm:hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="text-caption font-bold">{t(`column.${data.groupBy}`)}</TableHead>
+              {!expensesOnly ? (
+                <TableHead className="text-right text-caption font-bold">{t('revenue')}</TableHead>
+              ) : null}
+              <TableHead className="text-right text-caption font-bold">{t('expenses')}</TableHead>
+              {!expensesOnly ? (
+                <TableHead className="text-right text-caption font-bold">{t('profit')}</TableHead>
+              ) : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.items.map((i) => (
+              <TableRow key={i.key ?? 'none'}>
+                <TableCell className="font-semibold">{name(i, 'long')}</TableCell>
+                {!expensesOnly ? (
+                  <TableCell className="text-right tabular-nums">
+                    <Money amount={i.revenue ?? 0} currency={data.currency} />
+                  </TableCell>
+                ) : null}
+                <TableCell className="text-right tabular-nums">
+                  <Money amount={i.expenses} currency={data.currency} />
+                </TableCell>
+                {!expensesOnly ? (
+                  <TableCell
+                    className={cn(
+                      'text-right font-bold tabular-nums',
+                      (i.profit ?? 0) < 0 && 'text-destructive-soft-foreground',
+                    )}
+                  >
+                    <Money amount={i.profit ?? 0} currency={data.currency} />
+                  </TableCell>
+                ) : null}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -198,14 +238,14 @@ function Figure({
   return (
     <div
       className={cn(
-        'rounded-2xl p-4 ring-1 ring-foreground/8',
+        'flex items-baseline justify-between gap-3 rounded-2xl px-4 py-3 ring-1 ring-foreground/8 sm:block sm:p-4',
         strong ? 'bg-brand-900 text-white' : 'bg-card',
       )}
     >
       <p className={cn('text-caption', strong ? 'text-white/70' : 'text-muted-foreground')}>{label}</p>
       <p
         className={cn(
-          'mt-1 truncate text-h3 tabular-nums',
+          'text-title tabular-nums sm:mt-1 sm:text-h3',
           !strong && amount < 0 && 'text-destructive-soft-foreground',
         )}
       >

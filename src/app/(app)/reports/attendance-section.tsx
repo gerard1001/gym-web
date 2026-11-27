@@ -112,20 +112,23 @@ export function AttendanceSection({ from, to }: { from: string; to: string }) {
 
             {data.heatmap.length ? <BusyHeatmap cells={data.heatmap} /> : null}
 
-            {/* the same numbers as text, for screen readers */}
-            <table className="sr-only">
-              <caption>
-                {t('title')} {formatDate(data.from)} – {formatDate(data.to)}
-              </caption>
-              <tbody>
-                {data.byDay.map((d) => (
-                  <tr key={d.date}>
-                    <th scope="row">{d.date}</th>
-                    <td>{d.visits}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* the same numbers as text, for screen readers (sr-only on the wrapper: a table
+                ignores its 1px size and would stretch the page) */}
+            <div className="sr-only">
+              <table>
+                <caption>
+                  {t('title')} {formatDate(data.from)} – {formatDate(data.to)}
+                </caption>
+                <tbody>
+                  {data.byDay.map((d) => (
+                    <tr key={d.date}>
+                      <th scope="row">{d.date}</th>
+                      <td>{d.visits}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
       </CardContent>

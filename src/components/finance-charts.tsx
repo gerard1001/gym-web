@@ -76,18 +76,21 @@ export function FinanceSection({
                   <Bar dataKey="net" fill="var(--color-net)" radius={[4, 4, 0, 0]} maxBarSize={48} />
                 </BarChart>
               </ChartContainer>
-              {/* the same numbers as text, for screen readers */}
-              <table className="sr-only">
-                <caption>{t('revenueTitle')}</caption>
-                <tbody>
-                  {months.map((m) => (
-                    <tr key={m.month}>
-                      <th scope="row">{m.month}</th>
-                      <td>{formatMoney(m.net, finance.currency)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              {/* the same numbers as text, for screen readers (sr-only on the wrapper: a table
+                ignores its 1px size and would stretch the page) */}
+              <div className="sr-only">
+                <table>
+                  <caption>{t('revenueTitle')}</caption>
+                  <tbody>
+                    {months.map((m) => (
+                      <tr key={m.month}>
+                        <th scope="row">{m.month}</th>
+                        <td>{formatMoney(m.net, finance.currency)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           ) : (
             <p className="text-body text-muted-foreground">{t('noData')}</p>

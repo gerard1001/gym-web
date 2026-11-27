@@ -270,16 +270,17 @@ export function ReportsPage() {
   );
 }
 
+/** Two across on phones: a smaller amount there, and it wraps (RWF / number) rather than cut off. */
 function Kpi({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
   return (
     <div
       className={cn(
-        'rounded-2xl p-4 ring-1 ring-foreground/8',
+        'rounded-2xl p-3 ring-1 ring-foreground/8 sm:p-4',
         strong ? 'bg-brand-900 text-white' : 'bg-card',
       )}
     >
       <p className={cn('text-caption', strong ? 'text-white/70' : 'text-muted-foreground')}>{label}</p>
-      <p className="mt-1 truncate text-h3 tabular-nums">{value}</p>
+      <p className="mt-1 text-title tabular-nums sm:text-h3">{value}</p>
     </div>
   );
 }

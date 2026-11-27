@@ -117,18 +117,21 @@ function TimeChart({ report }: { report: RevenueReport }) {
           <Bar dataKey="net" fill="var(--color-net)" radius={[4, 4, 0, 0]} maxBarSize={40} />
         </BarChart>
       </ChartContainer>
-      {/* the numbers as text, for screen readers */}
-      <table className="sr-only">
-        <caption>{t('title')}</caption>
-        <tbody>
-          {report.items.map((i) => (
-            <tr key={i.key ?? 'none'}>
-              <th scope="row">{i.label}</th>
-              <td>{formatMoney(i.net, report.currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* the numbers as text, for screen readers (sr-only on the wrapper: a table ignores
+          its 1px size and would stretch the page) */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('title')}</caption>
+          <tbody>
+            {report.items.map((i) => (
+              <tr key={i.key ?? 'none'}>
+                <th scope="row">{i.label}</th>
+                <td>{formatMoney(i.net, report.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

@@ -223,6 +223,18 @@ function TodayView({
 }
 
 /**
+ * Columns for the strip by how many things are waiting, so rows come out even (4 → 2 × 2, never
+ * 3 + 1). A cell needs ~24rem to show its words without cutting them, so 2 across from 48rem, 3
+ * only near the page's full width (70rem); 4 never fit. A row that can't be full (5) stretches.
+ */
+const ATTENTION_COLUMNS: Record<number, string> = {
+  2: '@3xl:basis-1/2',
+  3: '@min-[70rem]:basis-1/3',
+  4: '@3xl:basis-1/2',
+  5: '@3xl:basis-1/2 @min-[70rem]:basis-1/3',
+};
+
+/**
  * Everything waiting on someone, in one strip: the viewer's tasks, payments members sent, refunds
  * to approve, overdue invoices, machines down. Hidden when nothing is waiting.
  */
@@ -303,13 +315,19 @@ function NeedsAttention({ data }: { data: DashboardResponse }) {
   if (!items.length) return null;
 
   return (
-    <section aria-label={t('label')} className="overflow-hidden rounded-xl border bg-card shadow-xs">
+    <section
+      aria-label={t('label')}
+      className="@container overflow-hidden rounded-xl border bg-card shadow-xs"
+    >
       {/* cells share borders: each draws its top and left edge, the outer ones are clipped */}
-      <ul className="-mt-px -ml-px grid sm:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+      <ul className="-mt-px -ml-px flex flex-wrap">
         {items.map((i) => {
           const Icon = i.icon;
           return (
-            <li key={i.key} className="border-t border-l">
+            <li
+              key={i.key}
+              className={cn('min-w-0 grow basis-full border-t border-l', ATTENTION_COLUMNS[items.length])}
+            >
               <Link
                 href={i.href}
                 className="group flex h-full items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40"
