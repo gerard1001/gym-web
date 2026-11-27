@@ -406,7 +406,9 @@ function PayDialog({ invoice: inv }: { invoice: InvoiceDetail }) {
                 {
                   onSuccess: (r) => {
                     setOpen(false);
-                    toast.success(td('paid', { amount: formatMoney(r.payment.amount, r.payment.currency) }));
+                    toast.success(
+                      td('paidToast', { amount: formatMoney(r.payment.amount, r.payment.currency) }),
+                    );
                   },
                 },
               )
@@ -419,7 +421,7 @@ function PayDialog({ invoice: inv }: { invoice: InvoiceDetail }) {
     >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="ip-amount">{td('paid')}</FieldLabel>
+          <FieldLabel htmlFor="ip-amount">{td('amountPaid')}</FieldLabel>
           <MoneyInput id="ip-amount" currency={inv.currency} value={amount} onChange={setAmount} />
         </Field>
         <PaymentMethodPicker value={method} onChange={setMethod} />
