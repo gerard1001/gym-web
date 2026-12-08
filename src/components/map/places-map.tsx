@@ -200,8 +200,10 @@ export default function PlacesMap({
 
   const first = places[0];
   return (
+    // `isolate`: the raised pins (z-20 picked, z-30 hovered) stay inside the map, under cards and
+    // buttons laid over it and under the page's sticky bars
     <div
-      className={cn('relative h-80 overflow-hidden rounded-2xl ring-1 ring-foreground/8', className)}
+      className={cn('relative isolate h-80 overflow-hidden rounded-2xl ring-1 ring-foreground/8', className)}
       role="region"
       aria-label={label}
     >

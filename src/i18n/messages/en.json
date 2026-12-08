@@ -123,6 +123,8 @@
       "unavailableShort": "Your device didn't give a position. Try again, or pick an area in the location menu at the top.",
       "clearSearch": "Clear the search",
       "where": "Where",
+      "wherePrevious": "Previous places",
+      "whereMore": "More places",
       "allRwanda": "All of Rwanda",
       "km": "{km} km",
       "distance": "Distance from you",

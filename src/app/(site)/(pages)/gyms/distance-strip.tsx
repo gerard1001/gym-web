@@ -14,19 +14,22 @@ const TICKS = [0, 1, 2, 5, 10] as const;
 /**
  * Where each gym sits from the visitor, on one line from "you" to "further". The walkable stretch
  * is shaded; a chosen radius draws a dashed edge. Hovering a dot highlights its card (and the
- * other way round, through `highlighted` / `onHover`). Shown when the list is sorted by distance.
+ * other way round, through `highlighted` / `onHover`); clicking one calls `onPick` (the list
+ * scrolls to that card). Shown when the list is sorted by distance.
  */
 export function DistanceStrip({
   gyms,
   radiusKm,
   highlighted,
   onHover,
+  onPick,
   className,
 }: {
   gyms: PublicGymListItem[];
   radiusKm: number | null;
   highlighted: string | null;
   onHover: (slug: string | null) => void;
+  onPick?: (slug: string) => void;
   className?: string;
 }) {
   const t = useTranslations('site.directory.strip');
@@ -105,6 +108,7 @@ export function DistanceStrip({
               onMouseLeave={() => onHover(null)}
               onFocus={() => onHover(g.slug)}
               onBlur={() => onHover(null)}
+              onClick={onPick ? () => onPick(g.slug) : undefined}
               className={cn(
                 'group absolute size-3 -translate-x-1/2 rounded-full border-2 bg-card transition-[background-color,box-shadow] outline-none',
                 g.distanceKm! <= 2 ? 'border-primary' : 'border-foreground',

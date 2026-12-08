@@ -1,6 +1,16 @@
 'use client';
 
-import { LayoutGrid, List, LocateFixed, Map as MapIcon, Maximize2, Search, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  List,
+  LocateFixed,
+  Map as MapIcon,
+  Maximize2,
+  Search,
+  X,
+} from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -13,6 +23,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePublicAreas, usePublicGyms } from '@/features/public/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useScrollEdges } from '@/hooks/use-scroll-edges';
 import { useVisitorLocation } from '@/hooks/use-visitor-location';
 import { formatMoney, initials } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -65,6 +76,24 @@ export function GymDirectory({ cities }: { cities: { city: string; gyms: number 
   const q = useDebouncedValue(text, 300);
   const [hovered, setHovered] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const whereRow = useRef<HTMLDivElement>(null);
+  const where = useScrollEdges(whereRow);
+  // a gym picked on the distance strip: its card, scrolled to and lit for a moment
+  const grid = useRef<HTMLUListElement>(null);
+  const [jumped, setJumped] = useState<string | null>(null);
+  const jumpTimer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(jumpTimer.current), []);
+  const jumpTo = (slug: string) => {
+    const card = grid.current?.querySelector<HTMLElement>(`[data-gym="${CSS.escape(slug)}"]`);
+    if (!card) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    // keyboard users carry on from the card
+    card.querySelector('a')?.focus({ preventScroll: true });
+    setJumped(slug);
+    window.clearTimeout(jumpTimer.current);
+    jumpTimer.current = window.setTimeout(() => setJumped(null), 2000);
+  };
 
   // "Gyms near me" links: ask once on arrival, unless a location is already known
   const asked = useRef(false);
@@ -206,47 +235,66 @@ export function GymDirectory({ cities }: { cities: { city: string; gyms: number 
           </div>
 
           {/* where: areas by distance (with a location) or cities */}
-          <div
-            role="tablist"
-            aria-label={t('where')}
-            className="-mx-4 mt-6 flex [scrollbar-width:none] gap-6 overflow-x-auto [mask-image:linear-gradient(90deg,#000_calc(100%-3rem),transparent)] px-4 sm:mx-0 sm:px-0"
-          >
-            <Tab
-              on={!params.area && !params.city && !params.all}
-              onClick={() => void setParams({ area: null, city: null, all: null, page: null })}
-              label={location ? t('nearMe') : t('allRwanda')}
-            />
-            {location
-              ? (areas.data ?? [])
-                  .slice(0, 10)
-                  .map((a) => (
+          {/* fades (and, from sm up, arrows) on the sides with more places hidden */}
+          <div className="relative mt-6">
+            <div
+              ref={whereRow}
+              role="tablist"
+              aria-label={t('where')}
+              className={cn(
+                '-mx-4 flex [scrollbar-width:none] gap-6 overflow-x-auto px-4 sm:mx-0 sm:px-0',
+                where.start && where.end
+                  ? '[mask-image:linear-gradient(90deg,transparent,#000_4rem,#000_calc(100%-4rem),transparent)]'
+                  : where.end
+                    ? '[mask-image:linear-gradient(90deg,#000_calc(100%-4rem),transparent)]'
+                    : where.start
+                      ? '[mask-image:linear-gradient(90deg,transparent,#000_4rem)]'
+                      : null,
+              )}
+            >
+              <Tab
+                on={!params.area && !params.city && !params.all}
+                onClick={() => void setParams({ area: null, city: null, all: null, page: null })}
+                label={location ? t('nearMe') : t('allRwanda')}
+              />
+              {location
+                ? (areas.data ?? [])
+                    .slice(0, 10)
+                    .map((a) => (
+                      <Tab
+                        key={`${a.name}-${a.city}`}
+                        on={params.area === a.name}
+                        onClick={() => void setParams({ area: a.name, city: null, all: null, page: null })}
+                        label={a.name}
+                        note={a.distanceKm !== null ? t('km', { km: a.distanceKm }) : undefined}
+                      />
+                    ))
+                    .concat(
+                      <Tab
+                        key="all"
+                        on={params.all}
+                        onClick={() =>
+                          void setParams({ all: true, area: null, city: null, radius: null, page: null })
+                        }
+                        label={t('allRwanda')}
+                      />,
+                    )
+                : cities.map((c) => (
                     <Tab
-                      key={`${a.name}-${a.city}`}
-                      on={params.area === a.name}
-                      onClick={() => void setParams({ area: a.name, city: null, all: null, page: null })}
-                      label={a.name}
-                      note={a.distanceKm !== null ? t('km', { km: a.distanceKm }) : undefined}
+                      key={c.city}
+                      on={params.city === c.city}
+                      onClick={() => void setParams({ city: c.city, area: null, page: null })}
+                      label={c.city}
+                      note={String(c.gyms)}
                     />
-                  ))
-                  .concat(
-                    <Tab
-                      key="all"
-                      on={params.all}
-                      onClick={() =>
-                        void setParams({ all: true, area: null, city: null, radius: null, page: null })
-                      }
-                      label={t('allRwanda')}
-                    />,
-                  )
-              : cities.map((c) => (
-                  <Tab
-                    key={c.city}
-                    on={params.city === c.city}
-                    onClick={() => void setParams({ city: c.city, area: null, page: null })}
-                    label={c.city}
-                    note={String(c.gyms)}
-                  />
-                ))}
+                  ))}
+            </div>
+            {where.start ? (
+              <ScrollArrow side="start" label={t('wherePrevious')} onClick={() => where.scroll(-1)} />
+            ) : null}
+            {where.end ? (
+              <ScrollArrow side="end" label={t('whereMore')} onClick={() => where.scroll(1)} />
+            ) : null}
           </div>
         </div>
       </section>
@@ -384,18 +432,19 @@ export function GymDirectory({ cities }: { cities: { city: string; gyms: number 
                 <DistanceStrip
                   gyms={items}
                   radiusKm={params.radius || null}
-                  highlighted={hovered}
+                  highlighted={hovered ?? jumped}
                   onHover={setHovered}
+                  onPick={jumpTo}
                   className="mb-5 max-sm:hidden"
                 />
               ) : null}
-              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <ul ref={grid} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {items.map((g, i) => (
-                  <li key={g.slug}>
+                  <li key={g.slug} data-gym={g.slug}>
                     <GymGridCard
                       gym={g}
                       closest={byDistance && i === 0}
-                      highlighted={hovered === g.slug}
+                      highlighted={hovered === g.slug || jumped === g.slug}
                       onHover={byDistance ? setHovered : undefined}
                     />
                   </li>
@@ -457,6 +506,32 @@ function Tab({
     >
       {label}
       {note ? <span className="text-xs font-medium text-muted-foreground tabular-nums">{note}</span> : null}
+    </button>
+  );
+}
+
+/** A round arrow over one end of a sideways row; phones swipe instead. */
+function ScrollArrow({
+  side,
+  label,
+  onClick,
+}: {
+  side: 'start' | 'end';
+  label: string;
+  onClick: () => void;
+}) {
+  const Icon = side === 'start' ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className={cn(
+        'absolute top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border bg-card text-foreground shadow-sm transition-colors hover:bg-muted max-sm:hidden',
+        side === 'start' ? 'left-0' : 'right-0',
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
     </button>
   );
 }
