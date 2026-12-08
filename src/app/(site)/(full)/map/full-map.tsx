@@ -252,7 +252,7 @@ export function FullMap() {
           </span>
           {params.gym ? (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-4 border-t-2 border-dashed border-primary" /> {t('legend.route')}
+              <span className="w-4 border-t-2 border-primary" /> {t('legend.route')}
             </span>
           ) : null}
         </div>

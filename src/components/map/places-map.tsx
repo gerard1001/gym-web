@@ -15,6 +15,9 @@ import { MAP_STYLES } from './styles';
 
 setWorkerUrl(`/vendor/maplibre-gl@${getVersion()}/maplibre-gl-worker.mjs`);
 
+/** A walking route is dotted from this zoom (street level); below it, a solid line. */
+const DOTS_FROM_ZOOM = 16;
+
 /** 'auto' follows the light/dark theme; the others are what the full map's options offer. */
 export type MapStyleKey = 'auto' | 'calm' | 'streets' | 'night';
 
@@ -48,7 +51,8 @@ export interface PlacesMapProps {
   /** Extra room when fitting the pins, e.g. where a card covers part of the map. */
   fitPadding?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
   mapStyle?: MapStyleKey;
-  /** A route to draw ([lng, lat] points); the map fits it. Dotted for walking. */
+  /** A route to draw ([lng, lat] points); the map fits it. `dotted` (walking): dots once zoomed
+   * in close, a solid line further out, where dots crowd along the bends. */
   route?: { line: [number, number][]; dotted?: boolean } | null;
   /** Fly to this point when `key` changes ("centre on me"). */
   focus?: { latitude: number; longitude: number; key: number } | null;
@@ -240,13 +244,21 @@ export default function PlacesMap({
             <Layer
               id="route-line"
               type="line"
+              // maxzoom is exclusive, so the dots take over exactly where this stops. Always a
+              // number: maplibre keeps the old cap when given none (walk → car would lose the line)
+              maxzoom={route?.dotted ? DOTS_FROM_ZOOM : 24}
               layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-              paint={{
-                'line-color': accent,
-                'line-width': 5,
-                ...(route?.dotted ? { 'line-dasharray': [0.1, 1.8] } : {}),
-              }}
+              paint={{ 'line-color': accent, 'line-width': 5 }}
             />
+            {route?.dotted ? (
+              <Layer
+                id="route-dots"
+                type="line"
+                minzoom={DOTS_FROM_ZOOM}
+                layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+                paint={{ 'line-color': accent, 'line-width': 5, 'line-dasharray': [0.1, 1.8] }}
+              />
+            ) : null}
           </Source>
         ) : null}
         {ring ? (
